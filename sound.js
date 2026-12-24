@@ -6,10 +6,12 @@ const soundBank = (() => {
     music,
     started = false,
     muted = false,
-    fanfare;
+    fanfare,
+    suspendTimer;
   const clips = {};
   const volumes = {
     route1: 0.18,
+    click: 1.6,
     lever: 0.75,
     register: 0.54,
     shake: 4,
@@ -19,7 +21,14 @@ const soundBank = (() => {
     ctx = new Context();
     master = ctx.createGain();
     master.connect(ctx.destination);
-    for (const name of ["lever", "register", "shake", "catch", "route1"]) {
+    for (const name of [
+      "route1",
+      "click",
+      "lever",
+      "register",
+      "shake",
+      "catch",
+    ]) {
       clips[name] = fetch("audio/" + name + ".mp3")
         .then((r) => {
           if (!r.ok) throw new Error(r.status);
@@ -34,8 +43,8 @@ const soundBank = (() => {
   } catch (err) {
     console.warn("Audio unavailable", err);
   }
-  function play(name) {
-    if (!ctx || muted || document.hidden) return;
+  function play(name, toggle = false) {
+    if (!ctx || (muted && !toggle) || document.hidden) return;
     if (name === "lever" && fanfare) {
       fanfare.stop();
       fanfare = null;
@@ -45,7 +54,7 @@ const soundBank = (() => {
     clips[name]?.then((buffer) => {
       if (
         !buffer ||
-        muted ||
+        (muted && !toggle) ||
         document.hidden ||
         performance.now() - requested > 450
       )
@@ -54,7 +63,7 @@ const soundBank = (() => {
         gain = ctx.createGain();
       node.buffer = buffer;
       gain.gain.value = volumes[name];
-      node.connect(gain).connect(master);
+      node.connect(gain).connect(toggle ? ctx.destination : master);
       if (name === "catch") {
         duck(true);
         fanfare = node;
@@ -95,9 +104,35 @@ const soundBank = (() => {
   function mute(value) {
     muted = !!value;
     if (master) master.gain.value = muted ? 0 : 1;
-    if (muted && ctx?.state === "running") ctx.suspend().catch(() => {});
+    clearTimeout(suspendTimer);
+    if (muted && ctx)
+      suspendTimer = setTimeout(() => {
+        if (muted && ctx.state === "running") ctx.suspend().catch(() => {});
+      }, 800);
   }
-  for (const event of ["pointerdown", "keydown", "click"])
+  // Listen before a button can replace its own DOM (e.g. the Pokédex grid).
+  document.addEventListener(
+    "click",
+    (e) => {
+      const button = e.target.closest?.("button:enabled");
+      if (!button) return;
+      if (button.id === "sound") {
+        if (ctx && ctx.state !== "running") ctx.resume().catch(() => {});
+        play("click", true);
+      } else play("click");
+    },
+    true,
+  );
+  document.addEventListener("change", (e) => {
+    if (e.target.id === "background") play("click");
+  });
+  for (const event of [
+    "pointerdown",
+    "pointerup",
+    "touchend",
+    "keydown",
+    "click",
+  ])
     document.addEventListener(
       event,
       (e) => {
@@ -106,9 +141,10 @@ const soundBank = (() => {
       true,
     );
   document.addEventListener("visibilitychange", () => {
-    if (!ctx || !started) return;
+    if (!ctx) return;
     if (document.hidden) ctx.suspend().catch(() => {});
     else unlock();
   });
+  window.addEventListener("pageshow", unlock);
   return { play, mute, unlock };
 })();

@@ -125,10 +125,12 @@ $("dex").addEventListener("keydown", (e) => {
   ];
   if (delta) {
     e.preventDefault();
+    soundBank.play("click");
     choose(selected + delta);
   }
   if (e.key === "PageDown" || e.key === "PageUp") {
     e.preventDefault();
+    soundBank.play("click");
     flip(e.key === "PageDown" ? 1 : -1);
   }
 });
@@ -324,11 +326,12 @@ document.addEventListener("keydown", (e) => {
     !e.repeat
   ) {
     e.preventDefault();
-    if (!busy) spin();
+    if (!busy) $("lever").click();
   }
 });
 render();
 muteIcon();
+soundBank.unlock();
 
 const background = $("background");
 function applyBackground() {
