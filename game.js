@@ -24,6 +24,40 @@ const SHINY_RATE = 1 / 512;
 const tickets = data.flatMap((row) =>
   row[0] === 150 || row[0] === 151 ? [row] : [row, row],
 );
+// Only an actual Ditto ticket gets a disguise. Preserve every species' catch rate.
+const disguises = data.filter(
+  ([id]) => id !== 132 && (id < 138 || id === 143 || id > 146) && id < 150,
+);
+const typeColors = {
+  노말: "#5e6575",
+  격투: "#aa392d",
+  비행: "#5066ad",
+  독: "#863ca3",
+  땅: "#915732",
+  바위: "#796334",
+  벌레: "#59731b",
+  고스트: "#56447c",
+  강철: "#50697c",
+  불꽃: "#b43b19",
+  물: "#1967bc",
+  풀: "#257849",
+  전기: "#ffd641",
+  에스퍼: "#b53265",
+  얼음: "#87ebee",
+  드래곤: "#484bbb",
+  악: "#514943",
+  페어리: "#ae407b",
+};
+function showTypes(container, row) {
+  container.replaceChildren();
+  for (const type of row?.[5] || []) {
+    const tag = document.createElement("span");
+    tag.textContent = type;
+    tag.style.backgroundColor = typeColors[type];
+    if (type === "전기" || type === "얼음") tag.style.color = "#132749";
+    container.append(tag);
+  }
+}
 const pad = (n) => String(n).padStart(3, "0"),
   pick = (a) => a[Math.floor(Math.random() * a.length)],
   wait = (t) => new Promise((r) => setTimeout(r, t));
@@ -119,6 +153,7 @@ function portrait() {
   } else if (d) $("portrait").innerHTML = thumb(d[0]);
   $("portrait").classList.toggle("locked", !r);
   $("species").textContent = r ? d[1] : "???";
+  showTypes($("dexTypes"), r ? d : null);
   $("kind").textContent = r ? d[2] : "";
   $("metrics").textContent = r
     ? d[3] + " m  /  " + d[4] + " kg"
@@ -316,7 +351,9 @@ function show(d, s, live) {
   $("badge").textContent = s ? "✦ 이로치" : "일반";
   $("art").classList.toggle("revealing", s);
   displayArt($("art"), d, s);
-  $("stats").innerHTML = "<b>분류</b>";
+  $("stats").innerHTML =
+    '<div class="types" aria-label="타입"></div><b>분류</b>';
+  showTypes($("stats").firstChild, d);
   $("stats").append(d[2]);
   for (let [k, v] of [
     ["키", d[3] + " m"],
@@ -383,7 +420,26 @@ async function captureAnimation() {
     animation?.cancel();
   }
 }
-async function spin() {
+async function revealDitto(target, shiny) {
+  const call = soundBank.prepareCry(target[0]);
+  if (shiny) shinyArt(target[0]);
+  else new Image().src = url(target[0]);
+  $("action").textContent = "포획 성공!";
+  await wait(550);
+  $("mystery").hidden = false;
+  await wait(1150);
+  $("mystery").hidden = true;
+  show(target, shiny, true);
+  $("screen").classList.remove("capture");
+  $("screen").classList.add("transformed");
+  $("other").textContent = "메타몽이었다!";
+  $("action").textContent = "포획 성공!";
+  soundBank.cry(call);
+  await wait(750);
+  $("screen").classList.remove("transformed");
+  $("art").classList.remove("revealing");
+}
+async function spin(preview = false) {
   if (busy || $("dex").open) return;
   busy = true;
   $("machine").classList.add("running");
@@ -392,8 +448,9 @@ async function spin() {
   $("machine").classList.add("pull");
   soundBank.unlock();
   soundBank.play("lever");
-  let d = pick(tickets),
-    s = Math.random() < SHINY_RATE,
+  const target = preview ? data[131] : pick(tickets),
+    s = !preview && Math.random() < SHINY_RATE,
+    d = preview ? data[24] : target[0] === 132 ? pick(disguises) : target,
     num = pad(d[0]),
     slots = [...document.querySelectorAll(".slot")];
   const call = soundBank.prepareCry(d[0]);
@@ -426,13 +483,24 @@ async function spin() {
   $("action").textContent = "포획 중…";
   await captureAnimation();
   soundBank.play("catch");
-  let r = (save.map[d[0]] ??= { n: 0, s: 0 }),
+  if (target !== d) await revealDitto(target, s);
+  if (preview) {
+    $("other").disabled = $("action").disabled = busy = false;
+    $("other").textContent = "게임으로";
+    $("other").onclick = () => $("result").close();
+    $("action").textContent = "다시 보기";
+    $("action").onclick = () => spin(true);
+    $("badge").hidden = false;
+    $("badge").textContent = "미리보기";
+    return;
+  }
+  let r = (save.map[target[0]] ??= { n: 0, s: 0 }),
     fresh = !r.n && !r.s;
   r[s ? "s" : "n"]++;
   save.total++;
   save.recent = [
-    d[0],
-    ...(save.recent || []).filter((id) => id !== d[0]),
+    target[0],
+    ...(save.recent || []).filter((id) => id !== target[0]),
   ].slice(0, 12);
   persist();
   render();
@@ -450,7 +518,7 @@ async function spin() {
   $("action").textContent = "확인";
   $("action").onclick = () => $("result").close();
 }
-$("lever").onclick = spin;
+$("lever").onclick = () => spin();
 document.addEventListener("keydown", (e) => {
   if (
     e.code === "Space" &&
@@ -498,10 +566,21 @@ if (new URLSearchParams(location.search).get("preview") === "shiny") {
     displayArt($("art"), sample, true);
     soundBank.cry(soundBank.prepareCry(sample[0]), voice.signal);
   };
-  $("result").addEventListener("close", () => {
-    voice?.abort();
-    const here = new URL(location.href);
-    here.searchParams.delete("preview");
-    history.replaceState(null, "", here);
-  }, { once: true });
+  $("result").addEventListener(
+    "close",
+    () => {
+      voice?.abort();
+      const here = new URL(location.href);
+      here.searchParams.delete("preview");
+      history.replaceState(null, "", here);
+    },
+    { once: true },
+  );
+}
+
+if (new URLSearchParams(location.search).get("preview") === "ditto") {
+  const link = new URL(location.href);
+  link.searchParams.delete("preview");
+  history.replaceState(null, "", link);
+  spin(true);
 }

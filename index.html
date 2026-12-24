@@ -7,7 +7,7 @@
   <link rel="preload" as="fetch" href="audio/click.mp3" crossorigin />
   <link rel="icon" href="assets/ball.webp" /><link
     rel="stylesheet"
-    href="style.css?v=17"
+    href="style.css?v=18"
   />
   <link rel="stylesheet" href="dex.css?v=16" />
   <link
@@ -178,7 +178,7 @@
       <div class="bezel">
         <div class="monitor" aria-live="polite">
           <div class="label">
-            <span id="serial"></span
+            <span id="serial"></span><span id="dexTypes" class="types"></span
             ><button id="variant" aria-label="일반과 이로치 전환"></button>
           </div>
           <button type="button" id="portrait" disabled></button>
@@ -318,6 +318,7 @@
       <div id="art"></div>
       <div id="stats"></div>
       <div id="catch"></div>
+      <div id="mystery" role="status" hidden>어라라?</div>
     </div>
     <div class="row" id="bottom">
       <button id="other">도감 보기</button
@@ -326,9 +327,9 @@
     </div>
   </dialog>
   <script src="scene.js?v=10"></script>
-  <script src="roster.js?v=10"></script>
+  <script src="roster.js?v=18"></script>
   <script src="calls.js?v=10"></script>
   <script src="sound.js?v=16"></script>
   <script src="palette.js?v=10"></script>
-  <script src="game.js?v=16"></script>
+  <script src="game.js?v=18"></script>
 </html>
