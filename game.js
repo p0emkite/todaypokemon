@@ -63,6 +63,49 @@ function artwork(d, shiny) {
 let entries = [],
   selected = 0,
   alt = false;
+function displayArt(container, d, shiny) {
+  const img = artwork(d, shiny);
+  container.replaceChildren(img);
+  container.classList.toggle("radiant", shiny);
+  if (!shiny) return;
+  img.addEventListener(
+    "load",
+    () => {
+      if (!container.contains(img)) return;
+      const burst = document.createElement("span");
+      burst.className = "star-burst";
+      burst.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < 14; i++) {
+        const star = document.createElement("i");
+        const angle = (((i * 5) % 14) * Math.PI) / 7 + 0.16;
+        const radius = i % 3 === 0 ? 34 : 43;
+        star.style.left = 50 + radius * Math.cos(angle) + "%";
+        star.style.top = 50 + radius * Math.sin(angle) + "%";
+        star.style.width = [12, 6, 9, 5][i % 4] + "%";
+        star.style.animationDelay = i * 37 + "ms";
+        burst.append(star);
+      }
+      burst.onanimationend = (e) => {
+        if (e.target === burst.lastChild) burst.remove();
+      };
+      container.append(burst);
+    },
+    { once: true },
+  );
+}
+let dexAudio;
+function stopDexAudio() {
+  dexAudio?.abort();
+  dexAudio = null;
+}
+function hearSelected() {
+  stopDexAudio();
+  const d = entries[selected];
+  if (!$("dex").open || !d || !hits(d)) return;
+  dexAudio = new AbortController();
+  soundBank.cry(soundBank.prepareCry(d[0]), dexAudio.signal);
+}
+$("dex").addEventListener("close", stopDexAudio);
 function portrait() {
   const d = entries[selected],
     r = d && save.map[d[0]];
@@ -73,8 +116,9 @@ function portrait() {
     $("variant").textContent + (r?.n && r?.s ? " · 색상 전환" : ""),
   );
   $("portrait").replaceChildren();
+  $("portrait").classList.remove("radiant");
   if (r) {
-    $("portrait").append(artwork(d, alt));
+    displayArt($("portrait"), d, alt);
   } else if (d) $("portrait").innerHTML = thumb(d[0]);
   $("portrait").classList.toggle("locked", !r);
   $("species").textContent = r ? d[1] : "???";
@@ -87,19 +131,25 @@ function portrait() {
     : "미수집";
   const canSwitch = !!(r?.n && r?.s);
   const image = $("portrait");
-  image.disabled = $("variant").disabled = !canSwitch;
+  image.disabled = !r;
+  $("variant").disabled = !canSwitch;
   image.setAttribute(
     "aria-label",
     r
       ? d[1] +
           " " +
           $("variant").textContent +
-          (canSwitch ? (alt ? " · 일반 보기" : " · 이로치 보기") : "")
+          (canSwitch
+            ? alt
+              ? " · 일반 보기"
+              : " · 이로치 보기"
+            : " · 울음소리 듣기")
       : "미등록",
   );
   $("variant").setAttribute("aria-pressed", String(alt));
 }
 function page() {
+  stopDexAudio();
   const first = Math.floor(selected / 10) * 10,
     total = Math.ceil(entries.length / 10);
   $("page").textContent =
@@ -107,6 +157,8 @@ function page() {
     " / " +
     String(total).padStart(2, "0");
   $("prev").disabled = $("next").disabled = total < 2;
+  $("first").disabled = first === 0;
+  $("last").disabled = first + 10 >= entries.length;
   document
     .querySelectorAll("[data-step]")
     .forEach((b) => (b.disabled = entries.length < 2));
@@ -127,19 +179,31 @@ function page() {
   }
   portrait();
 }
-function choose(i) {
+function choose(i, playCry = true) {
   if (!entries.length) return;
   selected = (i + entries.length) % entries.length;
   alt = !!save.map[entries[selected][0]]?.s;
   page();
+  if (playCry) hearSelected();
 }
 function flip(by) {
   const pages = Math.ceil(entries.length / 10);
-  if (pages) choose(((Math.floor(selected / 10) + by + pages) % pages) * 10);
+  if (pages)
+    choose(((Math.floor(selected / 10) + by + pages) % pages) * 10, false);
 }
+$("first").onclick = () => choose(0, false);
+$("last").onclick = () =>
+  choose(Math.floor((entries.length - 1) / 10) * 10, false);
 $("prev").onclick = () => flip(-1);
 $("next").onclick = () => flip(1);
-$("portrait").onclick = $("variant").onclick = () => {
+$("portrait").onclick = () => {
+  if (!$("variant").disabled) {
+    alt = !alt;
+    portrait();
+  }
+  hearSelected();
+};
+$("variant").onclick = () => {
   if ($("variant").disabled) return;
   alt = !alt;
   portrait();
@@ -253,7 +317,7 @@ function show(d, s, live) {
   let r = save.map[d[0]];
   $("titleText").textContent = "No. " + pad(d[0]) + "  " + d[1];
   $("badge").textContent = s ? "✦ 이로치" : "일반";
-  $("art").replaceChildren(artwork(d, s));
+  displayArt($("art"), d, s);
   $("stats").innerHTML = "<b>분류</b>";
   $("stats").append(d[2]);
   for (let [k, v] of [

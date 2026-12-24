@@ -105,14 +105,16 @@ const soundBank = (() => {
       return null;
     });
   }
-  async function cry(call) {
+  async function cry(call, signal) {
     if (!call || muted || !fxLevel || document.hidden) return 0;
-    const buffer = await Promise.race([
-      call,
-      new Promise((resolve) => setTimeout(() => resolve(null), 600)),
-    ]);
-    if (!buffer) return 0;
-    playClip(buffer, 0.79, true);
+    const buffer = signal
+      ? await call
+      : await Promise.race([
+          call,
+          new Promise((resolve) => setTimeout(() => resolve(null), 600)),
+        ]);
+    if (!buffer || signal?.aborted) return 0;
+    playClip(buffer, 0.79, true, signal);
     return buffer.duration * 1000;
   }
   function status() {

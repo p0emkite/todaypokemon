@@ -750,3 +750,121 @@ main:not(.lab) #machine {
     white-space: nowrap;
   }
 }
+@media (min-width: 721px) {
+  main {
+    padding-inline: clamp(18px, 1.65vw, 42px);
+  }
+  header {
+    width: 100%;
+  }
+}
+.radiant {
+  position: relative;
+  isolation: isolate;
+}
+.radiant::before,
+.radiant::after {
+  content: "";
+  position: absolute;
+  inset: -3%;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+}
+.radiant::before {
+  background: radial-gradient(
+    circle,
+    #ffffee 0%,
+    #fff8af 22%,
+    #ffc74cc9 43%,
+    #ffab404d 57%,
+    transparent 69%
+  );
+  animation: aura 2.5s ease-in-out infinite alternate;
+}
+.radiant::after {
+  background: repeating-conic-gradient(
+    from 0deg,
+    #fffddfa8 0deg,
+    transparent 8deg,
+    transparent 18deg
+  );
+  mask-image: radial-gradient(circle, #000 22%, transparent 68%);
+  animation: sunbeams 24s linear infinite;
+}
+#art.radiant {
+  background: none;
+}
+#art > .star-burst,
+.star-burst {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+.star-burst i {
+  position: absolute;
+  aspect-ratio: 1;
+  opacity: 0;
+  filter: drop-shadow(0 0 3px #ffb31b) drop-shadow(0 0 6px #fff689);
+  animation: glint 0.82s ease-out both;
+}
+.star-burst i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(white 24%, #fff468 53%, #ffc838);
+  clip-path: polygon(
+    50% 0,
+    60% 35%,
+    95% 50%,
+    60% 62%,
+    50% 100%,
+    40% 62%,
+    5% 50%,
+    40% 35%
+  );
+}
+@keyframes glint {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -20%) rotate(-50deg) scale(0.05);
+  }
+  32% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0) scale(1.22);
+  }
+  64% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -95%) rotate(45deg) scale(0.1);
+  }
+}
+@keyframes aura {
+  from {
+    opacity: 0.8;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+@keyframes sunbeams {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .radiant::before,
+  .radiant::after {
+    animation: none;
+  }
+  .star-burst {
+    display: none;
+  }
+}
