@@ -4,19 +4,12 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>오늘의 포켓몬은?</title>
-  <link
-    rel="preload"
-    as="fetch"
-    href="audio/route1.mp3"
-    crossorigin
-    fetchpriority="high"
-  />
   <link rel="preload" as="fetch" href="audio/click.mp3" crossorigin />
   <link rel="icon" href="assets/ball.webp" /><link
     rel="stylesheet"
-    href="style.css?v=7"
+    href="style.css?v=8"
   />
-  <link rel="stylesheet" href="dex.css?v=7" />
+  <link rel="stylesheet" href="dex.css?v=8" />
   <link
     rel="preload"
     href="assets/PokemonGSK.woff"
@@ -24,7 +17,15 @@
     type="font/woff"
     crossorigin
   />
+  <audio
+    id="bgm"
+    loop
+    preload="auto"
+    playsinline
+    src="audio/route1.mp3"
+  ></audio>
   <main class="lab">
+    <button id="startMusic" hidden>▶ 음악 켜기</button>
     <svg id="land" viewBox="0 0 1440 850" preserveAspectRatio="none"></svg>
     <header>
       <div class="brand">
@@ -237,8 +238,9 @@
       <button id="other">도감 보기</button><button id="action">확인</button>
     </div>
   </dialog>
-  <script src="scene.js?v=7"></script>
-  <script src="roster.js?v=7"></script>
-  <script src="sound.js?v=7"></script>
-  <script src="game.js?v=7"></script>
+  <script src="scene.js?v=8"></script>
+  <script src="roster.js?v=8"></script>
+  <script src="sound.js?v=8"></script>
+  <script src="palette.js?v=8"></script>
+  <script src="game.js?v=8"></script>
 </html>

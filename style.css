@@ -387,9 +387,6 @@ button:disabled {
   filter: brightness(0);
   opacity: 0.58;
 }
-.shimmer {
-  filter: hue-rotate(145deg) saturate(1.5);
-}
 
 @media (max-width: 650px) {
   .brand {
@@ -681,4 +678,26 @@ main:not(.lab) {
 }
 main:not(.lab) #machine {
   width: min(100vw, 78svh, 870px);
+}
+#startMusic:not([hidden]) {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 3;
+  padding: 10px 20px;
+  background: #ffde53;
+  font-size: clamp(15px, 2vw, 21px);
+  white-space: nowrap;
+}
+@media (max-height: 540px) {
+  #startMusic:not([hidden]) {
+    bottom: 12px;
+    left: 18%;
+    font-size: 12px;
+    padding: 6px;
+  }
+}
+.shiny-thumb {
+  background-image: url(assets/rare.webp);
 }

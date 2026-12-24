@@ -195,9 +195,7 @@
   object-fit: contain;
   filter: drop-shadow(0 0.45cqw #26444433);
 }
-#portrait img.shimmer {
-  filter: hue-rotate(145deg) saturate(1.5);
-}
+
 .vents {
   height: 4.5cqw;
   padding-left: 1cqw;

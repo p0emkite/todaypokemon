@@ -3,8 +3,6 @@ const soundBank = (() => {
   const Context = window.AudioContext || window.webkitAudioContext;
   let ctx,
     master,
-    music,
-    started = false,
     muted = false,
     fanfare,
     suspendTimer;
@@ -21,14 +19,7 @@ const soundBank = (() => {
     ctx = new Context();
     master = ctx.createGain();
     master.connect(ctx.destination);
-    for (const name of [
-      "route1",
-      "click",
-      "lever",
-      "register",
-      "shake",
-      "catch",
-    ]) {
+    for (const name of ["click", "lever", "register", "shake", "catch"]) {
       clips[name] = fetch("audio/" + name + ".mp3")
         .then((r) => {
           if (!r.ok) throw new Error(r.status);
@@ -77,39 +68,72 @@ const soundBank = (() => {
       node.start();
     });
   }
-  function duck(on) {
-    if (music)
-      music.gain.setTargetAtTime(
-        on ? 0.035 : volumes.route1,
-        ctx.currentTime,
-        0.09,
-      );
+
+  const music = document.getElementById("bgm"),
+    prompt = document.getElementById("startMusic"),
+    speaker = document.getElementById("sound");
+  // Use the playback category on iOS where supported, including when the ringer is silenced.
+  function session() {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== "playback")
+        navigator.audioSession.type = "playback";
+    } catch {}
   }
+  session();
+  function duck(on) {
+    try {
+      music.volume = on ? 0.045 : volumes.route1;
+    } catch {}
+  }
+  duck(false);
+  let playing = false,
+    attempt = 0;
+  function status() {
+    const audible = playing && !music.paused && !muted;
+    speaker.setAttribute("aria-pressed", String(audible));
+    speaker.setAttribute("aria-label", audible ? "소리 끄기" : "소리 켜기");
+    document.getElementById("waves").style.display = audible ? "" : "none";
+    prompt.hidden = muted || audible || document.hidden;
+  }
+  music.addEventListener("playing", () => {
+    playing = true;
+    status();
+  });
+  for (const name of ["pause", "error", "ended", "waiting"])
+    music.addEventListener(name, () => {
+      playing = false;
+      status();
+    });
   function unlock() {
-    if (!ctx || muted || document.hidden) return;
-    if (ctx.state !== "running") ctx.resume().catch(() => {});
-    if (started) return;
-    started = true;
-    clips.route1.then((buffer) => {
-      if (!buffer) return;
-      const node = ctx.createBufferSource();
-      music = ctx.createGain();
-      music.gain.value = volumes.route1;
-      node.buffer = buffer;
-      node.loop = true;
-      node.connect(music).connect(master);
-      node.start();
+    if (muted || document.hidden) return;
+    session();
+    if (ctx && ctx.state !== "running") ctx.resume().catch(() => {});
+    if (!music.paused && playing) return;
+    if (music.error) music.load();
+    const id = ++attempt;
+    music.play()?.catch(() => {
+      if (id === attempt) {
+        playing = false;
+        status();
+      }
     });
   }
   function mute(value) {
     muted = !!value;
     if (master) master.gain.value = muted ? 0 : 1;
     clearTimeout(suspendTimer);
-    if (muted && ctx)
-      suspendTimer = setTimeout(() => {
-        if (muted && ctx.state === "running") ctx.suspend().catch(() => {});
-      }, 800);
+    if (muted) {
+      attempt++;
+      music.pause();
+      playing = false;
+      if (ctx)
+        suspendTimer = setTimeout(() => {
+          if (muted && ctx.state === "running") ctx.suspend().catch(() => {});
+        }, 800);
+    }
+    status();
   }
+  prompt.onclick = unlock;
   // Listen before a button can replace its own DOM (e.g. the Pokédex grid).
   document.addEventListener(
     "click",
@@ -136,15 +160,16 @@ const soundBank = (() => {
     document.addEventListener(
       event,
       (e) => {
-        if (!e.target.closest?.("#sound")) unlock();
+        if (!e.target.closest?.("#sound,#startMusic")) unlock();
       },
       true,
     );
   document.addEventListener("visibilitychange", () => {
-    if (!ctx) return;
-    if (document.hidden) ctx.suspend().catch(() => {});
-    else unlock();
+    if (document.hidden) {
+      music.pause();
+      ctx?.suspend().catch(() => {});
+    } else unlock();
   });
   window.addEventListener("pageshow", unlock);
-  return { play, mute, unlock };
+  return { play, mute, unlock, isPlaying: () => playing && !music.paused };
 })();

@@ -30,17 +30,31 @@ const hits = (d) => {
   const r = save.map[d[0]];
   return r ? r.n + r.s : 0;
 };
-function thumb(id, s) {
+function thumb(id, rare = false) {
   const k = id - 1;
   return (
-    '<span class="thumb ' +
-    (s ? "shimmer" : "") +
+    '<span class="thumb' +
+    (rare ? " shiny-thumb" : "") +
     '" style="background-position:' +
     ((k % 12) * 100) / 11 +
     "% " +
     (Math.floor(k / 12) * 100) / 12 +
     '%"></span>'
   );
+}
+function artwork(d, shiny) {
+  const img = new Image();
+  img.alt = d[1];
+  img.onerror = () => {
+    if (img.isConnected) img.outerHTML = thumb(d[0], shiny);
+  };
+  if (shiny)
+    shinyArt(d[0]).then((src) => {
+      if (src) img.src = src;
+      else img.onerror();
+    });
+  else img.src = url(d[0]);
+  return img;
 }
 let entries = [],
   selected = 0,
@@ -52,15 +66,8 @@ function portrait() {
   $("state").textContent = !r ? "미등록" : alt ? "✦ 이로치" : "● 등록";
   $("portrait").replaceChildren();
   if (r) {
-    const img = new Image();
-    img.src = url(d[0]);
-    img.alt = d[1];
-    img.className = alt ? "shimmer" : "";
-    img.onerror = () => {
-      if (img.isConnected) $("portrait").innerHTML = thumb(d[0], alt);
-    };
-    $("portrait").append(img);
-  } else if (d) $("portrait").innerHTML = thumb(d[0], false);
+    $("portrait").append(artwork(d, alt));
+  } else if (d) $("portrait").innerHTML = thumb(d[0]);
   $("portrait").classList.toggle("locked", !r);
   $("species").textContent = r ? d[1] : "???";
   $("kind").textContent = r ? d[2] : "";
@@ -175,11 +182,9 @@ for (const btn of document.querySelectorAll("[data-view]"))
   };
 function muteIcon() {
   soundBank.mute(save.mute);
-  $("sound").setAttribute("aria-pressed", String(!save.mute));
-  $("waves").style.display = save.mute ? "none" : "";
 }
 $("sound").onclick = () => {
-  save.mute = !save.mute;
+  save.mute = soundBank.isPlaying();
   muteIcon();
   persist();
   if (!save.mute) soundBank.unlock();
@@ -201,14 +206,7 @@ function show(d, s, live) {
   let r = save.map[d[0]];
   $("titleText").textContent = "No. " + pad(d[0]) + "  " + d[1];
   $("badge").textContent = s ? "✦ 이로치" : "일반";
-  const img = new Image();
-  img.alt = d[1];
-  img.className = s ? "shimmer" : "";
-  img.onerror = () => {
-    $("art").innerHTML = thumb(d[0], s);
-  };
-  img.src = url(d[0]);
-  $("art").replaceChildren(img);
+  $("art").replaceChildren(artwork(d, s));
   $("stats").innerHTML = "<b>분류</b>";
   $("stats").append(d[2]);
   for (let [k, v] of [
@@ -253,7 +251,8 @@ async function spin() {
     s = Math.random() < SHINY_RATE,
     num = pad(d[0]),
     slots = [...document.querySelectorAll(".slot")];
-  new Image().src = url(d[0]);
+  if (s) shinyArt(d[0]);
+  else new Image().src = url(d[0]);
   let timers = slots.map((el) => {
     el.classList.add("rolling");
     return setInterval(
