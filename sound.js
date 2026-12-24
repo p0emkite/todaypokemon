@@ -6,7 +6,7 @@ const soundBank = (() => {
     fx,
     bgm,
     muted = false,
-    musicLevel = 0.35,
+    musicLevel = 0.75,
     fxLevel = 0.75,
     playing = false,
     attempt = 0;
@@ -96,13 +96,23 @@ const soundBank = (() => {
         playClip(buffer, levels[name], name === "catch");
     });
   }
-  function cry(d) {
-    if (!ctx || muted || !fxLevel || document.hidden) return;
-    try {
-      playClip(makeCall(ctx, d), 0.68, true);
-    } catch (err) {
-      console.warn("Call unavailable", err);
-    }
+
+  function prepareCry(id) {
+    if (!ctx || muted || !fxLevel) return null;
+    return loadCry(ctx, id).catch((err) => {
+      console.warn("Cry unavailable", err);
+      return null;
+    });
+  }
+  async function cry(call) {
+    if (!call || muted || !fxLevel || document.hidden) return 0;
+    const buffer = await Promise.race([
+      call,
+      new Promise((resolve) => setTimeout(() => resolve(null), 600)),
+    ]);
+    if (!buffer) return 0;
+    playClip(buffer, 0.79, true);
+    return buffer.duration * 1000;
   }
   function status() {
     const audible =
@@ -181,5 +191,5 @@ const soundBank = (() => {
     } else unlock();
   });
   window.addEventListener("pageshow", unlock);
-  return { play, cry, setLevels, unlock };
+  return { play, prepareCry, cry, setLevels, unlock };
 })();

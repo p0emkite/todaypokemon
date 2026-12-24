@@ -7,9 +7,9 @@
   <link rel="preload" as="fetch" href="audio/click.mp3" crossorigin />
   <link rel="icon" href="assets/ball.webp" /><link
     rel="stylesheet"
-    href="style.css?v=9"
+    href="style.css?v=10"
   />
-  <link rel="stylesheet" href="dex.css?v=9" />
+  <link rel="stylesheet" href="dex.css?v=10" />
   <link
     rel="preload"
     href="assets/PokemonGSK.woff"
@@ -22,7 +22,7 @@
     loop
     preload="auto"
     playsinline
-    src="audio/route1.mp3?v=9"
+    src="audio/route1.mp3?v=10"
   ></audio>
   <main class="lab">
     <button id="startMusic" hidden>▶ 음악 켜기</button>
@@ -162,7 +162,7 @@
     <label for="musicLevel"
       >배경음악 <output id="musicValue" for="musicLevel"></output
     ></label>
-    <input id="musicLevel" type="range" min="0" max="100" value="35" />
+    <input id="musicLevel" type="range" min="0" max="100" value="75" />
     <label for="fxLevel"
       >효과음 <output id="fxValue" for="fxLevel"></output
     ></label>
@@ -178,7 +178,8 @@
       <div class="bezel">
         <div class="monitor" aria-live="polite">
           <div class="label">
-            <span id="serial"></span><span id="state"></span>
+            <span id="serial"></span
+            ><button id="variant" aria-label="일반과 이로치 전환"></button>
           </div>
           <div id="portrait"></div>
           <div class="label">
@@ -190,16 +191,44 @@
         </div>
       </div>
       <div class="controls">
-        <button id="variant" aria-label="일반과 이로치 전환">✦</button>
         <div class="meter">
           <div id="metrics"></div>
           <div id="caughtTimes"></div>
         </div>
         <div class="pad">
-          <button data-step="-5" aria-label="위">▲</button
-          ><button data-step="-1" aria-label="이전 포켓몬">◀</button
-          ><button data-step="1" aria-label="다음 포켓몬">▶</button
-          ><button data-step="5" aria-label="아래">▼</button>
+          <button data-step="-5" aria-label="위">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path
+                fill="currentColor"
+                transform="rotate(270 10 10)"
+                d="M4 2L17 10 4 18Z"
+              />
+            </svg></button
+          ><button data-step="-1" aria-label="이전 포켓몬">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path
+                fill="currentColor"
+                transform="rotate(180 10 10)"
+                d="M4 2L17 10 4 18Z"
+              />
+            </svg></button
+          ><button data-step="1" aria-label="다음 포켓몬">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path
+                fill="currentColor"
+                transform="rotate(0 10 10)"
+                d="M4 2L17 10 4 18Z"
+              />
+            </svg></button
+          ><button data-step="5" aria-label="아래">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path
+                fill="currentColor"
+                transform="rotate(90 10 10)"
+                d="M4 2L17 10 4 18Z"
+              />
+            </svg>
+          </button>
         </div>
       </div>
     </section>
@@ -221,8 +250,22 @@
         <p id="notice" role="status"></p>
       </div>
       <div class="pager">
-        <button id="prev" aria-label="이전 페이지">◀</button
-        ><button id="next" aria-label="다음 페이지">▶</button
+        <button id="prev" aria-label="이전 페이지">
+          <svg aria-hidden="true" viewBox="0 0 20 20">
+            <path
+              fill="currentColor"
+              transform="rotate(180 10 10)"
+              d="M4 2L17 10 4 18Z"
+            />
+          </svg></button
+        ><button id="next" aria-label="다음 페이지">
+          <svg aria-hidden="true" viewBox="0 0 20 20">
+            <path
+              fill="currentColor"
+              transform="rotate(0 10 10)"
+              d="M4 2L17 10 4 18Z"
+            />
+          </svg></button
         ><output id="page"></output><i></i><b></b>
       </div>
       <div class="readouts">
@@ -234,7 +277,15 @@
       aria-label="도감 닫기"
       onclick="document.getElementById('dex').close()"
     >
-      ×
+      <svg aria-hidden="true" viewBox="0 0 20 20">
+        <path
+          d="M4 4L16 16M16 4L4 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+      </svg>
     </button>
   </dialog>
   <dialog id="result">
@@ -256,10 +307,10 @@
       <button id="other">도감 보기</button><button id="action">확인</button>
     </div>
   </dialog>
-  <script src="scene.js?v=9"></script>
-  <script src="roster.js?v=9"></script>
-  <script src="calls.js?v=9"></script>
-  <script src="sound.js?v=9"></script>
-  <script src="palette.js?v=9"></script>
-  <script src="game.js?v=9"></script>
+  <script src="scene.js?v=10"></script>
+  <script src="roster.js?v=10"></script>
+  <script src="calls.js?v=10"></script>
+  <script src="sound.js?v=10"></script>
+  <script src="palette.js?v=10"></script>
+  <script src="game.js?v=10"></script>
 </html>

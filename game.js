@@ -19,7 +19,11 @@ function persist() {
     $("notice").textContent = "저장 공간이 없어 이번 창에서만 유지돼요.";
   }
 }
-const SHINY_RATE = 0.05;
+const SHINY_RATE = 1 / 512;
+// Two tickets per regular species, one each for Mewtwo and Mew.
+const tickets = data.flatMap((row) =>
+  row[0] === 150 || row[0] === 151 ? [row] : [row, row],
+);
 const pad = (n) => String(n).padStart(3, "0"),
   pick = (a) => a[Math.floor(Math.random() * a.length)],
   wait = (t) => new Promise((r) => setTimeout(r, t));
@@ -63,7 +67,11 @@ function portrait() {
   const d = entries[selected],
     r = d && save.map[d[0]];
   $("serial").textContent = d ? "No. " + pad(d[0]) : "No. ---";
-  $("state").textContent = !r ? "미등록" : alt ? "✦ 이로치" : "● 등록";
+  $("variant").textContent = !r ? "미등록" : alt ? "이로치" : "일반";
+  $("variant").setAttribute(
+    "aria-label",
+    $("variant").textContent + (r?.n && r?.s ? " · 색상 전환" : ""),
+  );
   $("portrait").replaceChildren();
   if (r) {
     $("portrait").append(artwork(d, alt));
@@ -75,7 +83,7 @@ function portrait() {
     ? d[3] + " m  /  " + d[4] + " kg"
     : "— m  /  — kg";
   $("caughtTimes").textContent = r
-    ? "포획 " + hits(d) + "회 · ✦ " + r.s
+    ? "포획 " + hits(d) + "회 · 이로치 " + r.s
     : "미수집";
   $("variant").disabled = !(r?.n && r?.s);
   $("variant").setAttribute("aria-pressed", String(alt));
@@ -181,9 +189,14 @@ for (const btn of document.querySelectorAll("[data-view]"))
     render();
   };
 
+// v0.9 persisted its default even if the player never touched the slider.
+if (!save.mixVersion) {
+  if (save.musicLevel === 35) save.musicLevel = 75;
+  save.mixVersion = 1;
+}
 function syncMix() {
   for (const [key, id, fallback] of [
-    ["musicLevel", "musicValue", 35],
+    ["musicLevel", "musicValue", 75],
     ["fxLevel", "fxValue", 75],
   ]) {
     if (!Number.isFinite(save[key])) save[key] = fallback;
@@ -269,10 +282,11 @@ async function spin() {
   $("machine").classList.add("pull");
   soundBank.unlock();
   soundBank.play("lever");
-  let d = save.total === 0 ? data.find((row) => row[0] === 108) : pick(data),
+  let d = pick(tickets),
     s = Math.random() < SHINY_RATE,
     num = pad(d[0]),
     slots = [...document.querySelectorAll(".slot")];
+  const call = soundBank.prepareCry(d[0]);
   if (s) shinyArt(d[0]);
   else new Image().src = url(d[0]);
   let timers = slots.map((el) => {
@@ -295,8 +309,8 @@ async function spin() {
   $("machine").classList.remove("running");
   await wait(420);
   show(d, s, true);
-  soundBank.cry(d);
-  await wait(1450);
+  const duration = await soundBank.cry(call);
+  await wait(Math.max(1450, duration + 80));
   $("screen").classList.add("capture");
   $("action").textContent = "포획 중…";
   await wait(480);

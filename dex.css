@@ -216,17 +216,7 @@
   height: 12cqw;
   gap: 2cqw;
 }
-#dex #variant {
-  background: #293140;
-  border-radius: 50%;
-  color: #ffe262;
-  width: 5cqw;
-  height: 5cqw;
-  font-size: 2.6cqw;
-}
-#dex #variant:disabled {
-  color: #859099;
-}
+
 .meter {
   background: #86ce81;
   box-shadow: inset 0 0.4cqw #437555;
@@ -493,11 +483,7 @@
     height: 23cqw;
     gap: 4cqw;
   }
-  #dex #variant {
-    width: 11cqw;
-    height: 11cqw;
-    font-size: 6cqw;
-  }
+
   .meter {
     font-size: 3.5cqw;
   }
@@ -604,4 +590,47 @@
       currentColor 43% 56%,
       transparent 57%
     );
+}
+
+#dex #variant {
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0 0.45em;
+  line-height: 1.35;
+}
+#dex #variant:enabled {
+  color: #173e3a;
+  background: #ffdf65;
+  border-radius: 4px;
+}
+#dex :is(.pager, .pad) button,
+#dex .exit {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  min-width: 0;
+  min-height: 0;
+  line-height: 0;
+  appearance: none;
+}
+#dex :is(.pager, .pad) button svg,
+#dex .exit svg {
+  display: block;
+  width: 55%;
+  height: 55%;
+  pointer-events: none;
+}
+#dex .pager button svg {
+  width: 62%;
+  height: 62%;
+}
+#dex .exit svg {
+  width: 64%;
+  height: 64%;
+}
+#dex .exit {
+  box-shadow: inset 0 0 0 1px #ff6688;
 }
