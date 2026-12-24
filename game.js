@@ -148,11 +148,7 @@ function render(target) {
   $("shiny").innerHTML = rare.length + "<small>종</small>";
   $("draws").innerHTML = save.total.toLocaleString() + "<small>회</small>";
   $("percent").textContent = "완성도 " + ((100 * n) / 151).toFixed(1) + "%";
-  $("scope").textContent = {
-    all: "관동도감",
-    shiny: "이로치 모아보기",
-    history: "포획 횟수순",
-  }[view];
+  $("scope").textContent = "관동도감";
   for (const btn of document.querySelectorAll("[data-view]"))
     btn.setAttribute("aria-pressed", btn.dataset.view === view);
   entries =
@@ -228,10 +224,13 @@ function openDex(target) {
 }
 $("book").onclick = () => openDex();
 function show(d, s, live) {
+  $("award").hidden = true;
+  $("badge").hidden = !s;
+
   $("dex").close();
   let r = save.map[d[0]];
   $("titleText").textContent = "No. " + pad(d[0]) + "  " + d[1];
-  $("badge").textContent = s ? "✦ 이로치" : live && !r ? "NEW!" : "일반";
+  $("badge").textContent = s ? "✦ 이로치" : "일반";
   const img = new Image();
   img.alt = d[1];
   img.className = s ? "shimmer" : "";
@@ -274,8 +273,9 @@ $("result").oncancel = (e) => {
 async function spin() {
   if (busy || $("dex").open) return;
   busy = true;
+  $("machine").classList.add("running");
   $("result").close();
-  $("msg").textContent = "어떤 친구가 나올까?";
+
   $("machine").classList.add("pull");
   tone(170, 0.22);
   let d = save.total === 0 ? data.find((row) => row[0] === 108) : pick(data),
@@ -299,7 +299,8 @@ async function spin() {
     slots[i].firstChild.textContent = num[i];
     tone([880, 660, 440][i], 0.23);
   }
-  $("msg").textContent = "No. " + num + " 발견!";
+
+  $("machine").classList.remove("running");
   await wait(420);
   show(d, s, true);
   tone(s ? 1400 : 784, 0.35);
@@ -319,25 +320,49 @@ async function spin() {
   persist();
   render();
   $("screen").classList.remove("capture");
-  $("badge").textContent =
-    (s ? "✦ 이로치 " : "") + (fresh ? "신규 등록!" : "포획 성공!");
-  if (fresh && data.every((x) => save.map[x[0]]))
-    $("badge").textContent = "★ 도감 완성!";
-  $("msg").textContent = "▶ 한 번 더 당겨볼까?";
+  $("badge").hidden = !s && fresh;
+  $("badge").textContent = s ? "✦ 이로치" : "포획 성공!";
+  if (fresh) {
+    const count = data.filter(hits).length;
+    $("registered").textContent =
+      count === 151 ? "관동도감 완성!" : "관동도감  " + count + " / 151";
+    $("award").hidden = false;
+  }
   $("other").disabled = $("action").disabled = busy = false;
   $("other").textContent = "도감 보기";
-  $("action").textContent = "다시 뽑기";
-  $("action").onclick = spin;
+  $("action").textContent = "확인";
+  $("action").onclick = () => $("result").close();
   [523, 659, 784, 1046].forEach((f, i) =>
     setTimeout(() => tone(f, 0.28), i * 95),
   );
 }
 $("lever").onclick = spin;
 document.addEventListener("keydown", (e) => {
-  if (e.code === "Space" && !$("dex").open && !e.repeat) {
+  if (
+    e.code === "Space" &&
+    !$("dex").open &&
+    !$("result").open &&
+    e.target.tagName !== "SELECT" &&
+    !e.repeat
+  ) {
     e.preventDefault();
     if (!busy) spin();
   }
 });
 render();
 muteIcon();
+
+const background = $("background");
+function applyBackground() {
+  document
+    .querySelector("main")
+    .classList.toggle("lab", background.value === "lab");
+}
+background.value = save.background === "field" ? "field" : "lab";
+applyBackground();
+background.onchange = () => {
+  save.background = background.value;
+  applyBackground();
+  persist();
+  background.blur();
+};

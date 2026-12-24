@@ -6,14 +6,27 @@
   /><title>오늘의 포켓몬은?</title>
   <link rel="icon" href="assets/ball.webp" /><link
     rel="stylesheet"
-    href="style.css?v=3"
+    href="style.css?v=4"
   />
-  <link rel="stylesheet" href="dex.css?v=3" />
-  <main>
+  <link rel="stylesheet" href="dex.css?v=4" />
+  <link
+    rel="preload"
+    href="assets/PokemonGSK.woff"
+    as="font"
+    type="font/woff"
+    crossorigin
+  />
+  <main class="lab">
     <svg id="land" viewBox="0 0 1440 850" preserveAspectRatio="none"></svg>
     <header>
       <div class="brand"><span id="logo"></span>TODAY'S POKEMON</div>
       <nav>
+        <label class="backdrop"
+          ><select id="background" aria-label="배경 선택">
+            <option value="lab">연구소</option>
+            <option value="field">초원</option>
+          </select></label
+        >
         <button id="sound" aria-label="효과음 전환">
           <svg viewBox="0 0 24 24">
             <path d="M2 9H6L12 4V20L6 15H2Z" fill="#17284a" />
@@ -25,7 +38,7 @@
               stroke-width="2.5"
             />
           </svg></button
-        ><button id="book">▦　내 도감</button>
+        ><button id="book">내 도감</button>
       </nav>
     </header>
     <h1>오늘의 <span>포켓몬</span>은?</h1>
@@ -127,7 +140,7 @@
         <div class="slot"><div>0</div></div>
       </div>
       <button id="lever" aria-label="레버 당기기"></button>
-      <div id="msg" aria-live="polite">▶ 레버를 당겨주세요!</div>
+      <div id="lamps" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
     <footer>
       <div id="progress">
@@ -138,10 +151,7 @@
   </main>
   <dialog id="dex" aria-label="관동도감">
     <section class="reader">
-      <div class="crown">
-        <i></i><b></b><b></b><b></b>
-        <h2>관동도감</h2>
-      </div>
+      <div class="crown"><i></i><b></b><b></b><b></b></div>
       <div class="bezel">
         <div class="monitor" aria-live="polite">
           <div class="label">
@@ -181,9 +191,7 @@
           ✦ 이로치<strong id="shiny"></strong
           ><progress id="spark" max="151"></progress>
         </button>
-        <button data-view="history">
-          총 뽑기<strong id="draws"></strong><small>포획 횟수순</small>
-        </button>
+        <button data-view="history">총 뽑기<strong id="draws"></strong></button>
       </div>
       <div class="deck">
         <div id="grid"></div>
@@ -211,17 +219,21 @@
       <h2 id="titleText"></h2>
       <span id="badge"></span>
     </div>
+    <div id="award" hidden role="status">
+      <img src="assets/ball.webp" alt="" />
+      <div><strong>신규 등록!</strong><span id="registered"></span></div>
+      <div class="sparkle">✦</div>
+    </div>
     <div id="screen">
       <div id="art"></div>
       <div id="stats"></div>
       <div id="catch"></div>
     </div>
     <div class="row" id="bottom">
-      <button id="other">도감 보기</button
-      ><button id="action">다시 뽑기</button>
+      <button id="other">도감 보기</button><button id="action">확인</button>
     </div>
   </dialog>
-  <script src="scene.js?v=3"></script>
-  <script src="roster.js?v=3"></script>
-  <script src="game.js?v=3"></script>
+  <script src="scene.js?v=4"></script>
+  <script src="roster.js?v=4"></script>
+  <script src="game.js?v=4"></script>
 </html>

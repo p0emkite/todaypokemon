@@ -189,18 +189,7 @@ h1:after {
     transform: translateY(20cqw);
   }
 }
-#msg {
-  position: absolute;
-  top: 86.4%;
-  left: 23%;
-  width: 44%;
-  height: 7.8%;
-  display: grid;
-  place-items: center;
-  font-size: 3.1cqw;
-  color: #a8ffe5;
-  text-shadow: 0 0 8px #4ce2cf;
-}
+
 footer {
   background: #fffcef;
   border: 4px solid;
@@ -436,9 +425,7 @@ button:disabled {
   h1 {
     font-size: 8.1vw;
   }
-  #msg {
-    font-size: 3.4cqw;
-  }
+
   dialog {
     padding: 12px;
   }
@@ -489,4 +476,212 @@ button:disabled {
   .brand img {
     margin-right: 2px;
   }
+}
+@font-face {
+  font-family: PokemonGSK;
+  src: url("assets/PokemonGSK.woff") format("woff");
+  font-display: swap;
+  size-adjust: 128%;
+  ascent-override: 29%;
+  descent-override: 76%;
+  line-gap-override: 0%;
+}
+body,
+body * {
+  font-family: PokemonGSK, "Noto Sans KR", sans-serif !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+}
+body {
+  background: #11243a;
+}
+main.lab {
+  background: #1b354a url(assets/lab.svg) center/100% 100% no-repeat;
+}
+.lab #land {
+  display: none;
+}
+.lab .brand {
+  color: #fff9db;
+  text-shadow:
+    2px 2px #061426,
+    -1px -1px #061426;
+}
+.lab h1 {
+  font-size: clamp(24px, min(5vw, 5.6vh), 68px);
+}
+.lab #machine {
+  width: min(91vw, 69vh, 765px);
+}
+h1 {
+  letter-spacing: -0.025em;
+}
+.brand {
+  letter-spacing: 0;
+}
+.slot div {
+  font-size: 17cqw;
+  -webkit-text-stroke: 0.25cqw;
+  letter-spacing: 0;
+  padding: 0;
+}
+#background {
+  font: inherit;
+  cursor: pointer;
+  color: #152645;
+  background: #e2f4ff;
+  border: 3px solid #17284a;
+  border-radius: 15px;
+  box-shadow: 0 4px #17284a;
+  padding: 9px 6px;
+}
+#lamps {
+  display: flex;
+  justify-content: center;
+  gap: 1cqw;
+  position: absolute;
+  left: 24%;
+  width: 42%;
+  top: 89%;
+}
+#lamps i {
+  height: 1.75cqw;
+  width: 9cqw;
+  border-radius: 0.35cqw;
+  background: #335573;
+  box-shadow: inset 0 2px 3px #041c32;
+}
+.running #lamps i {
+  animation: pulse 0.65s infinite alternate;
+}
+.running #lamps i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.running #lamps i:last-child {
+  animation-delay: 0.32s;
+}
+@keyframes pulse {
+  to {
+    background: #83ffec;
+    box-shadow: 0 0 10px #23e7d3;
+  }
+}
+#award:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(
+    115deg,
+    #ffaa25,
+    #fff799 42%,
+    #ffd243 67%,
+    #ffb337
+  );
+  border: 3px solid #273047;
+  border-radius: 13px;
+  padding: 7px 14px;
+  margin: 0 0 10px;
+  box-shadow:
+    inset 0 3px #ffffbb,
+    inset 0 -4px #db8624;
+  animation: stamp 0.34s ease-out;
+}
+#award img {
+  width: 51px;
+  filter: drop-shadow(1px 3px #9b561b55);
+}
+#award strong {
+  font-size: 22px;
+  display: block;
+  line-height: 1.35;
+  text-shadow: 1px 2px #fff8ab;
+}
+#registered {
+  font-size: 14px;
+  color: #61401d;
+}
+.sparkle {
+  margin-left: auto;
+  font-size: 34px;
+  color: white;
+  text-shadow:
+    2px 2px #c9671a,
+    -18px -5px #ffee99;
+}
+@keyframes stamp {
+  from {
+    transform: scale(0.7) rotate(-4deg);
+  }
+  65% {
+    transform: scale(1.04);
+  }
+}
+#result {
+  max-height: 94dvh;
+}
+#badge:not([hidden]) {
+  font-size: 14px;
+  color: #805009;
+  background: #ffed90;
+  border: 2px solid #ba721b;
+  padding: 4px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+#result h2 {
+  margin: 6px 0;
+  font-size: clamp(14px, 3.8vw, 21px);
+}
+@media (max-width: 720px) {
+  main.lab {
+    background-size: 128% 100%;
+  }
+  .lab h1 {
+    font-size: 7.6vw;
+  }
+  .lab #machine {
+    width: 100vw;
+  }
+  header {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .brand {
+    font-size: 3.3vw;
+    letter-spacing: -0.04em;
+  }
+  .brand img {
+    width: 7vw;
+  }
+  #background,
+  #book {
+    padding: 8px 5px;
+    font-size: 12px;
+  }
+  #sound {
+    padding: 6px;
+  }
+  #sound svg {
+    width: 18px;
+  }
+  nav {
+    gap: 4px;
+  }
+  #badge:not([hidden]) {
+    font-size: 11px;
+    padding: 4px;
+  }
+}
+.slot div {
+  font-size: 20cqw;
+  line-height: 0.8;
+}
+#summary strong {
+  line-height: 1.1;
+}
+#result #stats {
+  line-height: 1.45;
+}
+#dex .meter {
+  line-height: 1.5;
 }

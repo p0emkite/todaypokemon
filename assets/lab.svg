@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+<defs>
+<linearGradient id="steel" x2=".25" y2="1"><stop stop-color="#31506a"/><stop offset=".37" stop-color="#89aabd"/><stop offset=".56" stop-color="#577c96"/><stop offset="1" stop-color="#25415a"/></linearGradient>
+<linearGradient id="rim" x2="0" y2="1"><stop stop-color="#badbe6"/><stop offset=".18" stop-color="#698da1"/><stop offset=".8" stop-color="#3b5a73"/><stop offset="1" stop-color="#9abfcd"/></linearGradient>
+<radialGradient id="tube"><stop stop-color="#193e52"/><stop offset=".8" stop-color="#0b1d32"/><stop offset="1" stop-color="#050f20"/></radialGradient>
+<radialGradient id="glass" cx=".33" cy=".3"><stop stop-color="#79d4f9"/><stop offset=".4" stop-color="#4777bc"/><stop offset="1" stop-color="#182d57"/></radialGradient>
+<radialGradient id="lamp"><stop stop-color="white"/><stop offset=".25" stop-color="#fff963"/><stop offset=".6" stop-color="#f4ce2766"/><stop offset="1" stop-color="#fee23d00"/></radialGradient>
+<pattern id="lines" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0h6" stroke="#83d6ff" opacity=".075"/></pattern>
+<pattern id="vents" width="15" height="80" patternUnits="userSpaceOnUse"><rect width="9" height="73" y="3" rx="4" fill="#152e43"/></pattern>
+<pattern id="top" width="222" height="90" patternUnits="userSpaceOnUse"><rect x="4" y="-9" width="211" height="86" rx="12" fill="url(#steel)" stroke="#173449" stroke-width="4"/><circle cx="19" cy="61" r="5" fill="#172e45"/><circle cx="199" cy="61" r="5" fill="#172e45"/></pattern>
+<g id="rack" stroke="#122941" stroke-width="5">
+<path d="M0 0H123L152 29V245L120 277H0" fill="url(#steel)"/>
+<rect x="12" y="22" width="116" height="65" rx="9" fill="#102334"/>
+<path d="M16 54H38L46 41L58 65L65 28L72 72L80 50L90 54H123" fill="none" stroke="#66dedf" stroke-width="3"/>
+<rect x="21" y="107" width="92" height="55" fill="url(#vents)" stroke="none"/>
+<path d="M13 191H129V252H13Z" fill="#344e64"/><path d="M23 205H116M23 219H116M23 233H116"/>
+</g>
+<g id="indicator" stroke="#183147" stroke-width="5"><circle r="27" fill="url(#rim)"/><circle r="19" fill="#c0394e"/><path d="M-19 0H19" stroke-width="7"/><circle r="7" fill="white" stroke-width="3"/></g>
+<g id="desk" stroke="#152d47" stroke-width="5"><path d="M0 0L-58 77V200H441V77L396 0Z" fill="url(#steel)"/><path d="M-58 77H441M-30 94H411V196H-30Z" fill="#304962"/><path d="M5 17H160L148 55H-17Z" fill="#173249"/><path d="M16 24H142L137 46H5Z" fill="#4578a4"/><path d="M195 19H357L379 55H190Z" fill="#1d354c"/><path d="M202 28H272M202 42H272" stroke="#82adb5"/><path d="M302 34H350" stroke="#e46b48" stroke-width="16"/></g>
+</defs>
+<rect width="1440" height="900" fill="url(#steel)"/>
+<rect width="1440" height="88" fill="url(#top)"/>
+<g stroke="#162f47" stroke-width="6" stroke-linejoin="round">
+<path d="M0 100H102L199 191V630L130 700H0M1440 110H1340L1235 206V637L1313 729H1440" fill="#486c84"/>
+<rect x="188" y="91" width="1064" height="658" rx="42" fill="url(#rim)"/>
+<rect x="205" y="106" width="1030" height="628" rx="31" fill="#243b50"/>
+<rect x="218" y="118" width="1004" height="603" rx="21" fill="url(#tube)" stroke="#081529"/>
+<rect x="221" y="122" width="998" height="595" rx="16" fill="url(#lines)" stroke="none"/>
+<path d="M574 109L596 80H844L866 109Z" fill="#183349"/>
+<path d="M612 95H686" stroke="#67bee3"/><path d="M716 95H828" stroke="#e0787e"/>
+<path d="M-2 301H85L109 280H187V575H108L83 547H-2Z" fill="url(#rim)"/>
+<rect x="112" y="296" width="64" height="254" rx="31" fill="#506d7b"/>
+<circle cx="1405" cy="115" r="173" fill="url(#rim)"/><circle cx="1405" cy="115" r="150" fill="url(#glass)"/>
+<path d="M1298 34Q1231 158 1359 234" fill="none" stroke="#92d0e6" opacity=".6" stroke-width="13"/>
+<path d="M1256 289H1337L1378 326H1440V494H1306L1256 452Z" fill="url(#steel)"/>
+<rect x="1273" y="316" width="68" height="77" fill="url(#vents)" stroke="none"/>
+<rect x="1276" y="409" width="88" height="27" rx="7" fill="#238acc"/>
+<path d="M0 740H1440V900H0" fill="#263d58"/>
+<path d="M0 836H1440M293 740L96 900M1147 740L1344 900" stroke="#527291"/>
+</g>
+<use href="#rack" x="-48" y="3"/><use href="#rack" x="-28" y="579"/>
+<use href="#rack" transform="translate(1440 506) scale(-1 1)"/>
+<use href="#indicator" x="144" y="334"/><use href="#indicator" x="144" y="509"/>
+<circle cx="144" cy="423" r="22" fill="#ffe761"/><circle cx="144" cy="423" r="66" fill="url(#lamp)"/>
+<use href="#desk" x="237" y="744"/><use href="#desk" x="797" y="744"/>
+</svg>
