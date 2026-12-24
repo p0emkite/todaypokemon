@@ -115,6 +115,15 @@ h1:after {
 #machine > svg {
   width: 100%;
 }
+@media (min-width: 721px) {
+  /* The knob swings past the right edge of the machine viewBox. */
+  #machine > svg {
+    overflow: visible;
+  }
+  main:not(.lab) #machine {
+    max-width: 72vw;
+  }
+}
 #lever {
   position: absolute;
   left: 79%;
