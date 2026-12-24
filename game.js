@@ -285,6 +285,42 @@ function show(d, s, live) {
 $("result").oncancel = (e) => {
   if (busy) e.preventDefault();
 };
+// Both paths resume the same registration code exactly once.
+async function captureAnimation() {
+  const skip = $("skip");
+  const controller = new AbortController();
+  let timer, animation;
+  const pause = (ms) =>
+    new Promise((resolve) => {
+      timer = setTimeout(() => resolve(true), ms);
+      skip.onclick = () => {
+        clearTimeout(timer);
+        resolve(false);
+      };
+    });
+  skip.hidden = false;
+  try {
+    if (!(await pause(480))) return;
+    for (let i = 0; i < 3; i++) {
+      soundBank.play("shake", controller.signal);
+      animation = $("catch").animate(
+        [
+          { transform: "translateX(0) rotate(0deg)" },
+          { transform: "translateX(-14%) rotate(-24deg)", offset: 0.24 },
+          { transform: "translateX(13%) rotate(21deg)", offset: 0.58 },
+          { transform: "translateX(0) rotate(0deg)" },
+        ],
+        { duration: 745, easing: "ease-in-out" },
+      );
+      if (!(await pause(850))) break;
+    }
+  } finally {
+    skip.hidden = true;
+    skip.onclick = null;
+    controller.abort();
+    animation?.cancel();
+  }
+}
 async function spin() {
   if (busy || $("dex").open) return;
   busy = true;
@@ -325,20 +361,7 @@ async function spin() {
   await wait(Math.max(1450, duration + 80));
   $("screen").classList.add("capture");
   $("action").textContent = "포획 중…";
-  await wait(480);
-  for (let i = 0; i < 3; i++) {
-    soundBank.play("shake");
-    $("catch").animate(
-      [
-        { transform: "translateX(0) rotate(0deg)" },
-        { transform: "translateX(-14%) rotate(-24deg)", offset: 0.24 },
-        { transform: "translateX(13%) rotate(21deg)", offset: 0.58 },
-        { transform: "translateX(0) rotate(0deg)" },
-      ],
-      { duration: 745, easing: "ease-in-out" },
-    );
-    await wait(850);
-  }
+  await captureAnimation();
   soundBank.play("catch");
   let r = (save.map[d[0]] ??= { n: 0, s: 0 }),
     fresh = !r.n && !r.s;

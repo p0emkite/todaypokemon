@@ -736,3 +736,17 @@ main:not(.lab) #machine {
   background: #ffda50;
   min-width: 84px;
 }
+
+#skip {
+  margin-left: auto;
+  background: #dff5ff;
+}
+@media (max-width: 420px) {
+  #bottom {
+    gap: 6px;
+  }
+  #bottom button {
+    padding-inline: 7px;
+    white-space: nowrap;
+  }
+}

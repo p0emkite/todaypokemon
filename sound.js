@@ -62,7 +62,7 @@ const soundBank = (() => {
       } catch {}
     if (fx) fx.gain.value = muted ? 0 : fxLevel;
   }
-  function playClip(buffer, level, duck = false) {
+  function playClip(buffer, level, duck = false, signal) {
     if (!ctx || !buffer || muted || !fxLevel || document.hidden) return;
     const node = ctx.createBufferSource(),
       gain = ctx.createGain();
@@ -78,13 +78,14 @@ const soundBank = (() => {
       active.delete(node);
       if (duckers.delete(node)) adjust();
     };
+    signal?.addEventListener("abort", () => node.stop(), { once: true });
     node.start();
   }
   function stop(nodes) {
     for (const node of nodes) node.stop();
     nodes.clear();
   }
-  function play(name) {
+  function play(name, signal) {
     if (!ctx || muted || !fxLevel || document.hidden) return;
     if (name === "lever") {
       stop(duckers);
@@ -92,8 +93,8 @@ const soundBank = (() => {
     }
     const when = performance.now();
     clips[name]?.then((buffer) => {
-      if (performance.now() - when < 450)
-        playClip(buffer, levels[name], name === "catch");
+      if (!signal?.aborted && performance.now() - when < 450)
+        playClip(buffer, levels[name], name === "catch", signal);
     });
   }
 
