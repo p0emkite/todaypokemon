@@ -12,7 +12,9 @@ try {
     }
   }
 } catch {}
+let cloud = null;
 function persist() {
+  if (cloud?.active) return cloud.saveSettings();
   try {
     localStorage.todayKantoV2 = JSON.stringify(save);
   } catch {
@@ -440,7 +442,13 @@ async function revealDitto(target, shiny) {
   $("art").classList.remove("revealing");
 }
 async function spin(preview = false) {
-  if (busy || $("dex").open) return;
+  if (
+    busy ||
+    $("dex").open ||
+    $("account").open ||
+    (!preview && cloud?.blocked)
+  )
+    return;
   busy = true;
   $("machine").classList.add("running");
   $("result").close();
@@ -502,7 +510,8 @@ async function spin(preview = false) {
     target[0],
     ...(save.recent || []).filter((id) => id !== target[0]),
   ].slice(0, 12);
-  persist();
+  if (cloud?.active) cloud.catch(target[0], s);
+  else persist();
   render();
   $("screen").classList.remove("capture");
   $("badge").hidden = !s && fresh;
@@ -522,6 +531,7 @@ $("lever").onclick = () => spin();
 document.addEventListener("keydown", (e) => {
   if (
     e.code === "Space" &&
+    !$("account").open &&
     !$("mix").open &&
     !$("dex").open &&
     !$("result").open &&

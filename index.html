@@ -7,7 +7,7 @@
   <link rel="preload" as="fetch" href="audio/click.mp3" crossorigin />
   <link rel="icon" href="assets/ball.webp" /><link
     rel="stylesheet"
-    href="style.css?v=18"
+    href="style.css?v=19"
   />
   <link rel="stylesheet" href="dex.css?v=16" />
   <link
@@ -48,6 +48,21 @@
               stroke="#17284a"
               stroke-width="2.5"
             />
+          </svg></button
+        ><button
+          id="profile"
+          aria-label="계정 및 동기화"
+          aria-haspopup="dialog"
+          title="계정 및 동기화"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="21"
+            aria-hidden="true"
+            fill="currentColor"
+          >
+            <circle cx="12" cy="7.5" r="4.4" />
+            <path d="M3 21v-2a9 6 0 0 1 18 0v2Z" />
           </svg></button
         ><button id="book">내 도감</button>
       </nav>
@@ -154,6 +169,23 @@
       <div id="lamps" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
   </main>
+  <dialog id="account" aria-labelledby="accountTitle">
+    <div class="row">
+      <h2 id="accountTitle">트레이너 계정</h2>
+      <button class="close" id="accountClose">닫기</button>
+    </div>
+    <div class="accountBox">
+      <strong id="playerName">게스트</strong>
+      <p id="cloudState" role="status">이 브라우저에 저장 중</p>
+      <div id="cloudCounts"></div>
+    </div>
+    <button id="googleIn" disabled>Google 계정으로 로그인</button>
+    <button id="importGuest" hidden></button>
+    <p id="accountHelp">
+      같은 Google 계정으로 다른 기기에서도 도감을 이어갈 수 있어요.
+    </p>
+    <button id="googleOut" hidden>로그아웃</button>
+  </dialog>
   <dialog id="mix" aria-labelledby="mixTitle">
     <div class="row">
       <h2 id="mixTitle">소리 설정</h2>
@@ -331,5 +363,6 @@
   <script src="calls.js?v=10"></script>
   <script src="sound.js?v=16"></script>
   <script src="palette.js?v=10"></script>
-  <script src="game.js?v=18"></script>
+  <script src="game.js?v=19"></script>
+  <script src="cloud.js?v=19"></script>
 </html>
