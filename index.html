@@ -4,11 +4,14 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>오늘의 포켓몬은?</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="assets/ball.webp" /><link
+    rel="stylesheet"
+    href="style.css?v=2"
+  />
   <main>
     <svg id="land" viewBox="0 0 1440 850" preserveAspectRatio="none"></svg>
     <header>
-      <div class="brand"><span id="logo"></span>POCKET <i>ROULETTE</i></div>
+      <div class="brand"><span id="logo"></span>TODAY'S POKEMON</div>
       <nav>
         <button id="sound" aria-label="효과음 전환">
           <svg viewBox="0 0 24 24">
@@ -64,7 +67,7 @@
           <path d="M512 257L577 106" stroke-width="27" />
           <path d="M512 257L577 106" stroke="#acc8d3" stroke-width="16" />
           <path d="M510 252L575 101" stroke="#fff" stroke-width="4" />
-          <g id="knob" transform="translate(578 100) rotate(18)"></g>
+          <g id="knob" transform="translate(578 100)"></g>
         </g>
         <g id="arrow" fill="#ffde48" stroke-width="5">
           <path d="M565 168H591V188H605L578 217L551 188H565Z" />
@@ -137,23 +140,26 @@
       <h2>내 도감</h2>
       <button class="close" onclick="dex.close()">×</button>
     </div>
-    <div id="summary"></div>
-    <div id="grid"></div>
-    <p id="notice"></p>
-    <div class="row">
-      <small>이로치 확률 5% · 기기 저장</small
-      ><label
-        >도감 이미지 추가<input
-          hidden
-          id="files"
-          type="file"
-          multiple
-          accept="image/png,image/webp,image/jpeg"
-      /></label>
+
+    <div id="summary">
+      <button data-view="all" aria-pressed="true">
+        <img src="assets/ball.webp" alt="" />수집<strong id="owned"></strong
+        ><progress id="completion" max="151"></progress>
+      </button>
+      <button data-view="shiny" aria-pressed="false">
+        <span>✦</span>이로치<strong id="shiny"></strong
+        ><progress id="spark" max="151"></progress>
+      </button>
+      <button data-view="history" aria-pressed="false">
+        <span>↻</span>총 뽑기<strong id="draws"></strong
+        ><small>포획 횟수순</small>
+      </button>
     </div>
-    <small
-      >파일 이름은 113_이름_분류_키(m)_몸무게(kg).png 형식으로 넣어줘.</small
-    >
+    <div class="row" id="caption">
+      <span id="scope"></span><span id="percent"></span>
+    </div>
+    <p id="notice" role="status"></p>
+    <div id="grid"></div>
   </dialog>
   <dialog id="result">
     <div class="row">
@@ -170,7 +176,7 @@
       ><button id="action">다시 뽑기</button>
     </div>
   </dialog>
-  <script src="scene.js"></script>
-  <script src="roster.js"></script>
-  <script src="game.js"></script>
+  <script src="scene.js?v=2"></script>
+  <script src="roster.js?v=2"></script>
+  <script src="game.js?v=2"></script>
 </html>

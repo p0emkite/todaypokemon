@@ -2,66 +2,101 @@ let save = { map: {}, total: 0, mute: false },
   busy = false,
   audio;
 try {
-  save = JSON.parse(localStorage.pocketV1) || save;
+  const old = JSON.parse(localStorage.pocketV1 || "null");
+  if (localStorage.todayKantoV2) save = JSON.parse(localStorage.todayKantoV2);
+  else if (old) {
+    save.mute = old.mute;
+    const r = old.map[108];
+    if (r) {
+      save.map[108] = r;
+      save.total = r.n + r.s;
+    }
+  }
 } catch {}
 function persist() {
   try {
-    localStorage.pocketV1 = JSON.stringify(save);
+    localStorage.todayKantoV2 = JSON.stringify(save);
   } catch {
     $("notice").textContent = "저장 공간이 없어 이번 창에서만 유지돼요.";
   }
 }
 const SHINY_RATE = 0.05;
-let extras = [];
-try {
-  extras = JSON.parse(localStorage.pocketExtras || "[]");
-  data.push(...extras);
-} catch {}
 const pad = (n) => String(n).padStart(3, "0"),
   pick = (a) => a[Math.floor(Math.random() * a.length)],
   wait = (t) => new Promise((r) => setTimeout(r, t));
-function picture(d, s) {
-  return d[5]
-    ? '<img style="filter:hue-rotate(' +
-        (s ? 150 : 0) +
-        'deg)" src="' +
-        d[5] +
-        '">'
-    : sprite(d, s);
+
+let view = "all";
+const url = (id) => "assets/" + pad(id) + ".webp";
+const hits = (d) => {
+  const r = save.map[d[0]];
+  return r ? r.n + r.s : 0;
+};
+function thumb(id, s) {
+  const k = id - 1;
+  return (
+    '<span class="thumb ' +
+    (s ? "shimmer" : "") +
+    '" style="background-position:' +
+    ((k % 12) * 100) / 11 +
+    "% " +
+    (Math.floor(k / 12) * 100) / 12 +
+    '%"></span>'
+  );
 }
 function render() {
-  let n = data.filter((d) => save.map[d[0]]).length;
-  $("count").textContent =
-    (n === data.length ? "★ 완성 " : "수집 ") + n + " / " + data.length;
-  $("bar").max = data.length;
-  $("bar").value = n;
-  $("summary").textContent =
-    "수집 " +
-    n +
-    "종　✦ 이로치 " +
-    data.filter((d) => save.map[d[0]]?.s).length +
-    "종　총 " +
-    save.total +
-    "회";
-  for (let id of ["strip", "grid"]) {
-    let el = $(id);
+  const caught = data.filter(hits),
+    rare = caught.filter((d) => save.map[d[0]].s),
+    n = caught.length;
+  $("count").textContent = (n === 151 ? "★ 완성 " : "수집 ") + n + " / 151";
+  $("bar").max = 151;
+  $("bar").value = $("completion").value = n;
+  $("spark").value = rare.length;
+  $("owned").innerHTML = n + "<small> / 151</small>";
+  $("shiny").innerHTML = rare.length + "<small>종</small>";
+  $("draws").innerHTML = save.total.toLocaleString() + "<small>회</small>";
+  $("percent").textContent = "완성도 " + ((100 * n) / 151).toFixed(1) + "%";
+  $("scope").textContent = {
+    all: "관동도감",
+    shiny: "이로치 모아보기",
+    history: "포획 횟수순",
+  }[view];
+  for (const btn of document.querySelectorAll("[data-view]"))
+    btn.setAttribute("aria-pressed", btn.dataset.view === view);
+  const list =
+    view === "all"
+      ? data
+      : view === "shiny"
+        ? rare
+        : caught.sort((a, b) => hits(b) - hits(a));
+  $("notice").textContent = list.length
+    ? ""
+    : view === "shiny"
+      ? "아직 이로치를 만나지 못했어요."
+      : "첫 레버를 당겨 보세요!";
+  const recent = (save.recent || []).map((i) => data[i - 1]);
+  const preview = [...new Set([...recent, ...data])].slice(0, 12);
+  for (const id of ["strip", "grid"]) {
+    const el = $(id);
     el.replaceChildren();
-    for (let d of id === "strip" ? data.slice(0, 12) : data) {
-      let r = save.map[d[0]],
+    for (const d of id === "strip" ? preview : list) {
+      const r = save.map[d[0]],
         b = document.createElement("button");
       b.className = "tile " + (!r ? "locked" : r.s ? "rare" : "got");
       b.innerHTML =
-        picture(d, r?.s) +
-        (id === "grid"
-          ? (r ? d[1].replaceAll("<", "&lt;") : "???") + "<br>"
-          : "") +
+        thumb(d[0], r?.s) +
+        (id === "grid" ? "<b>" + (r ? d[1] : "???") + "</b>" : "") +
         (r?.s ? "✦ " : "") +
-        pad(d[0]);
+        pad(d[0]) +
+        (view === "history" && id === "grid" ? " · " + hits(d) + "회" : "");
       b.onclick = () => {
         if (busy) return;
         if (r) show(d, !!r.s, false);
         else {
-          openDex();
+          if (!$("dex").open) {
+            view = "all";
+            render();
+            openDex();
+          }
           $("notice").textContent =
             "No. " + pad(d[0]) + " · 아직 만나지 못했어요.";
         }
@@ -70,6 +105,12 @@ function render() {
     }
   }
 }
+for (const btn of document.querySelectorAll("[data-view]"))
+  btn.onclick = () => {
+    view = btn.dataset.view;
+    render();
+    $("grid").scrollTop = 0;
+  };
 function tone(f, t = 0.1) {
   if (save.mute) return;
   try {
@@ -99,16 +140,27 @@ $("sound").onclick = () => {
 function openDex() {
   if (busy) return;
   $("result").close();
-  $("notice").textContent = "";
+  render();
   if (!$("dex").open) $("dex").showModal();
 }
-$("book").onclick = openDex;
+$("book").onclick = () => {
+  view = "all";
+  openDex();
+  $("grid").scrollTop = 0;
+};
 function show(d, s, live) {
   $("dex").close();
   let r = save.map[d[0]];
   $("titleText").textContent = "No. " + pad(d[0]) + "  " + d[1];
   $("badge").textContent = s ? "✦ 이로치" : live && !r ? "NEW!" : "일반";
-  $("art").innerHTML = picture(d, s);
+  const img = new Image();
+  img.alt = d[1];
+  img.className = s ? "shimmer" : "";
+  img.onerror = () => {
+    $("art").innerHTML = thumb(d[0], s);
+  };
+  img.src = url(d[0]);
+  $("art").replaceChildren(img);
   $("stats").innerHTML = "<b>분류</b>";
   $("stats").append(d[2]);
   for (let [k, v] of [
@@ -151,6 +203,7 @@ async function spin() {
     s = Math.random() < SHINY_RATE,
     num = pad(d[0]),
     slots = [...document.querySelectorAll(".slot")];
+  new Image().src = url(d[0]);
   let timers = slots.map((el) => {
     el.classList.add("rolling");
     return setInterval(
@@ -180,6 +233,10 @@ async function spin() {
     fresh = !r.n && !r.s;
   r[s ? "s" : "n"]++;
   save.total++;
+  save.recent = [
+    d[0],
+    ...(save.recent || []).filter((id) => id !== d[0]),
+  ].slice(0, 12);
   persist();
   render();
   $("screen").classList.remove("capture");
@@ -203,41 +260,5 @@ document.addEventListener("keydown", (e) => {
     if (!busy) spin();
   }
 });
-$("files").onchange = async (e) => {
-  let added = 0;
-  for (let f of e.target.files) {
-    let [id, name, type, h, w] = f.name.replace(/\.[^.]+$/, "").split("_");
-    if (
-      !(
-        +id >= 1 &&
-        +id <= 999 &&
-        Number.isInteger(+id) &&
-        name &&
-        type &&
-        +h > 0 &&
-        +w > 0
-      ) ||
-      data.some((d) => d[0] === +id)
-    )
-      continue;
-    try {
-      let im = await createImageBitmap(f),
-        canvas = document.createElement("canvas"),
-        k = 240 / Math.max(im.width, im.height);
-      canvas.width = im.width * k;
-      canvas.height = im.height * k;
-      canvas.getContext("2d").drawImage(im, 0, 0, canvas.width, canvas.height);
-      let row = [+id, name, type, +h, +w, canvas.toDataURL("image/webp", 0.92)];
-      localStorage.pocketExtras = JSON.stringify([...extras, row]);
-      extras.push(row);
-      data.push(row);
-      added++;
-    } catch {}
-  }
-  render();
-  $("notice").textContent =
-    added + "종 추가 · 중복 번호, 형식 오류, 저장 공간 부족 시 제외돼요.";
-  e.target.value = "";
-};
 render();
 muteIcon();

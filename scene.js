@@ -1,11 +1,8 @@
-const $ = (id) => document.getElementById(id),
-  ball =
-    '<circle r="47" fill="url(#w)"/><path d="M-47 0A47 47 0 0 1 47 0Z" fill="url(#r)"/><circle r="15" fill="white"/><path d="M-32 -22Q-24 -35 -10 -35" fill="none" stroke="#ffccbe" stroke-linecap="round"/>';
-$("knob").innerHTML = ball;
+const $ = (id) => document.getElementById(id);
+$("knob").innerHTML =
+  '<image href="assets/ball.webp" x="-60" y="-60" width="120" height="120"/>';
 $("logo").innerHTML = $("catch").innerHTML =
-  '<svg viewBox="-53 -53 106 106" stroke="#17284a" stroke-width="7">' +
-  ball +
-  "</svg>";
+  '<img src="assets/ball.webp" alt="">';
 let scene = "";
 for (let [x, y, s] of [
   [-60, 66, 1.6],
