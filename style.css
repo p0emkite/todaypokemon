@@ -701,3 +701,38 @@ main:not(.lab) #machine {
 .shiny-thumb {
   background-image: url(assets/rare.webp);
 }
+#mix {
+  width: min(400px, 94vw);
+  padding: 22px;
+  background: #fffbed;
+}
+#mix label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 20px;
+  text-decoration: none;
+  margin: 20px 0 4px;
+}
+#mix output {
+  font: 700 16px monospace !important;
+  font-family: monospace !important;
+  color: #115682;
+}
+#mix input {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  accent-color: #167dad;
+  cursor: pointer;
+}
+#mix .row:last-child {
+  margin: 20px 0 6px;
+}
+#silence[aria-pressed="true"] {
+  background: #ffd7ca;
+}
+#mixDone {
+  background: #ffda50;
+  min-width: 84px;
+}

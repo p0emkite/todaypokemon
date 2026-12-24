@@ -180,16 +180,38 @@ for (const btn of document.querySelectorAll("[data-view]"))
     view = btn.dataset.view;
     render();
   };
-function muteIcon() {
-  soundBank.mute(save.mute);
-}
-$("sound").onclick = () => {
-  save.mute = soundBank.isPlaying();
-  muteIcon();
-  persist();
-  if (!save.mute) soundBank.unlock();
-};
 
+function syncMix() {
+  for (const [key, id, fallback] of [
+    ["musicLevel", "musicValue", 35],
+    ["fxLevel", "fxValue", 75],
+  ]) {
+    if (!Number.isFinite(save[key])) save[key] = fallback;
+    $(key).value = save[key];
+    $(id).textContent = save[key] + "%";
+  }
+  $("silence").textContent = save.mute ? "음소거 해제" : "전체 음소거";
+  $("silence").setAttribute("aria-pressed", String(save.mute));
+  soundBank.setLevels(save.musicLevel / 100, save.fxLevel / 100, save.mute);
+}
+$("sound").onclick = () => $("mix").showModal();
+$("mixClose").onclick = $("mixDone").onclick = () => $("mix").close();
+$("silence").onclick = () => {
+  save.mute = !save.mute;
+  syncMix();
+  persist();
+  soundBank.unlock();
+};
+for (const key of ["musicLevel", "fxLevel"]) {
+  $(key).oninput = () => {
+    save[key] = Number($(key).value);
+    if (save[key] > 0) save.mute = false;
+    syncMix();
+    soundBank.unlock();
+    persist();
+  };
+}
+$("fxLevel").onchange = () => soundBank.play("click");
 function openDex(target) {
   if (busy) return;
   $("result").close();
@@ -273,6 +295,7 @@ async function spin() {
   $("machine").classList.remove("running");
   await wait(420);
   show(d, s, true);
+  soundBank.cry(d);
   await wait(1450);
   $("screen").classList.add("capture");
   $("action").textContent = "포획 중…";
@@ -319,6 +342,7 @@ $("lever").onclick = spin;
 document.addEventListener("keydown", (e) => {
   if (
     e.code === "Space" &&
+    !$("mix").open &&
     !$("dex").open &&
     !$("result").open &&
     e.target.tagName !== "SELECT" &&
@@ -329,7 +353,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 render();
-muteIcon();
+syncMix();
 soundBank.unlock();
 
 const background = $("background");

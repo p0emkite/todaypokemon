@@ -7,9 +7,9 @@
   <link rel="preload" as="fetch" href="audio/click.mp3" crossorigin />
   <link rel="icon" href="assets/ball.webp" /><link
     rel="stylesheet"
-    href="style.css?v=8"
+    href="style.css?v=9"
   />
-  <link rel="stylesheet" href="dex.css?v=8" />
+  <link rel="stylesheet" href="dex.css?v=9" />
   <link
     rel="preload"
     href="assets/PokemonGSK.woff"
@@ -22,7 +22,7 @@
     loop
     preload="auto"
     playsinline
-    src="audio/route1.mp3"
+    src="audio/route1.mp3?v=9"
   ></audio>
   <main class="lab">
     <button id="startMusic" hidden>▶ 음악 켜기</button>
@@ -38,7 +38,7 @@
             <option value="field">초원</option>
           </select></label
         >
-        <button id="sound" aria-label="배경음악 및 효과음 전환">
+        <button id="sound" aria-label="소리 설정" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24">
             <path d="M2 9H6L12 4V20L6 15H2Z" fill="#17284a" />
             <path
@@ -154,6 +154,24 @@
       <div id="lamps" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
   </main>
+  <dialog id="mix" aria-labelledby="mixTitle">
+    <div class="row">
+      <h2 id="mixTitle">소리 설정</h2>
+      <button class="close" id="mixClose" aria-label="닫기">×</button>
+    </div>
+    <label for="musicLevel"
+      >배경음악 <output id="musicValue" for="musicLevel"></output
+    ></label>
+    <input id="musicLevel" type="range" min="0" max="100" value="35" />
+    <label for="fxLevel"
+      >효과음 <output id="fxValue" for="fxLevel"></output
+    ></label>
+    <input id="fxLevel" type="range" min="0" max="100" value="75" />
+    <div class="row">
+      <button id="silence">전체 음소거</button
+      ><button id="mixDone">확인</button>
+    </div>
+  </dialog>
   <dialog id="dex" aria-label="관동도감">
     <section class="reader">
       <div class="crown"><i></i><b></b><b></b><b></b></div>
@@ -238,9 +256,10 @@
       <button id="other">도감 보기</button><button id="action">확인</button>
     </div>
   </dialog>
-  <script src="scene.js?v=8"></script>
-  <script src="roster.js?v=8"></script>
-  <script src="sound.js?v=8"></script>
-  <script src="palette.js?v=8"></script>
-  <script src="game.js?v=8"></script>
+  <script src="scene.js?v=9"></script>
+  <script src="roster.js?v=9"></script>
+  <script src="calls.js?v=9"></script>
+  <script src="sound.js?v=9"></script>
+  <script src="palette.js?v=9"></script>
+  <script src="game.js?v=9"></script>
 </html>
