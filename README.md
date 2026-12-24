@@ -48,3 +48,15 @@ BGM은 브라우저의 오디오 플레이어로 반복 재생합니다. 자동�
 ## v0.10
 
 첨부된 1~151번 OGG 울음소리를 모바일 호환용 MP3로 변환했습니다. calls.js는 audio/cry0.bin부터 cry5.bin까지의 묶음에서 해당 도감 번호를 찾아 재생합니다. 종 추첨과 이로치 추첨은 독립입니다. 기존 기본 음량 35%는 75%로 한 번 변경합니다. 다른 저장 음량과 음소거 설정은 유지합니다.
+
+## 관동도감과 메타몽
+
+- 151종의 기본 모습 타입을 [공식 도감](https://zukan.pokemon.co.jp/)과 대조했습니다. 타입은 roster.js의 각 행 마지막 배열에 있습니다.
+- 132번이 뽑히면 132, 138~142, 144~146, 150~151을 뺀 140종 중 하나로 위장합니다. 위장 대상은 포획 기록에 남지 않습니다.
+- [메타몽 미리보기](https://p0emkite.github.io/todaypokemon/?preview=ditto)와 [이로치 미리보기](https://p0emkite.github.io/todaypokemon/?preview=shiny)는 저장을 건너뜁니다.
+
+## 계정 연동 설정
+
+Firebase의 Google 로그인 제공자와 승인된 도메인 p0emkite.github.io를 설정합니다. Realtime Database에 database.rules.json을 배포한 뒤 cloud.js의 initializeApp에 웹 앱 공개 설정과 databaseURL을 넣습니다. 서버용 서비스 계정 키는 사용하지 않습니다.
+
+게스트 기록은 todayKantoV2에 남습니다. 계정 패널에서 게스트 기록을 가져오면 해당 기기에서 새로 늘어난 일반 및 이로치 횟수만 더합니다. 데이터베이스의 players/{uid} 아래에 기기별로 일반(n) 및 이로치(s) 횟수를 보관합니다. 소리와 배경은 기기마다 설정합니다.

@@ -933,3 +933,86 @@ nav .backdrop {
     filter: brightness(1.5);
   }
 }
+#profile {
+  position: relative;
+  padding: 0 9px;
+}
+#profile[data-state]::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  background: #ffbd32;
+  border: 2px solid #17284a;
+  border-radius: 50%;
+}
+#profile[data-state="saved"]::after {
+  background: #3deca0;
+}
+#account {
+  width: min(420px, 94vw);
+}
+#account h2 {
+  margin: 0;
+}
+.accountBox {
+  padding: 16px;
+  border: 3px solid #162540;
+  border-radius: 12px;
+  background: #133352;
+  color: #fff;
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+#cloudState {
+  color: #94f2de;
+  font-size: 15px;
+  margin: 6px 0;
+}
+#account > button {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 10px;
+}
+#account > button:disabled {
+  opacity: 0.6;
+}
+#accountHelp {
+  font-size: 15px;
+  line-height: 1.6;
+}
+#importGuest {
+  background: #ffdc54;
+}
+@media (max-width: 720px) {
+  #profile {
+    padding: 0 5px;
+  }
+  #profile svg {
+    width: 18px;
+  }
+}
+@media (max-width: 395px) {
+  .brand {
+    font-size: 2.95vw;
+  }
+  .brand img {
+    width: 6vw;
+    margin: 0 3px 0 0;
+  }
+}
+@media (max-width: 350px) {
+  nav {
+    gap: 2px;
+  }
+  #background,
+  #book {
+    padding-inline: 3px;
+  }
+  #profile,
+  #sound {
+    padding-inline: 4px;
+  }
+}
