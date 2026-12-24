@@ -234,9 +234,6 @@ small,
 label {
   font-size: 13px;
 }
-label {
-  text-decoration: underline;
-}
 #screen {
   background:
     linear-gradient(#ffffff0c 1px, transparent 1px),
