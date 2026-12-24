@@ -72,13 +72,6 @@ function displayArt(container, d, shiny) {
     "load",
     () => {
       if (!container.contains(img)) return;
-      if (container === $("art")) {
-        const glow = document.createElement("span");
-        glow.className = "reveal-glow";
-        glow.setAttribute("aria-hidden", "true");
-        glow.onanimationend = () => glow.remove();
-        container.append(glow);
-      }
       const burst = document.createElement("span");
       burst.className = "star-burst";
       burst.setAttribute("aria-hidden", "true");
@@ -321,6 +314,7 @@ function show(d, s, live) {
   let r = save.map[d[0]];
   $("titleText").textContent = "No. " + pad(d[0]) + "  " + d[1];
   $("badge").textContent = s ? "✦ 이로치" : "일반";
+  $("art").classList.toggle("revealing", s);
   displayArt($("art"), d, s);
   $("stats").innerHTML = "<b>분류</b>";
   $("stats").append(d[2]);
@@ -427,6 +421,7 @@ async function spin() {
   show(d, s, true);
   const duration = await soundBank.cry(call);
   await wait(Math.max(1450, duration + 80));
+  $("art").classList.remove("revealing");
   $("screen").classList.add("capture");
   $("action").textContent = "포획 중…";
   await captureAnimation();
