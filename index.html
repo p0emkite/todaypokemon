@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>오늘의 포켓몬은?</title>
+  <link rel="stylesheet" href="style.css" />
+  <main>
+    <svg id="land" viewBox="0 0 1440 850" preserveAspectRatio="none"></svg>
+    <header>
+      <div class="brand"><span id="logo"></span>POCKET <i>ROULETTE</i></div>
+      <nav>
+        <button id="sound" aria-label="효과음 전환">
+          <svg viewBox="0 0 24 24">
+            <path d="M2 9H6L12 4V20L6 15H2Z" fill="#17284a" />
+            <path
+              id="waves"
+              d="M15 8Q19 12 15 16M18 4Q26 12 18 20"
+              fill="none"
+              stroke="#17284a"
+              stroke-width="2.5"
+            />
+          </svg></button
+        ><button id="book">▦　내 도감</button>
+      </nav>
+    </header>
+    <h1>오늘의 <span>포켓몬</span>은?</h1>
+    <div id="machine">
+      <svg
+        viewBox="0 0 640 500"
+        stroke="#17284a"
+        stroke-width="6"
+        stroke-linejoin="round"
+      >
+        <defs>
+          <linearGradient id="r" x2="0" y2="1">
+            <stop stop-color="#ff7763" />
+            <stop offset=".5" stop-color="#ff383c" />
+            <stop offset="1" stop-color="#cf1839" />
+          </linearGradient>
+          <linearGradient id="w" x2="0" y2="1">
+            <stop stop-color="#fff" />
+            <stop offset=".65" stop-color="#fdfcf4" />
+            <stop offset="1" stop-color="#a0c5da" />
+          </linearGradient>
+          <linearGradient id="g" x2="0" y2="1">
+            <stop stop-color="#fff38a" />
+            <stop offset=".5" stop-color="#ffce35" />
+            <stop offset="1" stop-color="#e88a1b" />
+          </linearGradient>
+        </defs>
+        <ellipse
+          cx="309"
+          cy="471"
+          rx="275"
+          ry="25"
+          fill="#244922"
+          opacity=".24"
+          stroke="none"
+        />
+        <rect x="452" y="185" width="90" height="144" rx="22" fill="#526887" />
+        <rect x="494" y="202" width="34" height="107" rx="17" fill="#12233c" />
+        <g id="arm">
+          <path d="M512 257L577 106" stroke-width="27" />
+          <path d="M512 257L577 106" stroke="#acc8d3" stroke-width="16" />
+          <path d="M510 252L575 101" stroke="#fff" stroke-width="4" />
+          <g id="knob" transform="translate(578 100) rotate(18)"></g>
+        </g>
+        <g id="arrow" fill="#ffde48" stroke-width="5">
+          <path d="M565 168H591V188H605L578 217L551 188H565Z" />
+        </g>
+        <rect x="117" y="384" width="342" height="77" rx="22" fill="#415476" />
+        <circle cx="288" cy="231" r="222" fill="url(#g)" stroke-width="8" />
+        <circle
+          cx="288"
+          cy="231"
+          r="211"
+          stroke="#fff5a3"
+          stroke-width="4"
+          fill="none"
+        />
+        <circle cx="288" cy="231" r="199" fill="#17284a" />
+        <path d="M95 220A193 193 0 0 1 481 220Z" fill="url(#r)" />
+        <path d="M95 242A193 193 0 0 0 481 242Z" fill="url(#w)" />
+        <path
+          d="M156 121Q199 61 266 58"
+          stroke="#ffb9a2"
+          stroke-linecap="round"
+          fill="none"
+          stroke-width="14"
+        />
+        <ellipse cx="143" cy="141" rx="7" ry="9" stroke="none" fill="#ffb9a2" />
+        <path
+          d="M193 348H234M342 348H383M205 360H234M342 360H371"
+          stroke-linecap="round"
+          stroke="#7489a8"
+        />
+        <circle cx="288" cy="354" r="23" fill="#728ba2" />
+        <circle cx="288" cy="354" r="14" fill="#8dffe5" stroke-width="4" />
+        <rect x="106" y="141" width="364" height="186" rx="20" fill="#405673" />
+        <rect x="106" y="136" width="364" height="182" rx="20" fill="#8fb8be" />
+        <path d="M119 151H457" stroke="#d4f5ef" stroke-linecap="round" />
+        <path
+          d="M119 412H457L487 456Q493 479 470 479H106Q83 479 89 456Z"
+          fill="#415472"
+        />
+        <rect x="89" y="418" width="398" height="54" rx="17" fill="url(#g)" />
+        <rect x="137" y="425" width="302" height="51" rx="12" fill="#123450" />
+        <circle cx="113" cy="445" r="7" fill="#f35940" stroke-width="3" />
+        <circle cx="463" cy="445" r="7" fill="#53dba6" stroke-width="3" />
+        <g fill="#fff8ab" stroke-width="3">
+          <path
+            d="M65 70Q69 97 88 99Q69 102 65 128Q61 102 42 99Q61 97 65 70Z"
+          />
+          <path
+            d="M479 21Q481 44 497 46Q481 49 479 69Q476 49 461 46Q476 44 479 21Z"
+          />
+        </g>
+      </svg>
+      <div id="slots">
+        <div class="slot"><div>0</div></div>
+        <div class="slot"><div>0</div></div>
+        <div class="slot"><div>0</div></div>
+      </div>
+      <button id="lever" aria-label="레버 당기기"></button>
+      <div id="msg" aria-live="polite">▶ 레버를 당겨주세요!</div>
+    </div>
+    <footer>
+      <div id="progress">
+        <span id="count"></span><progress id="bar" max="12"></progress>
+      </div>
+      <div id="strip"></div>
+    </footer>
+  </main>
+  <dialog id="dex">
+    <div class="row">
+      <h2>내 도감</h2>
+      <button class="close" onclick="dex.close()">×</button>
+    </div>
+    <div id="summary"></div>
+    <div id="grid"></div>
+    <p id="notice"></p>
+    <div class="row">
+      <small>이로치 확률 5% · 기기 저장</small
+      ><label
+        >도감 이미지 추가<input
+          hidden
+          id="files"
+          type="file"
+          multiple
+          accept="image/png,image/webp,image/jpeg"
+      /></label>
+    </div>
+    <small
+      >파일 이름은 113_이름_분류_키(m)_몸무게(kg).png 형식으로 넣어줘.</small
+    >
+  </dialog>
+  <dialog id="result">
+    <div class="row">
+      <h2 id="titleText"></h2>
+      <span id="badge"></span>
+    </div>
+    <div id="screen">
+      <div id="art"></div>
+      <div id="stats"></div>
+      <div id="catch"></div>
+    </div>
+    <div class="row" id="bottom">
+      <button id="other">도감 보기</button
+      ><button id="action">다시 뽑기</button>
+    </div>
+  </dialog>
+  <script src="scene.js"></script>
+  <script src="roster.js"></script>
+  <script src="game.js"></script>
+</html>
