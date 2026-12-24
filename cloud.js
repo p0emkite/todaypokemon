@@ -43,11 +43,18 @@
         ")";
   }
   function prepareGoogle() {
-    if (!ready || session || !panel.open || directLoading || directReady)
+    if (
+      !ready ||
+      session ||
+      !panel.open ||
+      $("infoPane").hidden ||
+      directLoading ||
+      directReady
+    )
       return;
     const renderGoogle = () => {
       directLoading = false;
-      if (!panel.open || session || directReady) return;
+      if (!panel.open || $("infoPane").hidden || session || directReady) return;
       try {
         const googleId = window.google.accounts.id;
         googleId.initialize({
@@ -139,13 +146,11 @@
   function describe() {
     const s = session;
     direct.hidden = !!s || !directReady;
-    if (ready)
-      login.textContent = directReady
-        ? "기존 팝업으로 로그인"
-        : "Google 계정으로 로그인";
-    login.hidden = !!s;
+    login.hidden = !!s || directReady;
     login.disabled = (!ready && !failed) || directLoading;
-    if (directLoading) login.textContent = "Google 로그인 준비 중…";
+    login.textContent = login.disabled
+      ? "로그인 준비 중…"
+      : "Google 연결 다시 시도";
     logout.hidden = !s;
     merge.hidden = true;
     $("playerName").textContent = s
@@ -161,7 +166,6 @@
       ? "로그아웃하면 이 기기의 게스트 도감으로 돌아가요."
       : "다른 기기에서도 같은 Google 계정으로 도감을 이어가세요.";
     if (!s) {
-      delete profile.dataset.state;
       status.textContent = "이 브라우저에 저장 중";
       return;
     }
@@ -178,7 +182,7 @@
             ? "저장 중…"
             : "동기화 완료");
     status.textContent = msg;
-    profile.dataset.state = msg === "동기화 완료" ? "saved" : "waiting";
+
     logout.disabled = !!s.writing && s.online;
     if (s.loaded && !s.error) {
       const delta = changes(guestSource(), s.sources["guest_" + device]);
@@ -283,9 +287,11 @@
       upload(session);
     }
     describe();
+    social.open();
     panel.showModal();
     prepareGoogle();
   };
+  $("infoPane").addEventListener("activate", prepareGoogle);
   $("accountClose").onclick = () => panel.close();
   merge.onclick = () => upload(session, true);
   async function switchUser(user) {
@@ -297,6 +303,7 @@
       localStorage.todayKantoSignedIn = user ? "1" : "0";
     } catch {}
     session?.stop();
+    social.connect(api, db, user);
     if (session) $("result").close();
     session = null;
     save = guest;
@@ -363,25 +370,14 @@
       api = database;
       db = api.getDatabase(instance);
       identity.onAuthStateChanged(auth, switchUser);
-      login.onclick = async () => {
-        const provider = new identity.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: "select_account" });
-        login.disabled = true;
-        try {
-          await identity.signInWithPopup(auth, provider);
-        } catch (e) {
-          loginError(e);
-        } finally {
-          login.disabled = false;
-        }
-      };
+      login.onclick = prepareGoogle;
       logout.onclick = () => {
         window.google?.accounts?.id?.disableAutoSelect();
         return identity.signOut(auth);
       };
       ready = true;
       prepareGoogle();
-      login.textContent = "Google 계정으로 로그인";
+
       describe();
     } catch {
       restoring = false;

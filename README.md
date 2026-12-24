@@ -63,4 +63,8 @@ Firebase의 Google 로그인 제공자와 승인된 도메인 p0emkite.github.io
 
 ## iOS Google 로그인
 
-계정 패널의 기본 Google 버튼은 Google Identity Services에서 받은 ID 토큰을 Firebase signInWithCredential에 전달합니다. OAuth 웹 클라이언트의 승인된 JavaScript 원본에는 https://p0emkite.github.io 를 등록합니다. 기존 Firebase 팝업 버튼과 기존 데이터베이스 경로도 유지합니다.
+계정 패널의 기본 Google 버튼은 Google Identity Services에서 받은 ID 토큰을 Firebase signInWithCredential에 전달합니다. OAuth 웹 클라이언트의 승인된 JavaScript 원본에는 https://p0emkite.github.io 를 등록합니다. 로그인은 이 버튼으로만 진행합니다.
+
+## 트레이너 프로필과 친구
+
+Realtime Database 규칙 탭에 database.rules.json 전체를 게시해야 합니다. 기존 players 경로는 그대로 사용합니다. 한글 2~12자 닉네임은 names와 handles에 동시에 등록합니다. avatars에는 기기에서 자른 192×192 JPEG만 전송합니다. 받은 요청은 inbox에 저장하고 승인 시 요청 삭제와 양쪽 friends 등록을 한 번에 처리합니다.

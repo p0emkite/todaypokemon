@@ -937,20 +937,18 @@ nav .backdrop {
   position: relative;
   padding: 0 9px;
 }
-#profile[data-state]::after {
+#profile.pending::after {
   content: "";
   position: absolute;
   bottom: 2px;
   right: 2px;
   width: 8px;
   height: 8px;
-  background: #ffbd32;
+  background: #3deca0;
   border: 2px solid #17284a;
   border-radius: 50%;
 }
-#profile[data-state="saved"]::after {
-  background: #3deca0;
-}
+
 #account {
   width: min(420px, 94vw);
 }
@@ -971,12 +969,12 @@ nav .backdrop {
   font-size: 15px;
   margin: 6px 0;
 }
-#account > button {
+#infoPane > button {
   width: 100%;
   min-height: 44px;
   margin-bottom: 10px;
 }
-#account > button:disabled {
+#infoPane > button:disabled {
   opacity: 0.6;
 }
 #accountHelp {
@@ -1022,13 +1020,190 @@ nav .backdrop {
   margin: 0 auto 16px;
   min-height: 40px;
 }
-#googleDirect:not([hidden]) + #googleIn {
+#account {
+  max-height: 90svh;
+  overscroll-behavior: contain;
+}
+#account [hidden] {
+  display: none !important;
+}
+#account #playerName,
+#account input,
+#account textarea,
+#account .friendText p {
+  font-family: system-ui, sans-serif !important;
+  font-size: 16px;
+  line-height: 1.45;
+}
+#account #playerName {
+  display: block;
+  margin-bottom: 8px;
+}
+#account button {
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+#account .tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin: 16px 0;
+}
+#account .tabs button {
+  background: #e4f1fd;
+  padding-inline: 1px;
+  font-size: clamp(13px, 4vw, 17px);
+  position: relative;
+}
+#account .tabs [aria-pressed="true"],
+#account .sun {
+  background: #ffdc54;
+}
+#account .tabs .pending:after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  background: #32e389;
+  border: 2px solid #17284a;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+}
+#account p,
+#account output,
+#socialNote {
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#account output:not(:empty),
+#socialNote {
+  display: block;
+  padding: 10px;
+  border-radius: 9px;
+  background: #d5f7ef;
+  color: #134740;
+  margin: 12px 0;
+}
+#account output.warn {
+  background: #ffe4da;
+  color: #8e211c;
+}
+#socialNote {
+  text-align: center;
+}
+#account label,
+#account h3 {
+  display: block;
+  font-size: 18px;
+  margin: 16px 0 7px;
+}
+#account h3 span {
+  color: #146392;
+}
+#account .inputPair,
+.friendRow,
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 14px;
+}
+.inputPair input,
+#account textarea {
+  width: 100%;
+  min-width: 0;
+  border: 2px solid #182c50;
+  border-radius: 10px;
+  padding: 8px;
+  background: white;
+  color: #132743;
+}
+#account textarea {
+  resize: vertical;
+  display: block;
+}
+#remaining {
+  text-align: right;
+  color: #4c6484;
+  font-size: 12px;
+  margin: 5px 0;
+}
+#photoArea {
+  text-align: center;
+  background: #143553;
+  border-radius: 15px;
+  padding: 14px 10px 18px;
+  color: white;
+}
+#account #photoArea button {
+  color: #142747;
+}
+#portraitCrop {
+  display: block;
+  width: min(42vw, 164px);
+  aspect-ratio: 1;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  outline: 3px solid #86dbea;
+  background: #e5f4f6;
+}
+#portraitCrop.editing {
+  cursor: move;
+  touch-action: none;
+}
+.zoom input {
+  min-width: 0;
+  flex: 1;
+  accent-color: #ffda49;
+}
+.zoom button {
+  width: 38px;
+}
+.friendRow {
+  background: #e4f0fa;
+  padding: 10px;
+  border-radius: 12px;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.friendRow img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: white;
+}
+.friendText {
+  flex: 1;
+  min-width: 110px;
+  overflow-wrap: anywhere;
+}
+#account .friendText p {
   font-size: 14px;
-  color: #36506b;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  padding: 4px;
-  margin: 0;
-  text-decoration: none;
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}
+.friendActions {
+  display: flex;
+  gap: 7px;
+  margin-left: auto;
+  padding-bottom: 4px;
+}
+#account .friendActions button {
+  font-size: 14px;
+}
+#profile.pending::after {
+  background: #35ed8e;
+  top: -4px;
+  right: -4px;
+  bottom: auto;
+  width: 10px;
+  height: 10px;
+}
+#profile img {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
 }

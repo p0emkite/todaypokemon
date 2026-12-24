@@ -10,6 +10,45 @@
           ".write": "auth != null && auth.uid === $uid && newData.exists()"
         }
       }
+    },
+    "names": {
+      "$name": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid && newData.parent().parent().child('handles').child(auth.uid).val() === $name) || (data.val() === auth.uid && !newData.exists() && newData.parent().parent().child('handles').child(auth.uid).val() !== $name))",
+        ".validate": "$name.matches(/^[가-힣]{2,12}$/)"
+      }
+    },
+    "handles": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.isString() && newData.val().matches(/^[가-힣]{2,12}$/) && newData.parent().parent().child('names').child(newData.val()).val() === auth.uid && (!data.exists() || data.val() === newData.val() || !newData.parent().parent().child('names').child(data.val()).exists())"
+      }
+    },
+    "avatars": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('friends').child(auth.uid).child($uid).exists() || root.child('inbox').child(auth.uid).child($uid).exists())",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isString() && newData.val().length <= 60000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+      }
+    },
+    "inbox": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$from": {
+          ".read": "auth != null && auth.uid === $from",
+          ".write": "auth != null && $to !== $from && ((auth.uid === $from && !data.exists() && newData.exists() && root.child('handles').child($to).exists() && root.child('handles').child($from).exists() && !root.child('friends').child($from).child($to).exists() && !root.child('inbox').child($from).child($to).exists()) || (auth.uid === $to && !newData.exists()))",
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+        }
+      }
+    },
+    "friends": {
+      "$a": {
+        ".read": "auth != null && auth.uid === $a",
+        "$b": {
+          ".write": "auth != null && $a !== $b && (auth.uid === $a || auth.uid === $b) && !data.exists() && newData.val() === true && newData.parent().parent().parent().child('friends').child($b).child($a).val() === true && ((auth.uid === $a && root.child('inbox').child($a).child($b).exists() && !newData.parent().parent().parent().child('inbox').child($a).child($b).exists()) || (auth.uid === $b && root.child('inbox').child($b).child($a).exists() && !newData.parent().parent().parent().child('inbox').child($b).child($a).exists()))"
+        }
+      }
     }
   }
 }
