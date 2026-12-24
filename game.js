@@ -85,7 +85,18 @@ function portrait() {
   $("caughtTimes").textContent = r
     ? "포획 " + hits(d) + "회 · 이로치 " + r.s
     : "미수집";
-  $("variant").disabled = !(r?.n && r?.s);
+  const canSwitch = !!(r?.n && r?.s);
+  const image = $("portrait");
+  image.disabled = $("variant").disabled = !canSwitch;
+  image.setAttribute(
+    "aria-label",
+    r
+      ? d[1] +
+          " " +
+          $("variant").textContent +
+          (canSwitch ? (alt ? " · 일반 보기" : " · 이로치 보기") : "")
+      : "미등록",
+  );
   $("variant").setAttribute("aria-pressed", String(alt));
 }
 function page() {
@@ -128,7 +139,8 @@ function flip(by) {
 }
 $("prev").onclick = () => flip(-1);
 $("next").onclick = () => flip(1);
-$("variant").onclick = () => {
+$("portrait").onclick = $("variant").onclick = () => {
+  if ($("variant").disabled) return;
   alt = !alt;
   portrait();
 };

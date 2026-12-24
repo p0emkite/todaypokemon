@@ -184,6 +184,23 @@
 .label strong {
   font-size: 2.05cqw;
 }
+#dex #portrait {
+  display: block;
+  appearance: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  line-height: 0;
+  -webkit-touch-callout: none;
+}
+#dex #portrait:disabled {
+  opacity: 1;
+  filter: none;
+  translate: none;
+}
+#portrait img {
+  pointer-events: none;
+}
 #portrait {
   width: 20cqw;
   height: 20cqw;
