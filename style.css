@@ -868,3 +868,10 @@ main:not(.lab) #machine {
     display: none;
   }
 }
+
+nav {
+  align-items: stretch;
+}
+nav .backdrop {
+  display: flex;
+}

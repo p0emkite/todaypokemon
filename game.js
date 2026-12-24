@@ -483,3 +483,26 @@ background.onchange = () => {
   persist();
   background.blur();
 };
+
+// Replay the real reveal without entering the capture or save flow.
+if (new URLSearchParams(location.search).get("preview") === "shiny") {
+  const sample = data[5];
+  let voice;
+  show(sample, true, false);
+  $("badge").textContent = "✦ 이로치 미리보기";
+  $("other").textContent = "게임으로";
+  $("other").onclick = () => $("result").close();
+  $("action").textContent = "다시 보기";
+  $("action").onclick = () => {
+    voice?.abort();
+    voice = new AbortController();
+    displayArt($("art"), sample, true);
+    soundBank.cry(soundBank.prepareCry(sample[0]), voice.signal);
+  };
+  $("result").addEventListener("close", () => {
+    voice?.abort();
+    const here = new URL(location.href);
+    here.searchParams.delete("preview");
+    history.replaceState(null, "", here);
+  }, { once: true });
+}
