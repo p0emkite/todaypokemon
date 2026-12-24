@@ -43,7 +43,100 @@ function thumb(id, s) {
     '%"></span>'
   );
 }
-function render() {
+let entries = [],
+  selected = 0,
+  alt = false;
+function portrait() {
+  const d = entries[selected],
+    r = d && save.map[d[0]];
+  $("serial").textContent = d ? "No. " + pad(d[0]) : "No. ---";
+  $("state").textContent = !r ? "미등록" : alt ? "✦ 이로치" : "● 등록";
+  $("portrait").replaceChildren();
+  if (r) {
+    const img = new Image();
+    img.src = url(d[0]);
+    img.alt = d[1];
+    img.className = alt ? "shimmer" : "";
+    img.onerror = () => {
+      if (img.isConnected) $("portrait").innerHTML = thumb(d[0], alt);
+    };
+    $("portrait").append(img);
+  } else if (d) $("portrait").innerHTML = thumb(d[0], false);
+  $("portrait").classList.toggle("locked", !r);
+  $("species").textContent = r ? d[1] : "???";
+  $("kind").textContent = r ? d[2] : "";
+  $("metrics").textContent = r
+    ? d[3] + " m  /  " + d[4] + " kg"
+    : "— m  /  — kg";
+  $("caughtTimes").textContent = r
+    ? "포획 " + hits(d) + "회 · ✦ " + r.s
+    : "미수집";
+  $("variant").disabled = !(r?.n && r?.s);
+  $("variant").setAttribute("aria-pressed", String(alt));
+}
+function page() {
+  const first = Math.floor(selected / 10) * 10,
+    total = Math.ceil(entries.length / 10);
+  $("page").textContent =
+    String(total ? first / 10 + 1 : 0).padStart(2, "0") +
+    " / " +
+    String(total).padStart(2, "0");
+  $("prev").disabled = $("next").disabled = total < 2;
+  document
+    .querySelectorAll("[data-step]")
+    .forEach((b) => (b.disabled = entries.length < 2));
+  $("grid").replaceChildren();
+  for (let i = first; i < first + 10; i++) {
+    const d = entries[i],
+      b = document.createElement("button");
+    b.disabled = !d;
+    if (d) {
+      const r = save.map[d[0]];
+      b.className = !r ? "locked" : r.s ? "rare" : "got";
+      b.setAttribute("aria-label", pad(d[0]) + " " + (r ? d[1] : "미등록"));
+      b.setAttribute("aria-pressed", String(i === selected));
+      b.innerHTML = thumb(d[0], r?.s) + (r?.s ? "✦ " : "") + pad(d[0]);
+      b.onclick = () => choose(i);
+    }
+    $("grid").append(b);
+  }
+  portrait();
+}
+function choose(i) {
+  if (!entries.length) return;
+  selected = (i + entries.length) % entries.length;
+  alt = !!save.map[entries[selected][0]]?.s;
+  page();
+  tone(620, 0.07);
+}
+function flip(by) {
+  const pages = Math.ceil(entries.length / 10);
+  if (pages) choose(((Math.floor(selected / 10) + by + pages) % pages) * 10);
+}
+$("prev").onclick = () => flip(-1);
+$("next").onclick = () => flip(1);
+$("variant").onclick = () => {
+  alt = !alt;
+  portrait();
+  tone(900);
+};
+for (const b of document.querySelectorAll("[data-step]"))
+  b.onclick = () => choose(selected + Number(b.dataset.step));
+$("dex").addEventListener("keydown", (e) => {
+  const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -5, ArrowDown: 5 }[
+    e.key
+  ];
+  if (delta) {
+    e.preventDefault();
+    choose(selected + delta);
+  }
+  if (e.key === "PageDown" || e.key === "PageUp") {
+    e.preventDefault();
+    flip(e.key === "PageDown" ? 1 : -1);
+  }
+});
+
+function render(target) {
   const caught = data.filter(hits),
     rare = caught.filter((d) => save.map[d[0]].s),
     n = caught.length;
@@ -62,54 +155,41 @@ function render() {
   }[view];
   for (const btn of document.querySelectorAll("[data-view]"))
     btn.setAttribute("aria-pressed", btn.dataset.view === view);
-  const list =
+  entries =
     view === "all"
       ? data
       : view === "shiny"
         ? rare
         : caught.sort((a, b) => hits(b) - hits(a));
-  $("notice").textContent = list.length
+  $("notice").textContent = entries.length
     ? ""
     : view === "shiny"
       ? "아직 이로치를 만나지 못했어요."
       : "첫 레버를 당겨 보세요!";
   const recent = (save.recent || []).map((i) => data[i - 1]);
   const preview = [...new Set([...recent, ...data])].slice(0, 12);
-  for (const id of ["strip", "grid"]) {
-    const el = $(id);
-    el.replaceChildren();
-    for (const d of id === "strip" ? preview : list) {
-      const r = save.map[d[0]],
-        b = document.createElement("button");
-      b.className = "tile " + (!r ? "locked" : r.s ? "rare" : "got");
-      b.innerHTML =
-        thumb(d[0], r?.s) +
-        (id === "grid" ? "<b>" + (r ? d[1] : "???") + "</b>" : "") +
-        (r?.s ? "✦ " : "") +
-        pad(d[0]) +
-        (view === "history" && id === "grid" ? " · " + hits(d) + "회" : "");
-      b.onclick = () => {
-        if (busy) return;
-        if (r) show(d, !!r.s, false);
-        else {
-          if (!$("dex").open) {
-            view = "all";
-            render();
-            openDex();
-          }
-          $("notice").textContent =
-            "No. " + pad(d[0]) + " · 아직 만나지 못했어요.";
-        }
-      };
-      el.append(b);
-    }
+
+  $("strip").replaceChildren();
+  for (const d of preview) {
+    const r = save.map[d[0]],
+      b = document.createElement("button");
+    b.className = "tile " + (!r ? "locked" : r.s ? "rare" : "got");
+    b.innerHTML = thumb(d[0], r?.s) + (r?.s ? "✦ " : "") + pad(d[0]);
+    b.onclick = () => openDex(d[0]);
+    $("strip").append(b);
   }
+  selected = Math.max(
+    0,
+    entries.findIndex((d) => d[0] === target),
+  );
+  alt = !!save.map[entries[selected]?.[0]]?.s;
+  if ($("dex").open) page();
 }
 for (const btn of document.querySelectorAll("[data-view]"))
   btn.onclick = () => {
     view = btn.dataset.view;
     render();
-    $("grid").scrollTop = 0;
+    tone(510);
   };
 function tone(f, t = 0.1) {
   if (save.mute) return;
@@ -137,17 +217,16 @@ $("sound").onclick = () => {
   persist();
   tone(700);
 };
-function openDex() {
+
+function openDex(target) {
   if (busy) return;
   $("result").close();
-  render();
-  if (!$("dex").open) $("dex").showModal();
-}
-$("book").onclick = () => {
   view = "all";
-  openDex();
-  $("grid").scrollTop = 0;
-};
+  if (!$("dex").open) $("dex").showModal();
+  render(target || save.recent?.[0]);
+  tone(750);
+}
+$("book").onclick = () => openDex();
 function show(d, s, live) {
   $("dex").close();
   let r = save.map[d[0]];
@@ -176,7 +255,7 @@ function show(d, s, live) {
   if (!$("result").open) $("result").showModal();
   $("other").disabled = $("action").disabled = live;
   $("other").textContent = live ? "발견!" : "도감 보기";
-  $("other").onclick = openDex;
+  $("other").onclick = () => openDex(d[0]);
   $("action").textContent = live
     ? "포획 준비 중"
     : r?.s && r?.n

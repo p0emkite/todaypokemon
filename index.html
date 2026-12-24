@@ -6,8 +6,9 @@
   /><title>오늘의 포켓몬은?</title>
   <link rel="icon" href="assets/ball.webp" /><link
     rel="stylesheet"
-    href="style.css?v=2"
+    href="style.css?v=3"
   />
+  <link rel="stylesheet" href="dex.css?v=3" />
   <main>
     <svg id="land" viewBox="0 0 1440 850" preserveAspectRatio="none"></svg>
     <header>
@@ -135,31 +136,75 @@
       <div id="strip"></div>
     </footer>
   </main>
-  <dialog id="dex">
-    <div class="row">
-      <h2>내 도감</h2>
-      <button class="close" onclick="dex.close()">×</button>
-    </div>
-
-    <div id="summary">
-      <button data-view="all" aria-pressed="true">
-        <img src="assets/ball.webp" alt="" />수집<strong id="owned"></strong
-        ><progress id="completion" max="151"></progress>
-      </button>
-      <button data-view="shiny" aria-pressed="false">
-        <span>✦</span>이로치<strong id="shiny"></strong
-        ><progress id="spark" max="151"></progress>
-      </button>
-      <button data-view="history" aria-pressed="false">
-        <span>↻</span>총 뽑기<strong id="draws"></strong
-        ><small>포획 횟수순</small>
-      </button>
-    </div>
-    <div class="row" id="caption">
-      <span id="scope"></span><span id="percent"></span>
-    </div>
-    <p id="notice" role="status"></p>
-    <div id="grid"></div>
+  <dialog id="dex" aria-label="관동도감">
+    <section class="reader">
+      <div class="crown">
+        <i></i><b></b><b></b><b></b>
+        <h2>관동도감</h2>
+      </div>
+      <div class="bezel">
+        <div class="monitor" aria-live="polite">
+          <div class="label">
+            <span id="serial"></span><span id="state"></span>
+          </div>
+          <div id="portrait"></div>
+          <div class="label">
+            <strong id="species"></strong><span id="kind"></span>
+          </div>
+        </div>
+        <div class="vents">
+          <i></i><span>POKÉDEX &nbsp; • &nbsp; KANTO</span><b></b>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="variant" aria-label="일반과 이로치 전환">✦</button>
+        <div class="meter">
+          <div id="metrics"></div>
+          <div id="caughtTimes"></div>
+        </div>
+        <div class="pad">
+          <button data-step="-5" aria-label="위">▲</button
+          ><button data-step="-1" aria-label="이전 포켓몬">◀</button
+          ><button data-step="1" aria-label="다음 포켓몬">▶</button
+          ><button data-step="5" aria-label="아래">▼</button>
+        </div>
+      </div>
+    </section>
+    <div class="hinge"></div>
+    <section class="panel">
+      <div id="summary">
+        <button data-view="all">
+          수집<strong id="owned"></strong
+          ><progress id="completion" max="151"></progress>
+        </button>
+        <button data-view="shiny">
+          ✦ 이로치<strong id="shiny"></strong
+          ><progress id="spark" max="151"></progress>
+        </button>
+        <button data-view="history">
+          총 뽑기<strong id="draws"></strong><small>포획 횟수순</small>
+        </button>
+      </div>
+      <div class="deck">
+        <div id="grid"></div>
+        <p id="notice" role="status"></p>
+      </div>
+      <div class="pager">
+        <button id="prev" aria-label="이전 페이지">◀</button
+        ><button id="next" aria-label="다음 페이지">▶</button
+        ><output id="page"></output><i></i><b></b>
+      </div>
+      <div class="readouts">
+        <span id="scope"></span><span id="percent"></span>
+      </div>
+    </section>
+    <button
+      class="exit"
+      aria-label="도감 닫기"
+      onclick="document.getElementById('dex').close()"
+    >
+      ×
+    </button>
   </dialog>
   <dialog id="result">
     <div class="row">
@@ -176,7 +221,7 @@
       ><button id="action">다시 뽑기</button>
     </div>
   </dialog>
-  <script src="scene.js?v=2"></script>
-  <script src="roster.js?v=2"></script>
-  <script src="game.js?v=2"></script>
+  <script src="scene.js?v=3"></script>
+  <script src="roster.js?v=3"></script>
+  <script src="game.js?v=3"></script>
 </html>
