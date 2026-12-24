@@ -1016,3 +1016,19 @@ nav .backdrop {
     padding-inline: 4px;
   }
 }
+#googleDirect:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  margin: 0 auto 16px;
+  min-height: 40px;
+}
+#googleDirect:not([hidden]) + #googleIn {
+  font-size: 14px;
+  color: #36506b;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 4px;
+  margin: 0;
+  text-decoration: none;
+}

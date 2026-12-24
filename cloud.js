@@ -17,6 +17,98 @@
     db,
     device,
     generation = 0;
+  // The official Google button hands the ID token directly to Firebase.
+  // Keep it in the callback only; no redirect state or token in web storage.
+  const direct = $("googleDirect");
+  let directReady = false,
+    directLoading = false,
+    identity;
+  function loginError(err) {
+    if (session) return;
+    const messages = {
+      "auth/popup-closed-by-user":
+        "로그인 창이 닫혔어요. Google 버튼으로 다시 시도해 주세요.",
+      "auth/popup-blocked":
+        "이 사이트에서 팝업을 허용한 뒤 다시 시도해 주세요.",
+      "auth/web-storage-unsupported":
+        "사이트 저장 공간에 접근할 수 없어요. 일반 브라우저 창에서 열어 주세요.",
+      "auth/network-request-failed":
+        "인터넷 연결을 확인한 뒤 다시 시도해 주세요.",
+      "auth/cancelled-popup-request": "이미 열린 로그인 창을 확인해 주세요.",
+    };
+    status.textContent =
+      messages[err.code] ||
+      "로그인에 실패했어요. 다시 시도해 주세요. (" +
+        (err.code || "Google") +
+        ")";
+  }
+  function prepareGoogle() {
+    if (!ready || session || !panel.open || directLoading || directReady)
+      return;
+    const renderGoogle = () => {
+      directLoading = false;
+      if (!panel.open || session || directReady) return;
+      try {
+        const googleId = window.google.accounts.id;
+        googleId.initialize({
+          client_id:
+            "447343025582-iu0oq1hbo06v7nq6lb367d9brf6m8l3r.apps.googleusercontent.com",
+          auto_select: false,
+          ux_mode: "popup",
+          callback: async ({ credential }) => {
+            if (!credential || session || !panel.open) return;
+            login.disabled = true;
+            status.textContent = "Google 계정 확인 중…";
+            try {
+              await identity.signInWithCredential(
+                auth,
+                identity.GoogleAuthProvider.credential(credential),
+              );
+            } catch (err) {
+              loginError(err);
+            } finally {
+              login.disabled = false;
+            }
+          },
+        });
+        direct.hidden = false;
+        googleId.renderButton(direct, {
+          type: "standard",
+          theme: "outline",
+          size: "large",
+          text: "signin_with",
+          locale: "ko",
+          width: Math.min(340, Math.max(200, direct.clientWidth - 4)),
+        });
+        directReady = true;
+        describe();
+      } catch {
+        direct.hidden = true;
+      }
+    };
+    if (window.google?.accounts?.id) return renderGoogle();
+    directLoading = true;
+    describe();
+    const delay = setTimeout(() => {
+      directLoading = false;
+      describe();
+    }, 4500);
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.onload = () => {
+      clearTimeout(delay);
+      renderGoogle();
+      describe();
+    };
+    script.onerror = () => {
+      clearTimeout(delay);
+      directLoading = false;
+      script.remove();
+      describe();
+    };
+    document.head.append(script);
+  }
   const count = (n) =>
     Number.isSafeInteger(n) && n > 0 && n <= 100000000 ? n : 0;
   const settings = () => {
@@ -46,8 +138,14 @@
   }
   function describe() {
     const s = session;
+    direct.hidden = !!s || !directReady;
+    if (ready)
+      login.textContent = directReady
+        ? "기존 팝업으로 로그인"
+        : "Google 계정으로 로그인";
     login.hidden = !!s;
-    login.disabled = !ready && !failed;
+    login.disabled = (!ready && !failed) || directLoading;
+    if (directLoading) login.textContent = "Google 로그인 준비 중…";
     logout.hidden = !s;
     merge.hidden = true;
     $("playerName").textContent = s
@@ -186,6 +284,7 @@
     }
     describe();
     panel.showModal();
+    prepareGoogle();
   };
   $("accountClose").onclick = () => panel.close();
   merge.onclick = () => upload(session, true);
@@ -247,7 +346,7 @@
     try {
       restoring = localStorage.todayKantoSignedIn === "1";
       device = localStorage.todayKantoDevice ||= crypto.randomUUID();
-      const [app, identity, database] = await Promise.all([
+      const [app, authSdk, database] = await Promise.all([
         import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
         import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
         import("https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js"),
@@ -259,6 +358,7 @@
         projectId: "todaypokemon",
         appId: "1:447343025582:web:98f11b41f5b6cd4fc73c3f",
       });
+      identity = authSdk;
       auth = identity.getAuth(instance);
       api = database;
       db = api.getDatabase(instance);
@@ -266,17 +366,21 @@
       login.onclick = async () => {
         const provider = new identity.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: "select_account" });
+        login.disabled = true;
         try {
           await identity.signInWithPopup(auth, provider);
         } catch (e) {
-          status.textContent =
-            e.code === "auth/popup-closed-by-user"
-              ? "로그인 취소"
-              : "로그인 실패 · 팝업을 허용하고 다시 시도해 주세요";
+          loginError(e);
+        } finally {
+          login.disabled = false;
         }
       };
-      logout.onclick = () => identity.signOut(auth);
+      logout.onclick = () => {
+        window.google?.accounts?.id?.disableAutoSelect();
+        return identity.signOut(auth);
+      };
       ready = true;
+      prepareGoogle();
       login.textContent = "Google 계정으로 로그인";
       describe();
     } catch {

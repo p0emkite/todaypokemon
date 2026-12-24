@@ -60,3 +60,7 @@ BGM은 브라우저의 오디오 플레이어로 반복 재생합니다. 자동�
 Firebase의 Google 로그인 제공자와 승인된 도메인 p0emkite.github.io를 설정합니다. Realtime Database에 database.rules.json을 배포한 뒤 cloud.js의 initializeApp에 웹 앱 공개 설정과 databaseURL을 넣습니다. 서버용 서비스 계정 키는 사용하지 않습니다.
 
 게스트 기록은 todayKantoV2에 남습니다. 계정 패널에서 게스트 기록을 가져오면 해당 기기에서 새로 늘어난 일반 및 이로치 횟수만 더합니다. 데이터베이스의 players/{uid} 아래에 기기별로 일반(n) 및 이로치(s) 횟수를 보관합니다. 소리와 배경은 기기마다 설정합니다.
+
+## iOS Google 로그인
+
+계정 패널의 기본 Google 버튼은 Google Identity Services에서 받은 ID 토큰을 Firebase signInWithCredential에 전달합니다. OAuth 웹 클라이언트의 승인된 JavaScript 원본에는 https://p0emkite.github.io 를 등록합니다. 기존 Firebase 팝업 버튼과 기존 데이터베이스 경로도 유지합니다.
