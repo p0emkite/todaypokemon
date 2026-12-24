@@ -147,7 +147,9 @@ function render(target) {
   $("owned").innerHTML = n + "<small> / 151</small>";
   $("shiny").innerHTML = rare.length + "<small>종</small>";
   $("draws").innerHTML = save.total.toLocaleString() + "<small>회</small>";
-  $("percent").textContent = "완성도 " + ((100 * n) / 151).toFixed(1) + "%";
+  const percent = "완성도 " + ((100 * n) / 151).toFixed(1);
+  $("percent").textContent = percent;
+  $("percent").setAttribute("aria-label", percent + "%");
   $("scope").textContent = "관동도감";
   for (const btn of document.querySelectorAll("[data-view]"))
     btn.setAttribute("aria-pressed", btn.dataset.view === view);

@@ -84,7 +84,7 @@ header {
   background: #ffda50;
 }
 h1 {
-  font-size: clamp(30px, min(5.6vw, 6.5vh), 78px);
+  font-size: clamp(34px, min(6.8vw, 8vh), 98px);
   letter-spacing: -0.065em;
   transform: rotate(-3deg);
   color: white;
@@ -315,7 +315,7 @@ label {
 #stats b {
   display: block;
   color: #90e6ff;
-  font-size: 13px;
+  font-size: clamp(16px, 4.5vw, 22px);
   margin: 10px 0 4px;
 }
 #stats strong {
@@ -423,7 +423,7 @@ button:disabled {
     font-size: 10px;
   }
   h1 {
-    font-size: 8.1vw;
+    font-size: 9.5vw;
   }
 
   dialog {
@@ -496,7 +496,7 @@ body {
   background: #11243a;
 }
 main.lab {
-  background: #1b354a url(assets/lab.svg) center/100% 100% no-repeat;
+  background: #1b354a url(assets/lab.webp) center top/100% 110% no-repeat;
 }
 .lab #land {
   display: none;
@@ -508,10 +508,10 @@ main.lab {
     -1px -1px #061426;
 }
 .lab h1 {
-  font-size: clamp(24px, min(5vw, 5.6vh), 68px);
+  font-size: min(8vw, 7.6svh, 104px);
 }
 .lab #machine {
-  width: min(91vw, 69vh, 765px);
+  width: min(54vw, 60svh, 900px);
 }
 h1 {
   letter-spacing: -0.025em;
@@ -630,17 +630,18 @@ h1 {
 }
 #result h2 {
   margin: 6px 0;
-  font-size: clamp(14px, 3.8vw, 21px);
+  font-size: clamp(19px, 5.7vw, 32px);
 }
 @media (max-width: 720px) {
   main.lab {
-    background-size: 128% 100%;
+    background-size: 168% 100%;
+    background-position: 31.25% top;
   }
   .lab h1 {
-    font-size: 7.6vw;
+    font-size: 9.6vw;
   }
   .lab #machine {
-    width: 100vw;
+    width: min(95vw, 55svh);
   }
   header {
     flex-wrap: wrap;
@@ -684,4 +685,74 @@ h1 {
 }
 #dex .meter {
   line-height: 1.5;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  white-space: nowrap;
+}
+#logo,
+#logo img {
+  display: block;
+}
+#result > .row:first-child {
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+#stats {
+  font-size: clamp(15px, 4.5vw, 20px);
+}
+#stats b {
+  line-height: 1.12;
+  margin: 9px 0 3px;
+}
+#stats strong {
+  white-space: nowrap;
+}
+.lab h1,
+.lab #machine {
+  position: absolute;
+  left: 42.45%;
+  margin: 0;
+  translate: -50% -50%;
+}
+.lab h1 {
+  top: 23%;
+  line-height: 1;
+  white-space: nowrap;
+}
+.lab #machine {
+  top: 52.5%;
+}
+.lab footer {
+  margin-top: auto;
+}
+main.lab {
+  min-height: max(100svh, 640px);
+}
+@media (max-width: 720px) {
+  .lab h1,
+  .lab #machine {
+    left: 50%;
+  }
+  .lab h1 {
+    top: 22%;
+  }
+  .lab #machine {
+    top: 48%;
+  }
+  main.lab {
+    min-height: max(100svh, 680px);
+  }
+  .lab footer {
+    max-width: min(96vw, 59svh);
+  }
+  #stats {
+    padding-right: 4px;
+  }
+  #stats strong {
+    font-size: clamp(15px, 4.6vw, 23px);
+  }
 }

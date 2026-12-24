@@ -585,3 +585,25 @@
     height: 26cqw;
   }
 }
+#percent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+#percent::after {
+  content: "";
+  width: 0.54em;
+  height: 0.59em;
+  flex: none;
+  margin-left: 0.06em;
+  background:
+    radial-gradient(circle at 19% 19%, currentColor 0 16%, transparent 17%),
+    radial-gradient(circle at 81% 81%, currentColor 0 16%, transparent 17%),
+    linear-gradient(
+      132deg,
+      transparent 42%,
+      currentColor 43% 56%,
+      transparent 57%
+    );
+}
