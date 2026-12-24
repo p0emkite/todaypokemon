@@ -30,6 +30,33 @@ const tickets = data.flatMap((row) =>
 const disguises = data.filter(
   ([id]) => id !== 132 && (id < 138 || id === 143 || id > 146) && id < 150,
 );
+// Kanto evolution lines. All unlisted species use the regular rate.
+const catchRates = new Map();
+for (const [percent, ids] of [
+  [90, [1, 4, 7]],
+  [85, [2, 5, 8, 11, 14, 17, 30, 33, 44, 61, 64, 67, 70, 75, 93, 148]],
+  [
+    75,
+    [
+      3, 6, 9, 12, 15, 18, 20, 22, 24, 26, 28, 31, 34, 36, 38, 40, 42, 45, 47,
+      49, 51, 53, 55, 57, 59, 62, 65, 68, 71, 73, 76, 78, 80, 82, 85, 87, 89,
+      91, 94, 97, 99, 101, 103, 105, 110, 112, 117, 119, 121, 130, 134, 135,
+      136,
+    ],
+  ],
+  [70, [113, 115, 123, 124, 125, 126, 127, 131, 133, 137, 143]],
+  [65, [138, 139, 140, 141, 142]],
+  [60, [149]],
+  [50, [144, 145, 146]],
+  [40, [150, 151]],
+]) {
+  for (const id of ids) catchRates.set(id, percent);
+}
+function captureOutcome(id, shiny) {
+  if (shiny || Math.random() < (catchRates.get(id) ?? 95) / 100) return 0;
+  const roll = Math.random();
+  return roll < 0.2 ? 1 : roll < 0.5 ? 2 : 3;
+}
 const typeColors = {
   노말: "#5e6575",
   격투: "#aa392d",
@@ -344,6 +371,9 @@ function openDex(target) {
 }
 $("book").onclick = () => openDex();
 function show(d, s, live) {
+  $("escapeText").hidden = true;
+  $("screen").classList.remove("escaped");
+  $("other").hidden = false;
   $("award").hidden = true;
   $("badge").hidden = !s;
 
@@ -386,8 +416,8 @@ function show(d, s, live) {
 $("result").oncancel = (e) => {
   if (busy) e.preventDefault();
 };
-// Both paths resume the same registration code exactly once.
-async function captureAnimation() {
+// Skipping shortens the animation without rerolling the outcome.
+async function captureAnimation(shakes) {
   const skip = $("skip");
   const controller = new AbortController();
   let timer, animation;
@@ -401,8 +431,8 @@ async function captureAnimation() {
     });
   skip.hidden = false;
   try {
-    if (!(await pause(480))) return;
-    for (let i = 0; i < 3; i++) {
+    if (!(await pause(480))) return true;
+    for (let i = 0; i < shakes; i++) {
       soundBank.play("shake", controller.signal);
       animation = $("catch").animate(
         [
@@ -413,7 +443,7 @@ async function captureAnimation() {
         ],
         { duration: 745, easing: "ease-in-out" },
       );
-      if (!(await pause(850))) break;
+      if (!(await pause(850))) return true;
     }
   } finally {
     skip.hidden = true;
@@ -421,6 +451,48 @@ async function captureAnimation() {
     controller.abort();
     animation?.cancel();
   }
+}
+async function escapeBall(shakes, call, skipped, preview) {
+  if (!preview) {
+    save.total++;
+    save.misses = (save.misses || 0) + 1;
+    if (cloud?.active) cloud.record(0, false);
+    else persist();
+    render();
+  }
+  $("screen").classList.remove("capture");
+  $("other").hidden = true;
+  $("action").textContent = "확인";
+  const text = $("escapeText");
+  const message = [
+    "",
+    "앗!\n포켓몬이 볼에서 튀어나왔다!",
+    "아쉽다!\n잡은 줄 알았는데!",
+    "아깝다!\n조금만 더 하면 됐는데!",
+  ][shakes];
+  const animate =
+    !skipped && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (animate) {
+    $("screen").classList.add("escaped");
+    soundBank.cry(call);
+    await wait(330);
+  }
+  text.textContent = "";
+  text.hidden = false;
+  if (animate) {
+    for (const char of message) {
+      text.textContent += char;
+      await wait(char === "\n" ? 125 : 38);
+    }
+  } else text.textContent = message;
+  if (preview) {
+    $("other").hidden = $("other").disabled = false;
+    $("other").textContent = "다시 보기";
+    $("other").onclick = () => spin("escape");
+  }
+  $("action").onclick = () => $("result").close();
+  $("action").disabled = busy = false;
+  $("action").focus({ preventScroll: true });
 }
 async function revealDitto(target, shiny) {
   const call = soundBank.prepareCry(target[0]);
@@ -454,9 +526,16 @@ async function spin(preview = false) {
   $("machine").classList.add("pull");
   soundBank.unlock();
   soundBank.play("lever");
-  const target = preview ? data[131] : pick(tickets),
+  const target =
+      preview === "escape" ? data[146] : preview ? data[131] : pick(tickets),
     s = !preview && Math.random() < SHINY_RATE,
-    d = preview ? data[24] : target[0] === 132 ? pick(disguises) : target,
+    d =
+      preview === true
+        ? data[24]
+        : target[0] === 132
+          ? pick(disguises)
+          : target,
+    failure = preview === "escape" ? 3 : preview ? 0 : captureOutcome(d[0], s),
     num = pad(d[0]),
     slots = [...document.querySelectorAll(".slot")];
   const call = soundBank.prepareCry(d[0]);
@@ -487,7 +566,8 @@ async function spin(preview = false) {
   $("art").classList.remove("revealing");
   $("screen").classList.add("capture");
   $("action").textContent = "포획 중…";
-  await captureAnimation();
+  const skipped = await captureAnimation(failure || 3);
+  if (failure) return escapeBall(failure, call, skipped, preview);
   soundBank.play("catch");
   if (target !== d) await revealDitto(target, s);
   if (preview) {
@@ -508,7 +588,7 @@ async function spin(preview = false) {
     target[0],
     ...(save.recent || []).filter((id) => id !== target[0]),
   ].slice(0, 12);
-  if (cloud?.active) cloud.catch(target[0], s);
+  if (cloud?.active) cloud.record(target[0], s);
   else persist();
   render();
   $("screen").classList.remove("capture");
@@ -586,9 +666,10 @@ if (new URLSearchParams(location.search).get("preview") === "shiny") {
   );
 }
 
-if (new URLSearchParams(location.search).get("preview") === "ditto") {
+const demo = new URLSearchParams(location.search).get("preview");
+if (demo === "ditto" || demo === "escape") {
   const link = new URL(location.href);
   link.searchParams.delete("preview");
   history.replaceState(null, "", link);
-  spin(true);
+  spin(demo === "escape" ? "escape" : true);
 }

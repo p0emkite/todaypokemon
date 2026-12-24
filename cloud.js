@@ -129,6 +129,7 @@
   };
   const guestSource = () => {
     const out = {};
+    if (count(guest.misses)) out.n0 = guest.misses;
     for (const [id] of data)
       for (const k of ["s", "n"]) {
         const n = count(guest.map[id]?.[k]);
@@ -195,14 +196,15 @@
         merge.disabled = !!s.writing || !s.online;
         merge.textContent = "게스트 기록 " + amount + "회 가져오기";
         $("accountHelp").textContent =
-          "이 기기에서 잡은 포켓몬을 위 계정에 더해요. 기존 게스트 도감도 유지돼요.";
+          "이 기기의 포획 및 뽑기 기록을 위 계정에 더해요. 기존 게스트 도감도 유지돼요.";
       }
     }
   }
   function refresh(s) {
     if (session !== s) return;
     const map = {};
-    let total = 0;
+    let total = 0,
+      misses = 0;
     const sources = {
       ...s.sources,
       [device]: {
@@ -211,6 +213,8 @@
       },
     };
     for (const values of Object.values(sources)) {
+      // n0 counts escaped encounters only, outside the 1–151 species range.
+      misses += count(values?.n0);
       for (const [key, n] of Object.entries(values || {})) {
         if (!/^[ns][1-9]\d{0,2}$/.test(key) || !count(n)) continue;
         const id = Number(key.slice(1));
@@ -220,7 +224,8 @@
       }
     }
     save.map = map;
-    save.total = total;
+    save.misses = misses;
+    save.total = total + misses;
     if (!busy) render(entries[selected]?.[0]);
     describe();
   }
@@ -258,7 +263,7 @@
       return restoring || (!!session && !session.loaded);
     },
     saveSettings: settings,
-    catch(id, rare) {
+    record(id, rare) {
       const s = session,
         key = (rare ? "s" : "n") + id;
       const counters = JSON.parse(localStorage.getItem(s.key) || "{}");
@@ -317,7 +322,7 @@
         local: JSON.parse(localStorage.getItem(key) || "{}"),
         sources: {},
       });
-      save = { ...guest, map: {}, total: 0, recent: [] };
+      save = { ...guest, map: {}, total: 0, misses: 0, recent: [] };
       const off = api.onValue(
         root,
         (snap) => {
