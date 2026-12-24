@@ -6,9 +6,9 @@
   /><title>오늘의 포켓몬은?</title>
   <link rel="icon" href="assets/ball.webp" /><link
     rel="stylesheet"
-    href="style.css?v=5"
+    href="style.css?v=6"
   />
-  <link rel="stylesheet" href="dex.css?v=5" />
+  <link rel="stylesheet" href="dex.css?v=6" />
   <link
     rel="preload"
     href="assets/PokemonGSK.woff"
@@ -29,7 +29,7 @@
             <option value="field">초원</option>
           </select></label
         >
-        <button id="sound" aria-label="효과음 전환">
+        <button id="sound" aria-label="배경음악 및 효과음 전환">
           <svg viewBox="0 0 24 24">
             <path d="M2 9H6L12 4V20L6 15H2Z" fill="#17284a" />
             <path
@@ -144,12 +144,6 @@
       <button id="lever" aria-label="레버 당기기"></button>
       <div id="lamps" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
-    <footer>
-      <div id="progress">
-        <span id="count"></span><progress id="bar" max="12"></progress>
-      </div>
-      <div id="strip"></div>
-    </footer>
   </main>
   <dialog id="dex" aria-label="관동도감">
     <section class="reader">
@@ -235,7 +229,8 @@
       <button id="other">도감 보기</button><button id="action">확인</button>
     </div>
   </dialog>
-  <script src="scene.js?v=5"></script>
-  <script src="roster.js?v=5"></script>
-  <script src="game.js?v=5"></script>
+  <script src="scene.js?v=6"></script>
+  <script src="roster.js?v=6"></script>
+  <script src="sound.js?v=6"></script>
+  <script src="game.js?v=6"></script>
 </html>

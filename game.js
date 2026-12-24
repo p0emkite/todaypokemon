@@ -1,6 +1,5 @@
 let save = { map: {}, total: 0, mute: false },
-  busy = false,
-  audio;
+  busy = false;
 try {
   const old = JSON.parse(localStorage.pocketV1 || "null");
   if (localStorage.todayKantoV2) save = JSON.parse(localStorage.todayKantoV2);
@@ -107,7 +106,6 @@ function choose(i) {
   selected = (i + entries.length) % entries.length;
   alt = !!save.map[entries[selected][0]]?.s;
   page();
-  tone(620, 0.07);
 }
 function flip(by) {
   const pages = Math.ceil(entries.length / 10);
@@ -118,7 +116,6 @@ $("next").onclick = () => flip(1);
 $("variant").onclick = () => {
   alt = !alt;
   portrait();
-  tone(900);
 };
 for (const b of document.querySelectorAll("[data-step]"))
   b.onclick = () => choose(selected + Number(b.dataset.step));
@@ -140,9 +137,7 @@ function render(target) {
   const caught = data.filter(hits),
     rare = caught.filter((d) => save.map[d[0]].s),
     n = caught.length;
-  $("count").textContent = (n === 151 ? "★ 완성 " : "수집 ") + n + " / 151";
-  $("bar").max = 151;
-  $("bar").value = $("completion").value = n;
+  $("completion").value = n;
   $("spark").value = rare.length;
   $("owned").innerHTML = n + "<small> / 151</small>";
   $("shiny").innerHTML = rare.length + "<small>종</small>";
@@ -164,18 +159,6 @@ function render(target) {
     : view === "shiny"
       ? "아직 이로치를 만나지 못했어요."
       : "첫 레버를 당겨 보세요!";
-  const recent = (save.recent || []).map((i) => data[i - 1]);
-  const preview = [...new Set([...recent, ...data])].slice(0, 12);
-
-  $("strip").replaceChildren();
-  for (const d of preview) {
-    const r = save.map[d[0]],
-      b = document.createElement("button");
-    b.className = "tile " + (!r ? "locked" : r.s ? "rare" : "got");
-    b.innerHTML = thumb(d[0], r?.s) + (r?.s ? "✦ " : "") + pad(d[0]);
-    b.onclick = () => openDex(d[0]);
-    $("strip").append(b);
-  }
   selected = Math.max(
     0,
     entries.findIndex((d) => d[0] === target),
@@ -187,33 +170,17 @@ for (const btn of document.querySelectorAll("[data-view]"))
   btn.onclick = () => {
     view = btn.dataset.view;
     render();
-    tone(510);
   };
-function tone(f, t = 0.1) {
-  if (save.mute) return;
-  try {
-    audio ??= new AudioContext();
-    audio.resume();
-    let o = audio.createOscillator(),
-      g = audio.createGain();
-    o.type = "triangle";
-    o.frequency.value = f;
-    o.connect(g);
-    g.connect(audio.destination);
-    g.gain.setValueAtTime(0.13, audio.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + t);
-    o.start();
-    o.stop(audio.currentTime + t);
-  } catch {}
-}
 function muteIcon() {
+  soundBank.mute(save.mute);
+  $("sound").setAttribute("aria-pressed", String(!save.mute));
   $("waves").style.display = save.mute ? "none" : "";
 }
 $("sound").onclick = () => {
   save.mute = !save.mute;
   muteIcon();
   persist();
-  tone(700);
+  if (!save.mute) soundBank.unlock();
 };
 
 function openDex(target) {
@@ -222,7 +189,6 @@ function openDex(target) {
   view = "all";
   if (!$("dex").open) $("dex").showModal();
   render(target || save.recent?.[0]);
-  tone(750);
 }
 $("book").onclick = () => openDex();
 function show(d, s, live) {
@@ -279,7 +245,8 @@ async function spin() {
   $("result").close();
 
   $("machine").classList.add("pull");
-  tone(170, 0.22);
+  soundBank.unlock();
+  soundBank.play("lever");
   let d = save.total === 0 ? data.find((row) => row[0] === 108) : pick(data),
     s = Math.random() < SHINY_RATE,
     num = pad(d[0]),
@@ -299,18 +266,30 @@ async function spin() {
     clearInterval(timers[i]);
     slots[i].classList.remove("rolling");
     slots[i].firstChild.textContent = num[i];
-    tone([880, 660, 440][i], 0.23);
+    soundBank.play("register");
   }
 
   $("machine").classList.remove("running");
   await wait(420);
   show(d, s, true);
-  tone(s ? 1400 : 784, 0.35);
   await wait(1450);
   $("screen").classList.add("capture");
   $("action").textContent = "포획 중…";
-  tone(340, 0.3);
-  await wait(1260);
+  await wait(480);
+  for (let i = 0; i < 3; i++) {
+    soundBank.play("shake");
+    $("catch").animate(
+      [
+        { transform: "translateX(0) rotate(0deg)" },
+        { transform: "translateX(-14%) rotate(-24deg)", offset: 0.24 },
+        { transform: "translateX(13%) rotate(21deg)", offset: 0.58 },
+        { transform: "translateX(0) rotate(0deg)" },
+      ],
+      { duration: 745, easing: "ease-in-out" },
+    );
+    await wait(850);
+  }
+  soundBank.play("catch");
   let r = (save.map[d[0]] ??= { n: 0, s: 0 }),
     fresh = !r.n && !r.s;
   r[s ? "s" : "n"]++;
@@ -334,9 +313,6 @@ async function spin() {
   $("other").textContent = "도감 보기";
   $("action").textContent = "확인";
   $("action").onclick = () => $("result").close();
-  [523, 659, 784, 1046].forEach((f, i) =>
-    setTimeout(() => tone(f, 0.28), i * 95),
-  );
 }
 $("lever").onclick = spin;
 document.addEventListener("keydown", (e) => {
