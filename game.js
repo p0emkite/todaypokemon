@@ -72,6 +72,13 @@ function displayArt(container, d, shiny) {
     "load",
     () => {
       if (!container.contains(img)) return;
+      if (container === $("art")) {
+        const glow = document.createElement("span");
+        glow.className = "reveal-glow";
+        glow.setAttribute("aria-hidden", "true");
+        glow.onanimationend = () => glow.remove();
+        container.append(glow);
+      }
       const burst = document.createElement("span");
       burst.className = "star-burst";
       burst.setAttribute("aria-hidden", "true");
@@ -82,12 +89,9 @@ function displayArt(container, d, shiny) {
         star.style.left = 50 + radius * Math.cos(angle) + "%";
         star.style.top = 50 + radius * Math.sin(angle) + "%";
         star.style.width = [12, 6, 9, 5][i % 4] + "%";
-        star.style.animationDelay = i * 37 + "ms";
+        star.style.animationDelay = i * 125 + "ms";
         burst.append(star);
       }
-      burst.onanimationend = (e) => {
-        if (e.target === burst.lastChild) burst.remove();
-      };
       container.append(burst);
     },
     { once: true },

@@ -762,16 +762,14 @@ main:not(.lab) #machine {
   position: relative;
   isolation: isolate;
 }
-.radiant::before,
-.radiant::after {
-  content: "";
+#art > .reveal-glow {
   position: absolute;
   inset: -3%;
+  width: 106%;
+  height: 106%;
   z-index: -1;
   pointer-events: none;
-  border-radius: 50%;
-}
-.radiant::before {
+  animation: aura 1.3s ease-out forwards;
   background: radial-gradient(
     circle,
     #ffffee 0%,
@@ -780,9 +778,11 @@ main:not(.lab) #machine {
     #ffab404d 57%,
     transparent 69%
   );
-  animation: aura 2.5s ease-in-out infinite alternate;
 }
-.radiant::after {
+.reveal-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: repeating-conic-gradient(
     from 0deg,
     #fffddfa8 0deg,
@@ -790,7 +790,6 @@ main:not(.lab) #machine {
     transparent 18deg
   );
   mask-image: radial-gradient(circle, #000 22%, transparent 68%);
-  animation: sunbeams 24s linear infinite;
 }
 #art.radiant {
   background: none;
@@ -809,7 +808,7 @@ main:not(.lab) #machine {
   aspect-ratio: 1;
   opacity: 0;
   filter: drop-shadow(0 0 3px #ffb31b) drop-shadow(0 0 6px #fff689);
-  animation: glint 0.82s ease-out both;
+  animation: glint 1.75s ease-out infinite both;
 }
 .star-burst i::after {
   content: "";
@@ -832,40 +831,41 @@ main:not(.lab) #machine {
     opacity: 0;
     transform: translate(-50%, -20%) rotate(-50deg) scale(0.05);
   }
-  32% {
+  18% {
     opacity: 1;
     transform: translate(-50%, -50%) rotate(0) scale(1.22);
   }
-  64% {
+  33% {
     opacity: 1;
   }
-  100% {
+  55%, 100% {
     opacity: 0;
     transform: translate(-50%, -95%) rotate(45deg) scale(0.1);
   }
 }
 @keyframes aura {
   from {
-    opacity: 0.8;
-    transform: scale(0.92);
+    opacity: 0;
+    transform: scale(0.8);
   }
-  to {
+  18%, 48% {
     opacity: 1;
-    transform: scale(1.06);
   }
-}
-@keyframes sunbeams {
   to {
-    transform: rotate(360deg);
+    opacity: 0;
+    transform: rotate(20deg) scale(1.08);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .radiant::before,
-  .radiant::after {
-    animation: none;
-  }
-  .star-burst {
+  #art > .reveal-glow {
     display: none;
+  }
+  .star-burst i {
+    animation: none;
+    transform: translate(-50%, -50%);
+  }
+  .star-burst i:nth-child(3n) {
+    opacity: 1;
   }
 }
 
