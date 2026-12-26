@@ -242,9 +242,20 @@ function portrait() {
   $("metrics").textContent = r
     ? d[3] + " m  /  " + d[4] + " kg"
     : "— m  /  — kg";
-  $("caughtTimes").textContent = r
-    ? "포획 " + hits(d) + "회 · 이로치 " + r.s
-    : "미수집";
+  const caughtTimes = $("caughtTimes");
+  caughtTimes.replaceChildren();
+  if (r) {
+    const normalCount = document.createElement("span");
+    normalCount.textContent = "포획 " + hits(d) + "회";
+    const divider = document.createElement("span");
+    divider.className = "centerDot";
+    divider.setAttribute("aria-hidden", "true");
+    const shinyCount = document.createElement("span");
+    shinyCount.textContent = "이로치 " + r.s;
+    caughtTimes.append(normalCount, divider, shinyCount);
+  } else {
+    caughtTimes.textContent = "미수집";
+  }
   const canSwitch = !!(r?.n && r?.s);
   const image = $("portrait");
   image.disabled = !r;

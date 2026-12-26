@@ -1071,3 +1071,54 @@
   #dex[data-gen="johto"] #habitat.all-regions .habitatButton {padding:3px;}
   #dex[data-gen="johto"] .vents {height:5cqw;}
 }
+
+/* Keep the Kanto direction pad within the reader shell at desktop sizes.
+   Its control row uses the remaining vertical space, not a fixed height. */
+@media (min-width: 701px), (orientation: landscape) {
+  #dex[data-gen="kanto"] .reader {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 1.9cqw;
+  }
+  #dex[data-gen="kanto"] .bezel {
+    flex: none;
+  }
+  #dex[data-gen="kanto"] .controls {
+    flex: none;
+    height: auto;
+    margin-top: auto;
+    padding-top: .45cqw;
+  }
+  #dex[data-gen="kanto"] .pad {
+    grid-template-columns: repeat(3, 2.5cqw);
+    grid-template-rows: repeat(3, 2.5cqw);
+    flex: none;
+  }
+}
+
+/* Accented Latin letters and punctuation use normal glyph metrics. */
+#dex .vents .dexWordmark,
+#dex .vents .dexWordmark em {
+  font-family: Arial, sans-serif !important;
+  font-weight: 700 !important;
+  line-height: 1.15;
+}
+#dex .dexWordmark,
+#caughtTimes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+}
+#caughtTimes {
+  white-space: nowrap;
+  line-height: 1.6;
+}
+#dex .centerDot {
+  display: inline-block;
+  flex: none;
+  width: .19em;
+  height: .19em;
+  border-radius: 50%;
+  background: currentColor;
+}
