@@ -200,18 +200,10 @@
       }
     }
   }
-  function refresh(s) {
-    if (session !== s) return;
+  function aggregate(sources) {
     const map = {};
-    let total = 0,
+    let caught = 0,
       misses = 0;
-    const sources = {
-      ...s.sources,
-      [device]: {
-        ...s.sources[device],
-        ...changes(s.local, s.sources[device]),
-      },
-    };
     for (const values of Object.values(sources)) {
       // n0 counts escaped encounters only, outside the 1–151 species range.
       misses += count(values?.n0);
@@ -220,14 +212,80 @@
         const id = Number(key.slice(1));
         if (id > 151) continue;
         (map[id] ??= { n: 0, s: 0 })[key[0]] += n;
-        total += n;
+        caught += n;
       }
     }
+    return { map, caught, misses };
+  }
+  function summaryFromSources(sources, creationTime) {
+    const { map, caught, misses } = aggregate(sources);
+    const summary = {
+      owned: Object.keys(map).length,
+      shiny: Object.values(map).filter((r) => r.s > 0).length,
+      caught,
+      attempts: caught + misses,
+    };
+    const joinedAt = Date.parse(creationTime);
+    if (Number.isSafeInteger(joinedAt) && joinedAt > 0)
+      summary.joinedAt = joinedAt;
+    return summary;
+  }
+  // Share only aggregate collection data, without emails or device counters.
+  // Transactions prevent a slower device from overwriting a newer summary.
+  async function publishTrainerStats(s) {
+    if (s !== session || !s.loaded || !s.online) return;
+    if (s.statsWriting) {
+      s.statsDirty = true;
+      return;
+    }
+    const next = summaryFromSources(s.sources, s.user.metadata?.creationTime);
+    const signature = JSON.stringify(next);
+    if (signature === s.statsSent) return;
+    s.statsWriting = true;
+    try {
+      await api.runTransaction(
+        api.ref(db, "trainerStats/" + s.user.uid),
+        (old) => {
+          const merged = { ...next };
+          for (const k of ["owned", "shiny", "caught", "attempts"])
+            merged[k] = Math.max(
+              next[k],
+              Number.isSafeInteger(old?.[k]) ? old[k] : 0,
+            );
+          if (old?.joinedAt) merged.joinedAt = old.joinedAt;
+          if (old && Object.keys(merged).every((k) => merged[k] === old[k]))
+            return;
+          return merged;
+        },
+        { applyLocally: false },
+      );
+      s.statsSent = signature;
+    } catch (err) {
+      console.warn("Trainer summary sync unavailable", err?.code || "");
+    } finally {
+      s.statsWriting = false;
+      if (s.statsDirty) {
+        s.statsDirty = false;
+        publishTrainerStats(s);
+      }
+    }
+  }
+  function refresh(s) {
+    if (session !== s) return;
+    const sources = {
+      ...s.sources,
+      [device]: {
+        ...s.sources[device],
+        ...changes(s.local, s.sources[device]),
+      },
+    };
+    const { map, caught, misses } = aggregate(sources);
     save.map = map;
     save.misses = misses;
-    save.total = total + misses;
+    save.total = caught + misses;
     if (!busy) render(entries[selected]?.[0]);
     describe();
+    publishTrainerStats(s);
   }
   async function upload(s, importing = false) {
     if (s !== session || !s.loaded || !s.online || s.writing || s.error) return;
@@ -344,6 +402,7 @@
         s.online = snap.val() === true;
         describe();
         upload(s);
+        publishTrainerStats(s);
       });
       s.stop = () => {
         off();

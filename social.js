@@ -6,7 +6,8 @@ const social = (() => {
     active = "infoPane",
     photo,
     editor,
-    epoch = 0;
+    epoch = 0,
+    inspected;
   const canvas = $("portraitCrop"),
     ctx = canvas.getContext("2d"),
     size = canvas.width;
@@ -258,8 +259,68 @@ const social = (() => {
       say(approve ? "친구가 되었어요!" : "친구 요청을 거절했어요.");
     });
   }
+  const detailDialog = $("buddyDetail");
+  function paintIdentity(s) {
+    if (inspected?.session !== s) return;
+    const person = s.people.get(inspected.id);
+    $("buddyPhoto").src = imageSrc(person?.photo);
+    $("buddyName").textContent = person?.name || "친구";
+  }
+  function showBuddy(s, id) {
+    if (s !== current || !s.friends[id]) return;
+    inspected?.stop?.();
+    const selection = (inspected = { session: s, id });
+    paintIdentity(s);
+    $("buddyJoined").textContent = "가입일 —";
+    $("buddyStatus").textContent = "수집 기록 불러오는 중…";
+    $("buddyStats").hidden = true;
+    if (!detailDialog.open) detailDialog.showModal();
+    selection.stop = s.watch(
+      "trainerStats/" + id,
+      (stats) => {
+        if (inspected !== selection || !detailDialog.open) return;
+        if (!stats) {
+          $("buddyStats").hidden = true;
+          $("buddyStatus").textContent =
+            "친구가 다음에 접속하면 수집 기록이 표시돼요.";
+          return;
+        }
+        $("buddyStatus").textContent = "";
+        $("buddyJoined").textContent =
+          "가입일 " +
+          (stats.joinedAt
+            ? new Intl.DateTimeFormat("ko-KR", {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                timeZone: "Asia/Seoul",
+              }).format(new Date(stats.joinedAt))
+            : "—");
+        $("buddyOwned").textContent = stats.owned + " / 151";
+        $("buddyProgress").value = stats.owned;
+        $("buddyShiny").textContent = stats.shiny + "종";
+        $("buddyCaught").textContent =
+          stats.caught.toLocaleString("ko-KR") + "회";
+        $("buddyAttempts").textContent =
+          stats.attempts.toLocaleString("ko-KR") + "회";
+        $("buddyStats").hidden = false;
+      },
+      () => {
+        if (inspected === selection) {
+          $("buddyStats").hidden = true;
+          $("buddyStatus").textContent = "친구의 기록을 불러오지 못했어요.";
+        }
+      },
+    );
+  }
+  $("buddyClose").onclick = () => detailDialog.close();
+  detailDialog.addEventListener("close", () => {
+    inspected?.stop?.();
+    inspected = null;
+  });
   function paint(s) {
     if (s !== current) return;
+    paintIdentity(s);
     const incoming = Object.keys(s.inbox),
       friends = Object.keys(s.friends);
     $("requestCount").textContent = incoming.length;
@@ -283,13 +344,17 @@ const social = (() => {
           ? "받은 요청이 없어요."
           : "아직 등록한 친구가 없어요.";
       for (const id of ids) {
-        const row = document.createElement("div");
-        row.className = "friendRow";
+        const row = document.createElement(request ? "div" : "button");
+        row.className = "friendRow" + (request ? "" : " friendInspect");
+        if (!request) {
+          row.type = "button";
+          row.onclick = () => showBuddy(s, id);
+        }
         const detail = s.people.get(id);
         const pic = new Image();
         pic.alt = "";
         pic.src = imageSrc(detail?.photo);
-        const text = document.createElement("div");
+        const text = document.createElement(request ? "div" : "span");
         text.className = "friendText";
         text.textContent = detail?.name || "불러오는 중…";
         row.append(pic, text);
@@ -307,6 +372,15 @@ const social = (() => {
             actions.append(b);
           }
           row.append(actions);
+        } else {
+          const chevron = document.createElement("span");
+          chevron.className = "friendChevron";
+          chevron.setAttribute("aria-hidden", "true");
+          row.append(chevron);
+          row.setAttribute(
+            "aria-label",
+            (detail?.name || "친구") + " 프로필 보기",
+          );
         }
         container.append(row);
       }
@@ -338,6 +412,9 @@ const social = (() => {
     paint(s);
   }
   function connect(api, db, user) {
+    if (detailDialog.open) detailDialog.close();
+    inspected?.stop?.();
+    inspected = null;
     current?.stop();
     current = null;
     $("nameForm").reset();

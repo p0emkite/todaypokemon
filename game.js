@@ -49,6 +49,20 @@ function captureOutcome(id, shiny) {
   const roll = Math.random();
   return roll < 0.2 ? 1 : roll < 0.5 ? 2 : 3;
 }
+const habitatColors = {
+  lab: "#387490",
+  grove: "#377443",
+  sea: "#246a9d",
+  volcano: "#a4452d",
+  rock: "#89633c",
+  highland: "#626fa1",
+  power: "#9b7420",
+  snow: "#397e96",
+  shrine: "#785d9e",
+  temple: "#80559e",
+  dojo: "#ac5146",
+  chem: "#8852a6",
+};
 const typeColors = {
   노말: "#5e6575",
   격투: "#aa392d",
@@ -176,12 +190,30 @@ function portrait() {
   $("species").textContent = r ? d[1] : "???";
   showTypes($("dexTypes"), r ? d : null);
   $("kind").textContent = r ? d[2] : "";
-  $("habitatNames").textContent =
-    d?.[0] === 132
-      ? "전 지역 (위장)"
-      : habitats(d)
-          .map((region) => region.name)
-          .join(" · ") || "—";
+  const locations = habitats(d);
+  $("habitatLabel").textContent =
+    d?.[0] === 132 ? "출몰 지역 (위장)" : "출몰 지역";
+  $("habitat").classList.toggle("all-regions", locations.length > 4);
+  $("dex")
+    .querySelector(".reader")
+    .classList.toggle("many-habitats", locations.length > 4);
+  $("habitatNames").replaceChildren();
+  for (const region of locations) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "habitatButton";
+    button.dataset.region = region.id;
+    button.textContent = region.name;
+    button.setAttribute("aria-label", region.name + " 이동");
+    button.style.setProperty("--habitat-color", habitatColors[region.id]);
+    button.onclick = () => {
+      if (busy) return;
+      selectRegion(region.id);
+      $("dex").close();
+    };
+    $("habitatNames").append(button);
+  }
+  if (!locations.length) $("habitatNames").textContent = "—";
   $("metrics").textContent = r
     ? d[3] + " m  /  " + d[4] + " kg"
     : "— m  /  — kg";
@@ -644,7 +676,10 @@ function applyBackground() {
   if (region.types) showTypes(tags, [0, "", "", 0, 0, region.types]);
   else {
     showTypes(tags, [0, "", "", 0, 0, ["노말"]]);
-    tags.firstChild.textContent = "노말 ↑";
+    tags.firstChild.classList.add("normal-boost");
+    const boost = document.createElement("b");
+    boost.textContent = "UP";
+    tags.firstChild.append(boost);
     tags.firstChild.title = "노말 타입 출몰 확률 2배";
     const all = document.createElement("span");
     all.textContent = "전체 타입";
@@ -655,16 +690,18 @@ function applyBackground() {
 background.value = normalizeRegion(save.background);
 save.background = background.value;
 applyBackground();
-background.onchange = () => {
+function selectRegion(id) {
   if (busy) {
     background.value = normalizeRegion(save.background);
     return;
   }
-  save.background = normalizeRegion(background.value);
+  background.value = normalizeRegion(id);
+  save.background = background.value;
   applyBackground();
   persist();
   background.blur();
-};
+}
+background.onchange = () => selectRegion(background.value);
 
 // Replay the real reveal without entering the capture or save flow.
 if (new URLSearchParams(location.search).get("preview") === "shiny") {

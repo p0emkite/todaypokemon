@@ -639,7 +639,7 @@ h1 {
 .lab h1,
 .lab #machine {
   position: absolute;
-  left: 42.45%;
+  left: 50%;
   margin: 0;
   translate: -50% -50%;
 }
@@ -1354,4 +1354,133 @@ main.adventure #machine {
   #background {
     max-width: 104px;
   }
+}
+
+/* Align the icon by its SVG box, independent of pixel-font baseline. */
+#sound {
+  display: inline-grid;
+  place-items: center;
+  line-height: 0;
+}
+#sound svg {
+  display: block;
+}
+#regionTypes .normal-boost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32em;
+}
+.normal-boost b {
+  display: inline-grid;
+  place-items: center;
+  padding: 0.15em 0.32em;
+  line-height: 1;
+  font:
+    800 0.62em/1 system-ui,
+    sans-serif !important;
+  font-weight: 800 !important;
+  background: #ffe16a;
+  color: #27324a;
+  border-radius: 0.32em;
+}
+#account button.friendInspect {
+  width: 100%;
+  text-align: left;
+  border: 2px solid #8caac0;
+  border-radius: 12px;
+  background: #e4f0fa;
+  box-shadow: 0 2px #9eb2c4;
+  white-space: normal;
+}
+.friendInspect .friendText {
+  min-width: 0;
+}
+.friendInspect .friendChevron {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  transform: rotate(-45deg);
+  border: solid #385b74;
+  border-width: 0 2px 2px 0;
+  margin-right: 5px;
+}
+#buddyDetail {
+  width: min(420px, 94vw);
+  max-height: 90svh;
+}
+#buddyDetail h2 {
+  margin: 0;
+}
+.buddyIdentity {
+  margin-top: 16px;
+  text-align: center;
+  background: #143553;
+  color: #fff9ea;
+  border: 2px solid #17284a;
+  border-radius: 14px;
+  padding: 14px 10px 10px;
+}
+#buddyPhoto {
+  display: block;
+  width: 88px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #d5edfa;
+  border: 3px solid #7ad7e5;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+}
+#buddyName {
+  font-size: 25px;
+  overflow-wrap: anywhere;
+}
+#buddyJoined {
+  margin: 7px 0 0;
+  color: #c2e8ea;
+  font-size: 15px;
+  line-height: 1.5;
+}
+#buddyStatus:not(:empty) {
+  text-align: center;
+  padding: 12px 5px 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.buddyProgress {
+  margin-top: 15px;
+  padding: 11px 13px;
+  color: #e1ffef;
+  background: #204946;
+  border-radius: 10px;
+}
+.buddyProgress > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.buddyProgress strong {
+  font-size: 20px;
+}
+.buddyProgress progress {
+  height: 10px;
+}
+.buddyNumbers {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.buddyNumbers > div {
+  background: #e6eef5;
+  border-radius: 10px;
+  padding: 10px 2px;
+  display: grid;
+  gap: 5px;
+  text-align: center;
+  font-size: 13px;
+}
+.buddyNumbers strong {
+  font-size: clamp(14px, 4vw, 20px);
+  overflow-wrap: anywhere;
 }

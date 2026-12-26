@@ -7,9 +7,9 @@
   <link rel="preload" as="fetch" href="audio/click.mp3" crossorigin />
   <link rel="icon" href="assets/ball.webp" /><link
     rel="stylesheet"
-    href="style.css?v=24"
+    href="style.css?v=25"
   />
-  <link rel="stylesheet" href="dex.css?v=24" />
+  <link rel="stylesheet" href="dex.css?v=25" />
   <link
     rel="preload"
     href="assets/PokemonGSK.woff"
@@ -237,7 +237,10 @@
           /><button class="sun">저장</button>
         </div>
       </form>
-      <p>사진과 닉네임은 친구와 친구 요청을 받은 사람에게 보여요.</p>
+      <p>
+        사진과 닉네임은 친구와 요청을 받은 사람에게 보여요. 가입일과 수집 기록은
+        친구에게만 보여요.
+      </p>
       <output id="profileMsg"></output>
     </section>
     <section id="friendsPane" hidden>
@@ -267,6 +270,29 @@
       <h3>내 친구 <span id="friendCount">0</span></h3>
       <div id="buddies"></div>
     </section>
+  </dialog>
+  <dialog id="buddyDetail" aria-labelledby="buddyTitle">
+    <div class="row">
+      <h2 id="buddyTitle">친구 프로필</h2>
+      <button class="close" id="buddyClose">닫기</button>
+    </div>
+    <div class="buddyIdentity">
+      <img id="buddyPhoto" src="assets/ball.webp" alt="" />
+      <strong id="buddyName"></strong>
+      <p id="buddyJoined">가입일 —</p>
+    </div>
+    <div id="buddyStatus" role="status"></div>
+    <div id="buddyStats" hidden>
+      <div class="buddyProgress">
+        <div><span>관동도감</span><strong id="buddyOwned"></strong></div>
+        <progress id="buddyProgress" max="151" value="0"></progress>
+      </div>
+      <div class="buddyNumbers">
+        <div><span>이로치</span><strong id="buddyShiny"></strong></div>
+        <div><span>포획 성공</span><strong id="buddyCaught"></strong></div>
+        <div><span>총 뽑기</span><strong id="buddyAttempts"></strong></div>
+      </div>
+    </div>
   </dialog>
   <dialog id="mix" aria-labelledby="mixTitle">
     <div class="row">
@@ -301,7 +327,8 @@
           </div>
         </div>
         <div id="habitat" aria-live="polite">
-          <span>출몰 지역</span><strong id="habitatNames"></strong>
+          <span id="habitatLabel">출몰 지역</span>
+          <div id="habitatNames"></div>
         </div>
         <div class="vents">
           <i></i><span>POKÉDEX &nbsp; • &nbsp; KANTO</span><b></b>
@@ -446,11 +473,11 @@
   </dialog>
   <script src="scene.js?v=24"></script>
   <script src="roster.js?v=18"></script>
-  <script src="regions.js?v=24"></script>
+  <script src="regions.js?v=25"></script>
   <script src="calls.js?v=10"></script>
   <script src="sound.js?v=16"></script>
   <script src="palette.js?v=10"></script>
-  <script src="game.js?v=24"></script>
-  <script src="social.js?v=21"></script>
-  <script src="cloud.js?v=23"></script>
+  <script src="game.js?v=25"></script>
+  <script src="social.js?v=25"></script>
+  <script src="cloud.js?v=25"></script>
 </html>

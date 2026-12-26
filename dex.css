@@ -694,7 +694,7 @@
   font-size: 1.38cqw;
   line-height: 1.32;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.6cqw;
 }
@@ -702,9 +702,58 @@
   color: #9ce0cb;
   white-space: nowrap;
 }
-#habitat strong {
-  text-align: right;
-  overflow-wrap: anywhere;
+#habitatNames {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.45cqw;
+  min-width: 0;
+}
+#dex .habitatButton {
+  padding: 0.5cqw 0.65cqw;
+  background: var(--habitat-color);
+  color: white;
+  border: 0.13cqw solid #e5f5e7a6;
+  border-radius: 0.55cqw;
+  box-shadow: 0 0.2cqw #102932;
+  font-size: 1.38cqw;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#dex .habitatButton:hover {
+  filter: brightness(1.18);
+}
+#habitat.all-regions {
+  flex-direction: column;
+  align-items: stretch;
+}
+#habitat.all-regions #habitatNames {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#habitat.all-regions .habitatButton {
+  padding-inline: 0.15cqw;
+  font-size: 1.22cqw;
+}
+@media (min-width: 701px), (orientation: landscape) {
+  .reader.many-habitats {
+    height: 72cqw;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  #habitatNames {
+    gap: 1cqw;
+  }
+  #dex .habitatButton {
+    padding: 1.15cqw 1.3cqw;
+    font-size: 3cqw;
+    border-radius: 1cqw;
+  }
+  #habitat.all-regions .habitatButton {
+    padding-inline: 0.15cqw;
+    font-size: 2.65cqw;
+  }
 }
 @media (min-width: 701px), (orientation: landscape) {
   #portrait {

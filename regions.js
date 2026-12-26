@@ -19,26 +19,25 @@ const regionById = Object.fromEntries(
 const normalizeRegion = (id) =>
   id === "field" ? "grove" : Object.hasOwn(regionById, id) ? id : "lab";
 const DITTO_RATE = 1 / 150;
+const MYTHICAL_RATE = 1 / 300; // Per species; independent of the selected region.
 const canDisguise = ([id]) =>
   id !== 132 &&
   ![138, 139, 140, 141, 142, 144, 145, 146, 150, 151].includes(id);
 function appearsIn(row, region) {
   const [id, , , , , types] = row;
-  if (id === 132 || region.id === "lab") return true;
-  if (id === 150 || id === 151) return false;
+  if ([132, 150, 151].includes(id) || region.id === "lab") return true;
   return types.some((type) => region.types.includes(type));
 }
 function habitats(row) {
   return row ? regions.filter((region) => appearsIn(row, region)) : [];
 }
 function encounterWeight(row, region) {
-  if (row[0] === 150 || row[0] === 151) return 1;
   return region.id === "lab" && row[5].includes("노말") ? 4 : 2;
 }
 const encounterPools = Object.fromEntries(
   regions.map((region) => {
     const candidates = data.filter(
-      (row) => row[0] !== 132 && appearsIn(row, region),
+      (row) => ![132, 150, 151].includes(row[0]) && appearsIn(row, region),
     );
     return [
       region.id,
@@ -54,8 +53,11 @@ const encounterPools = Object.fromEntries(
 function drawEncounter(id, random = Math.random) {
   const { tickets, disguises } = encounterPools[normalizeRegion(id)];
   const pick = (rows) => rows[Math.floor(random() * rows.length)];
-  // Ditto is a separate encounter chance, never a direct roulette number.
-  if (disguises.length && random() < DITTO_RATE)
+  // These three intervals are fixed for all regions.
+  const roll = random();
+  if (roll < MYTHICAL_RATE) return { target: data[149], shown: data[149] };
+  if (roll < 2 * MYTHICAL_RATE) return { target: data[150], shown: data[150] };
+  if (disguises.length && roll < 2 * MYTHICAL_RATE + DITTO_RATE)
     return { target: data[131], shown: pick(disguises) };
   const row = pick(tickets);
   return { target: row, shown: row };

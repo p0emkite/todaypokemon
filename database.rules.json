@@ -49,6 +49,31 @@
           ".write": "auth != null && $a !== $b && (auth.uid === $a || auth.uid === $b) && !data.exists() && newData.val() === true && newData.parent().parent().parent().child('friends').child($b).child($a).val() === true && ((auth.uid === $a && root.child('inbox').child($a).child($b).exists() && !newData.parent().parent().parent().child('inbox').child($a).child($b).exists()) || (auth.uid === $b && root.child('inbox').child($b).child($a).exists() && !newData.parent().parent().parent().child('inbox').child($b).child($a).exists()))"
         }
       }
+    },
+    "trainerStats": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (root.child('friends').child(auth.uid).child($uid).val() === true && root.child('friends').child($uid).child(auth.uid).val() === true))",
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['owned','shiny','caught','attempts']) && newData.child('shiny').val() <= newData.child('owned').val() && newData.child('owned').val() <= newData.child('caught').val() && newData.child('caught').val() <= newData.child('attempts').val() && (!data.hasChild('joinedAt') || newData.hasChild('joinedAt'))",
+        "owned": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 151 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
+        },
+        "shiny": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 151 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
+        },
+        "caught": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000000 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
+        },
+        "attempts": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000000 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
+        },
+        "joinedAt": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now && newData.val() % 1 === 0 && (!data.exists() || newData.val() === data.val())"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
     }
   }
 }
