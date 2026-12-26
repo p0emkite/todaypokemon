@@ -3,10 +3,13 @@
 const loadCry = (() => {
   const banks = new Map();
   return async function (ctx, id) {
-    const bank = Math.floor((id - 1) / 30),
-      index = (id - 1) % 30;
+    const johto = id >= 152;
+    const n = johto ? id - 152 : id - 1;
+    const count = johto ? 20 : 30;
+    const bank = (johto ? "johto-cry" : "cry") + Math.floor(n / count),
+      index = n % count;
     if (!banks.has(bank)) {
-      const request = fetch("audio/cry" + bank + ".bin")
+      const request = fetch("audio/" + bank + ".bin")
         .then((r) => {
           if (!r.ok) throw new Error("Cry bank " + r.status);
           return r.arrayBuffer();

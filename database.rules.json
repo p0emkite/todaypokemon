@@ -56,10 +56,10 @@
         ".write": "auth != null && auth.uid === $uid && newData.exists()",
         ".validate": "newData.hasChildren(['owned','shiny','caught','attempts']) && newData.child('shiny').val() <= newData.child('owned').val() && newData.child('owned').val() <= newData.child('caught').val() && newData.child('caught').val() <= newData.child('attempts').val() && (!data.hasChild('joinedAt') || newData.hasChild('joinedAt'))",
         "owned": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 151 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 251 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
         },
         "shiny": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 151 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 251 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
         },
         "caught": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000000 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"

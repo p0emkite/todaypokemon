@@ -769,3 +769,305 @@
     gap: 1cqw;
   }
 }
+
+/* A shared edition switch, kept at the top of either physical device. */
+.dexEditions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  margin: 0 auto 10px;
+  padding: 4px;
+  width: min(72%, 420px);
+  background: #12233b;
+  border: 2px solid #131d30;
+  border-radius: 12px;
+  box-shadow: 0 3px #071323;
+}
+#dex .dexEditions button {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  min-height: 39px;
+  padding: 5px 3px;
+  border: 1px solid #9eabc049;
+  border-radius: 7px;
+  color: #dce7f7;
+  background: #294360;
+  box-shadow: none;
+  font-size: clamp(12px, 1.9cqw, 18px);
+  line-height: 1.25;
+}
+#dex .dexEditions button span {
+  font: 600 10px/1.2 system-ui, sans-serif !important;
+  color: inherit;
+  opacity: .8;
+}
+#dex .dexEditions button[aria-pressed="true"] {
+  background: #e7f3ff;
+  color: #192d4a;
+  border-color: #f5fcff;
+}
+#dex .dexEditions [data-gen-select="johto"][aria-pressed="true"] {
+  background: #f7db88;
+  border-color: #fff4b6;
+  color: #573622;
+}
+#dex .exit {
+  top: 6px;
+  right: 1.3cqw;
+  width: clamp(31px, 4.3cqw, 43px);
+  height: clamp(31px, 4.3cqw, 43px);
+  z-index: 5;
+}
+#dexEdition {font-style: normal;}
+
+/* The Johto edition is a separate, vertically hinged field terminal.
+   The warm copper shell, dark optics and yellow-green LCD are inspired
+   by the uploaded hardware reference; the game controls remain our own. */
+#dex[data-gen="johto"] {
+  --ink: #3e2426;
+  --red: #bc6357;
+  --edge: #713932;
+  width: min(670px, 95vw, 102dvh);
+  max-height: 96dvh;
+  scrollbar-width: thin;
+  scrollbar-color: #dca395 #15283c;
+}
+#dex[data-gen="johto"][open] {
+  grid-template-columns: 100%;
+  align-items: start;
+  justify-items: stretch;
+}
+#dex[data-gen="johto"] :is(.reader, .panel, .hinge) {
+  width: 100%;
+  height: auto;
+  container-type: normal;
+  background: linear-gradient(145deg,#f1ac9e 0%,#d88170 26%,#c46d60 60%,#a94e48);
+  border: 3px solid #482b2e;
+  box-shadow: inset 0 0 0 2px #ffd0be8c, inset 0 -5px #8c4541, 0 5px #512a2c;
+}
+#dex[data-gen="johto"] .reader,
+#dex[data-gen="johto"] .reader.many-habitats {
+  position: relative;
+  display: block;
+  padding: 7cqw 7cqw 2.7cqw;
+  border-radius: 3cqw 3cqw 1cqw 1cqw;
+}
+#dex[data-gen="johto"] .crown {
+  inset: 0 0 auto;
+  height: 6.4cqw;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+}
+#dex[data-gen="johto"] .crown::before,
+#dex[data-gen="johto"] .crown::after { display: none; }
+#dex[data-gen="johto"] .crown i {
+  width: 7.8cqw;
+  height: 5.4cqw;
+  margin: 0;
+  background: radial-gradient(ellipse at 35% 20%,#5b5e66 0%,#262b35 30%,#14151a 65%,#09090b 100%);
+  border: 2px solid #271719;
+  box-shadow: 0 2px #844039, inset 0 1px #858189;
+  border-radius: 50% 50% 40% 40%;
+}
+#dex[data-gen="johto"] .crown b {
+  width: 1.3cqw;
+  height: 1.3cqw;
+  border: 1px solid #4c322d;
+  background: radial-gradient(circle at 40% 30%,#b8e6fa,#287eaa 50%,#0b3a63);
+}
+#dex[data-gen="johto"] .crown b:nth-child(3),
+#dex[data-gen="johto"] .crown b:nth-child(4){display:none}
+#dex[data-gen="johto"] .bezel {
+  background: linear-gradient(135deg,#4c4849,#292d34);
+  padding: 2cqw 2.1cqw .4cqw;
+  border: 2px solid #352023;
+  border-radius: 1.8cqw;
+  box-shadow: inset 0 2px #7f7270,0 3px #733e37;
+}
+#dex[data-gen="johto"] .bezel:before {display:none}
+#dex[data-gen="johto"] .monitor {
+  background: linear-gradient(#b1cdbb22 1px,transparent 1px),
+    linear-gradient(90deg,#b1cdbb22 1px,transparent 1px),
+    radial-gradient(#e8f5d3,#b1c8a8);
+  background-size: 2cqw 2cqw,2cqw 2cqw,100% 100%;
+  border: 2px solid #171e25;
+  border-radius: 0.9cqw;
+  box-shadow: inset 0 0 0 2px #708c77;
+}
+#dex[data-gen="johto"] .label {
+  height: max(3.8cqw,25px);
+  padding-inline: 2cqw;
+  font-size: clamp(11px,1.85cqw,14px);
+  background:#293f37;
+  color:#edf9d8;
+}
+#dex[data-gen="johto"] .label:last-child {
+  background:#dbe7c4;
+  color:#334c32;
+  border-top:1px solid #7b916a;
+}
+#dex[data-gen="johto"] .label strong {font-size:clamp(13px,2.3cqw,18px)}
+#dex[data-gen="johto"] #portrait {
+  width: 23cqw;
+  height: 23cqw;
+}
+#dex[data-gen="johto"] #habitat {
+  background:#23372f;
+  border-color:#1f2327;
+  border-radius:5px;
+  padding: 5px 7px;
+  font-size:clamp(10px,1.8cqw,13px);
+}
+#dex[data-gen="johto"] .habitatButton {
+  font-size:clamp(10px,1.6cqw,12px);
+  padding:4px 6px;
+}
+#dex[data-gen="johto"] #habitat.all-regions .habitatButton {
+  font-size: clamp(10px,1.65cqw,12px);
+}
+#dex[data-gen="johto"] .vents {
+  height: 4cqw;
+  color:#ccb2a9;
+  font-size:clamp(8px,1.4cqw,10px);
+}
+#dex[data-gen="johto"] .vents i {
+  border:1px solid #14212a;
+  background:radial-gradient(circle at 32% 27%,#f4ffff,#37b8ff 25%,#0c476c 65%);
+}
+#dex[data-gen="johto"] .vents b,
+#dex[data-gen="johto"] .pager i {opacity:.6;}
+#dex[data-gen="johto"] .hinge {
+  width: 94%;
+  justify-self:center;
+  height:3.2cqw;
+  margin: 1px 0;
+  border-radius:1cqw;
+  background:linear-gradient(#7d413b,#dc9384 30%,#eab0a0 43%,#a95b51 65%,#733a35);
+}
+#dex[data-gen="johto"] .hinge::before {
+  inset:0 12%;
+  border-inline:2px solid #582d2d;
+  border-block:0;
+  box-shadow:none;
+}
+#dex[data-gen="johto"] .panel {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 26%;
+  grid-template-areas:"summary summary" "deck controls" "pager controls" "readouts readouts";
+  gap: 2cqw;
+  padding:3cqw 4cqw;
+  border-radius:1cqw 1cqw 4cqw 4cqw;
+}
+#dex[data-gen="johto"] #summary { grid-area:summary; background:#49352c; border-color:#462d2a; padding:3px; gap:3px; }
+#dex[data-gen="johto"] #summary button {background:#675343;color:#ffffe0;font-size:clamp(11px,1.8cqw,13px);padding:5px 2px;}
+#dex[data-gen="johto"] #summary [aria-pressed="true"] {background:#c6d194;color:#334628;box-shadow:inset 0 0 0 1px #eef3c7;}
+#dex[data-gen="johto"] #summary strong {font-size:clamp(15px,3cqw,23px);margin:2px 0;}
+#dex[data-gen="johto"] #summary small {font-size:clamp(9px,1.45cqw,12px)}
+#dex[data-gen="johto"] #summary progress {height:5px;margin:3px auto;accent-color:#8ba34f}
+#dex[data-gen="johto"] .deck {grid-area:deck;}
+#dex[data-gen="johto"] #grid {
+  background:#544235;
+  border: 2px solid #4b2c28;
+  border-radius:6px;
+  grid-template-rows:repeat(2,10.1cqw);
+  gap:2px;
+}
+#dex[data-gen="johto"] #grid button {
+  background:linear-gradient(#ecf1c4,#c0ce91);
+  box-shadow:inset 0 1px #ffffed,inset 0 -2px #91a25f;
+  color:#253826;
+  border-radius:3px;
+  font-size:clamp(10px,1.7cqw,12px);
+}
+#dex[data-gen="johto"] #grid button[aria-pressed="true"] {
+  background:#ffda71;
+  box-shadow:inset 0 0 0 2px #d79135;
+}
+#dex[data-gen="johto"] #grid .thumb {width:7.1cqw;}
+#dex[data-gen="johto"] #notice {font-size:clamp(11px,1.8cqw,14px);}
+#dex[data-gen="johto"] .controls {
+  grid-area:controls;
+  height:auto;
+  margin:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:2cqw;
+}
+#dex[data-gen="johto"] .meter {
+  width:100%;
+  flex:none;
+  background:#d6d896;
+  box-shadow:inset 0 2px #949343;
+  border:2px solid #4c322a;
+  color:#434921;
+  font-size:clamp(10px,1.7cqw,12px);
+  line-height:1.6;
+  padding:5px 2px;
+}
+#dex[data-gen="johto"] .pad {
+  grid-template-columns:repeat(3,4.2cqw);
+  grid-template-rows:repeat(3,4.2cqw);
+}
+#dex[data-gen="johto"] .pad button,
+#dex[data-gen="johto"] .pad:before {background:#343038;color:#c3c2bd;}
+#dex[data-gen="johto"] .pager {grid-area:pager;gap:4px;}
+#dex[data-gen="johto"] .pager button {
+  width:6cqw;
+  height:4.6cqw;
+  min-height:22px;
+  min-width:24px;
+  background:linear-gradient(#4d4241,#2c2830);
+  border:1px solid #4b2625;
+  color:#eee7dc;
+}
+#dex[data-gen="johto"] .pager b {
+  display:block;
+  width:4.2cqw;
+  height:4.2cqw;
+  margin-left:0;
+  background:radial-gradient(circle at 36% 25%,#effdff 4%,#6bc5ed 20%,#1c78b0 46%,#0b315e 70%);
+  border:1px solid #48242b;
+  box-shadow:0 2px #85453f;
+}
+#dex[data-gen="johto"] .pager output {font-size:clamp(11px,1.9cqw,14px);padding:4px 8px;background:#383d2b;color:#f6f7c3;}
+#dex[data-gen="johto"] .readouts {grid-area:readouts;gap:8px;}
+#dex[data-gen="johto"] .readouts span {
+  width:50%;
+  font-size:clamp(11px,1.9cqw,14px);
+  padding:5px 0;
+  background:#573b32;
+  color:#ffe5bb;
+  border:1px solid #432f29;
+}
+#dex[data-gen="johto"] .exit {background:#a94e48;border-color:#482b2e;}
+@media (max-width:700px) and (orientation:portrait) {
+  #dex[data-gen="johto"] {width:min(95vw,480px);}
+  #dex[data-gen="johto"] .reader,
+  #dex[data-gen="johto"] .reader.many-habitats {padding:9cqw 4cqw 3cqw;}
+  #dex[data-gen="johto"] .crown {height:8.4cqw;}
+  #dex[data-gen="johto"] .crown i {width:10cqw;height:7.2cqw;}
+  #dex[data-gen="johto"] #portrait {width:33cqw;height:33cqw;}
+  #dex[data-gen="johto"] .panel {
+    grid-template-columns:1fr;
+    grid-template-areas:"summary" "deck" "pager" "controls" "readouts";
+    gap:2.6cqw;
+  }
+  #dex[data-gen="johto"] #grid {grid-template-rows:repeat(2,16.5cqw);}
+  #dex[data-gen="johto"] #grid .thumb {width:12cqw;}
+  #dex[data-gen="johto"] .controls {flex-direction:row;}
+  #dex[data-gen="johto"] .meter {flex:1;font-size:12px;}
+  #dex[data-gen="johto"] .pad {
+    grid-template-columns:repeat(3,6.2cqw);
+    grid-template-rows:repeat(3,6.2cqw);
+  }
+  #dex[data-gen="johto"] .pager button {width:11cqw;height:7cqw;min-height:28px;}
+  #dex[data-gen="johto"] .pager b {width:6cqw;height:6cqw;}
+  #dex[data-gen="johto"] #habitat.all-regions .habitatButton {padding:3px;}
+  #dex[data-gen="johto"] .vents {height:5cqw;}
+}

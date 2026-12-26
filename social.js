@@ -296,7 +296,8 @@ const social = (() => {
                 timeZone: "Asia/Seoul",
               }).format(new Date(stats.joinedAt))
             : "—");
-        $("buddyOwned").textContent = stats.owned + " / 151";
+        $("buddyOwned").textContent = stats.owned + " / " + TOTAL_SPECIES;
+        $("buddyProgress").max = TOTAL_SPECIES;
         $("buddyProgress").value = stats.owned;
         $("buddyShiny").textContent = stats.shiny + "종";
         $("buddyCaught").textContent =

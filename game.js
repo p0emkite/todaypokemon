@@ -22,10 +22,10 @@ function persist() {
   }
 }
 const SHINY_RATE = 1 / 512;
-// Kanto evolution lines. All unlisted species use the regular rate.
+// Evolution lines. All unlisted species use the regular rate.
 const catchRates = new Map();
 for (const [percent, ids] of [
-  [90, [1, 4, 7]],
+  [90, [1, 4, 7, 152, 155, 158]],
   [85, [2, 5, 8, 11, 14, 17, 30, 33, 44, 61, 64, 67, 70, 75, 93, 148]],
   [
     75,
@@ -40,7 +40,12 @@ for (const [percent, ids] of [
   [65, [138, 139, 140, 141, 142]],
   [60, [149]],
   [50, [144, 145, 146]],
-  [40, [150, 151]],
+  [85, [153, 156, 159, 180, 188, 247]],
+  [75, [154, 157, 160, 162, 164, 166, 168, 169, 171, 176, 178, 181, 182, 184, 186, 189, 192, 195, 199, 205, 208, 210, 212, 217, 219, 221, 224, 229, 230, 232, 233, 237, 242]],
+  [70, [185, 196, 197, 198, 200, 201, 202, 203, 206, 207, 211, 213, 214, 215, 222, 225, 226, 227, 234, 235, 236, 238, 239, 240, 241]],
+  [60, [248]],
+  [50, [243, 244, 245]],
+  [40, [150, 151, 249, 250, 251]],
 ]) {
   for (const id of ids) catchRates.set(id, percent);
 }
@@ -98,20 +103,38 @@ const pad = (n) => String(n).padStart(3, "0"),
   wait = (t) => new Promise((r) => setTimeout(r, t));
 
 let view = "all";
+let dexGen = "kanto";
+const dexDialog = $("dex");
+const dexReader = dexDialog.querySelector(".reader");
+const dexPanel = dexDialog.querySelector(".panel");
+const dexControls = dexReader.querySelector(".controls");
+function setDexGeneration(gen) {
+  dexGen = dexGenerations[gen] ? gen : "kanto";
+  const johto = dexGen === "johto";
+  dexDialog.dataset.gen = dexGen;
+  dexDialog.setAttribute("aria-label", dexGenerations[dexGen].name);
+  $("dexEdition").textContent = dexGenerations[dexGen].label;
+  for (const button of document.querySelectorAll("[data-gen-select]"))
+    button.setAttribute("aria-pressed", String(button.dataset.genSelect === dexGen));
+  const controlsHost = johto ? dexPanel : dexReader;
+  if (dexControls.parentElement !== controlsHost) controlsHost.append(dexControls);
+}
 const url = (id) => "assets/" + pad(id) + ".webp";
 const hits = (d) => {
   const r = save.map[d[0]];
   return r ? r.n + r.s : 0;
 };
 function thumb(id, rare = false) {
-  const k = id - 1;
+  const johto = id >= 152;
+  const k = johto ? id - 152 : id - 1;
+  const cols = johto ? 10 : 12, rows = johto ? 10 : 13;
   return (
     '<span class="thumb' +
-    (rare ? " shiny-thumb" : "") +
+    (rare ? " shiny-thumb" : "") + (johto ? " johto-thumb" : "") +
     '" style="background-position:' +
-    ((k % 12) * 100) / 11 +
+    ((k % cols) * 100) / (cols - 1) +
     "% " +
-    (Math.floor(k / 12) * 100) / 12 +
+    (Math.floor(k / cols) * 100) / (rows - 1) +
     '%"></span>'
   );
 }
@@ -121,7 +144,9 @@ function artwork(d, shiny) {
   img.onerror = () => {
     if (img.isConnected) img.outerHTML = thumb(d[0], shiny);
   };
-  if (shiny)
+  if (d[0] >= 152)
+    johtoArt(d[0], shiny).then((src) => img.src = src, () => img.onerror());
+  else if (shiny)
     shinyArt(d[0]).then((src) => {
       if (src) img.src = src;
       else img.onerror();
@@ -318,23 +343,26 @@ $("dex").addEventListener("keydown", (e) => {
 });
 
 function render(target) {
-  const caught = data.filter(hits),
+  setDexGeneration(dexGen);
+  const roster = generationRows(dexGen), size = roster.length;
+  const caught = roster.filter(hits),
     rare = caught.filter((d) => save.map[d[0]].s),
     n = caught.length;
+  $("completion").max = $("spark").max = size;
   $("completion").value = n;
   $("spark").value = rare.length;
-  $("owned").innerHTML = n + "<small> / 151</small>";
+  $("owned").innerHTML = n + "<small> / " + size + "</small>";
   $("shiny").innerHTML = rare.length + "<small>종</small>";
   $("draws").innerHTML = save.total.toLocaleString() + "<small>회</small>";
-  const percent = "완성도 " + ((100 * n) / 151).toFixed(1);
+  const percent = "완성도 " + ((100 * n) / size).toFixed(1);
   $("percent").textContent = percent;
   $("percent").setAttribute("aria-label", percent + "%");
-  $("scope").textContent = "관동도감";
+  $("scope").textContent = dexGenerations[dexGen].name;
   for (const btn of document.querySelectorAll("[data-view]"))
     btn.setAttribute("aria-pressed", btn.dataset.view === view);
   entries =
     view === "all"
-      ? data
+      ? roster
       : view === "shiny"
         ? rare
         : caught.sort((a, b) => hits(b) - hits(a));
@@ -354,6 +382,14 @@ for (const btn of document.querySelectorAll("[data-view]"))
   btn.onclick = () => {
     view = btn.dataset.view;
     render();
+  };
+for (const button of document.querySelectorAll("[data-gen-select]"))
+  button.onclick = () => {
+    if (button.dataset.genSelect === dexGen) return;
+    view = "all";
+    setDexGeneration(button.dataset.genSelect);
+    render();
+    dexDialog.scrollTop = 0;
   };
 
 // v0.9 persisted its default even if the player never touched the slider.
@@ -396,8 +432,10 @@ function openDex(target) {
   if (busy) return;
   $("result").close();
   view = "all";
+  if (target) setDexGeneration(generationOf(target));
   if (!$("dex").open) $("dex").showModal();
-  render(target || save.recent?.[0]);
+  render(target || save.recent?.find((id) => generationOf(id) === dexGen));
+  dexDialog.scrollTop = 0;
 }
 $("book").onclick = () => openDex();
 function show(d, s, live) {
@@ -569,7 +607,8 @@ async function spin(preview = false) {
     num = pad(d[0]),
     slots = [...document.querySelectorAll(".slot")];
   const call = soundBank.prepareCry(d[0]);
-  if (s) shinyArt(d[0]);
+  if (d[0] >= 152) johtoArt(d[0], s).catch(() => {});
+  else if (s) shinyArt(d[0]);
   else new Image().src = url(d[0]);
   let timers = slots.map((el) => {
     el.classList.add("rolling");
@@ -626,14 +665,16 @@ async function spin(preview = false) {
   $("badge").hidden = !s && fresh;
   $("badge").textContent = s ? "✦ 이로치" : "포획 성공!";
   if (fresh) {
-    const count = data.filter(hits).length;
+    const gen = generationOf(target[0]), roster = generationRows(gen);
+    const count = roster.filter(hits).length, name = dexGenerations[gen].name;
     $("registered").textContent =
-      count === 151 ? "관동도감 완성!" : "관동도감  " + count + " / 151";
+      count === roster.length ? name + " 완성!" : name + "  " + count + " / " + roster.length;
     $("award").hidden = false;
   }
   background.disabled = false;
   $("other").disabled = $("action").disabled = busy = false;
   $("other").textContent = "도감 보기";
+  $("other").onclick = () => openDex(target[0]);
   $("action").textContent = "확인";
   $("action").onclick = () => $("result").close();
 }

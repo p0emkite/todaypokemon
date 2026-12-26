@@ -160,7 +160,7 @@
     $("cloudCounts").textContent =
       "수집 " +
       Object.keys(save.map).length +
-      " / 151 · 총 " +
+      " / " + TOTAL_SPECIES + " · 총 " +
       save.total +
       "회";
     $("accountHelp").textContent = s
@@ -205,12 +205,12 @@
     let caught = 0,
       misses = 0;
     for (const values of Object.values(sources)) {
-      // n0 counts escaped encounters only, outside the 1–151 species range.
+      // n0 counts escaped encounters only, outside the species range.
       misses += count(values?.n0);
       for (const [key, n] of Object.entries(values || {})) {
         if (!/^[ns][1-9]\d{0,2}$/.test(key) || !count(n)) continue;
         const id = Number(key.slice(1));
-        if (id > 151) continue;
+        if (id > TOTAL_SPECIES) continue;
         (map[id] ??= { n: 0, s: 0 })[key[0]] += n;
         caught += n;
       }

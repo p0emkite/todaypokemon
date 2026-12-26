@@ -1484,3 +1484,12 @@ main.adventure #machine {
   font-size: clamp(14px, 4vw, 20px);
   overflow-wrap: anywhere;
 }
+
+/* Johto sprite sheets use their own 10-by-10 atlas. */
+.thumb.johto-thumb {
+  background-image: url(assets/johto-normal-thumbs.webp);
+  background-size: 1000% 1000%;
+}
+.thumb.johto-thumb.shiny-thumb {
+  background-image: url(assets/johto-shiny-thumbs.webp);
+}
