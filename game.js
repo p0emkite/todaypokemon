@@ -22,14 +22,6 @@ function persist() {
   }
 }
 const SHINY_RATE = 1 / 512;
-// Two tickets per regular species, one each for Mewtwo and Mew.
-const tickets = data.flatMap((row) =>
-  row[0] === 150 || row[0] === 151 ? [row] : [row, row],
-);
-// Only an actual Ditto ticket gets a disguise. Preserve every species' catch rate.
-const disguises = data.filter(
-  ([id]) => id !== 132 && (id < 138 || id === 143 || id > 146) && id < 150,
-);
 // Kanto evolution lines. All unlisted species use the regular rate.
 const catchRates = new Map();
 for (const [percent, ids] of [
@@ -184,6 +176,12 @@ function portrait() {
   $("species").textContent = r ? d[1] : "???";
   showTypes($("dexTypes"), r ? d : null);
   $("kind").textContent = r ? d[2] : "";
+  $("habitatNames").textContent =
+    d?.[0] === 132
+      ? "전 지역 (위장)"
+      : habitats(d)
+          .map((region) => region.name)
+          .join(" · ") || "—";
   $("metrics").textContent = r
     ? d[3] + " m  /  " + d[4] + " kg"
     : "— m  /  — kg";
@@ -491,6 +489,7 @@ async function escapeBall(shakes, call, skipped, preview) {
     $("other").onclick = () => spin("escape");
   }
   $("action").onclick = () => $("result").close();
+  background.disabled = false;
   $("action").disabled = busy = false;
   $("action").focus({ preventScroll: true });
 }
@@ -520,21 +519,20 @@ async function spin(preview = false) {
     return;
   }
   busy = true;
+  background.disabled = true;
   $("machine").classList.add("running");
   $("result").close();
 
   $("machine").classList.add("pull");
   soundBank.unlock();
   soundBank.play("lever");
-  const target =
-      preview === "escape" ? data[146] : preview ? data[131] : pick(tickets),
-    s = !preview && Math.random() < SHINY_RATE,
-    d =
-      preview === true
-        ? data[24]
-        : target[0] === 132
-          ? pick(disguises)
-          : target,
+  const { target, shown: d } =
+    preview === "escape"
+      ? { target: data[146], shown: data[146] }
+      : preview
+        ? { target: data[131], shown: data[24] }
+        : drawEncounter(background.value);
+  const s = !preview && Math.random() < SHINY_RATE,
     failure = preview === "escape" ? 3 : preview ? 0 : captureOutcome(d[0], s),
     num = pad(d[0]),
     slots = [...document.querySelectorAll(".slot")];
@@ -571,6 +569,7 @@ async function spin(preview = false) {
   soundBank.play("catch");
   if (target !== d) await revealDitto(target, s);
   if (preview) {
+    background.disabled = false;
     $("other").disabled = $("action").disabled = busy = false;
     $("other").textContent = "게임으로";
     $("other").onclick = () => $("result").close();
@@ -600,6 +599,7 @@ async function spin(preview = false) {
       count === 151 ? "관동도감 완성!" : "관동도감  " + count + " / 151";
     $("award").hidden = false;
   }
+  background.disabled = false;
   $("other").disabled = $("action").disabled = busy = false;
   $("other").textContent = "도감 보기";
   $("action").textContent = "확인";
@@ -625,15 +625,42 @@ syncMix();
 soundBank.unlock();
 
 const background = $("background");
+background.replaceChildren(
+  ...regions.map((region) => new Option(region.name, region.id)),
+);
 function applyBackground() {
-  document
-    .querySelector("main")
-    .classList.toggle("lab", background.value === "lab");
+  const region = regionById[normalizeRegion(background.value)];
+  const main = document.querySelector("main");
+  main.classList.toggle("lab", region.id === "lab");
+  main.classList.toggle("adventure", region.id !== "lab");
+  if (region.id === "lab") main.style.removeProperty("--region-image");
+  else
+    main.style.setProperty(
+      "--region-image",
+      "url(assets/regions/" + region.id + ".webp)",
+    );
+  main.dataset.region = region.id;
+  const tags = $("regionTypes");
+  if (region.types) showTypes(tags, [0, "", "", 0, 0, region.types]);
+  else {
+    showTypes(tags, [0, "", "", 0, 0, ["노말"]]);
+    tags.firstChild.textContent = "노말 ↑";
+    tags.firstChild.title = "노말 타입 출몰 확률 2배";
+    const all = document.createElement("span");
+    all.textContent = "전체 타입";
+    all.className = "all-types";
+    tags.append(all);
+  }
 }
-background.value = save.background === "field" ? "field" : "lab";
+background.value = normalizeRegion(save.background);
+save.background = background.value;
 applyBackground();
 background.onchange = () => {
-  save.background = background.value;
+  if (busy) {
+    background.value = normalizeRegion(save.background);
+    return;
+  }
+  save.background = normalizeRegion(background.value);
   applyBackground();
   persist();
   background.blur();

@@ -7,9 +7,9 @@
   <link rel="preload" as="fetch" href="audio/click.mp3" crossorigin />
   <link rel="icon" href="assets/ball.webp" /><link
     rel="stylesheet"
-    href="style.css?v=23"
+    href="style.css?v=24"
   />
-  <link rel="stylesheet" href="dex.css?v=16" />
+  <link rel="stylesheet" href="dex.css?v=24" />
   <link
     rel="preload"
     href="assets/PokemonGSK.woff"
@@ -26,16 +26,14 @@
   ></audio>
   <main class="lab">
     <button id="startMusic" hidden>▶ 시작하기</button>
-    <svg id="land" viewBox="0 0 1440 850" preserveAspectRatio="none"></svg>
     <header>
       <div class="brand">
         <span id="logo"></span><span>TODAY'S POKEMON</span>
       </div>
       <nav>
         <label class="backdrop"
-          ><select id="background" aria-label="배경 선택">
+          ><select id="background" aria-label="지역 선택">
             <option value="lab">연구소</option>
-            <option value="field">초원</option>
           </select></label
         >
         <button id="sound" aria-label="소리 설정" aria-haspopup="dialog">
@@ -66,6 +64,7 @@
           </svg></button
         ><button id="book">내 도감</button>
       </nav>
+      <div id="regionTypes" class="types" aria-label="출몰 타입"></div>
     </header>
     <h1>오늘의 <span>포켓몬</span>은?</h1>
     <div id="machine">
@@ -301,6 +300,9 @@
             <strong id="species"></strong><span id="kind"></span>
           </div>
         </div>
+        <div id="habitat" aria-live="polite">
+          <span>출몰 지역</span><strong id="habitatNames"></strong>
+        </div>
         <div class="vents">
           <i></i><span>POKÉDEX &nbsp; • &nbsp; KANTO</span><b></b>
         </div>
@@ -442,12 +444,13 @@
       ><button id="action">확인</button>
     </div>
   </dialog>
-  <script src="scene.js?v=10"></script>
+  <script src="scene.js?v=24"></script>
   <script src="roster.js?v=18"></script>
+  <script src="regions.js?v=24"></script>
   <script src="calls.js?v=10"></script>
   <script src="sound.js?v=16"></script>
   <script src="palette.js?v=10"></script>
-  <script src="game.js?v=23"></script>
+  <script src="game.js?v=24"></script>
   <script src="social.js?v=21"></script>
   <script src="cloud.js?v=23"></script>
 </html>

@@ -1219,38 +1219,139 @@ nav .backdrop {
 
 #escapeText:not([hidden]) {
   margin-top: 12px;
-  padding: .55em .85em;
+  padding: 0.55em 0.85em;
   border: 3px solid transparent;
   border-radius: 14px;
-  background: linear-gradient(110deg,#f3ffd9,#e2fffa 55%,#f6efff) padding-box,
-              linear-gradient(110deg,#9dd95a,#61d6dc,#bb94ed) border-box;
-  box-shadow: inset 0 0 0 2px white, 0 3px #192946;
+  background:
+    linear-gradient(110deg, #f3ffd9, #e2fffa 55%, #f6efff) padding-box,
+    linear-gradient(110deg, #9dd95a, #61d6dc, #bb94ed) border-box;
+  box-shadow:
+    inset 0 0 0 2px white,
+    0 3px #192946;
   font-size: clamp(16px, 5vw, 23px);
   white-space: pre-line;
   line-height: 1.45;
   min-height: calc(4em + 6px);
 }
-#escapeText:not([hidden]) + #bottom { justify-content: flex-end; }
-.escaped #art { animation: breakout .55s ease-out; }
-.escaped #catch { animation: burst .27s ease-out; }
+#escapeText:not([hidden]) + #bottom {
+  justify-content: flex-end;
+}
+.escaped #art {
+  animation: breakout 0.55s ease-out;
+}
+.escaped #catch {
+  animation: burst 0.27s ease-out;
+}
 .escaped::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 31% 80%,white 7%,#bbfdffde 21%,transparent 65%);
-  animation: flare .44s ease-out both;
+  background: radial-gradient(
+    circle at 31% 80%,
+    white 7%,
+    #bbfdffde 21%,
+    transparent 65%
+  );
+  animation: flare 0.44s ease-out both;
   pointer-events: none;
 }
 @keyframes burst {
-  from { opacity: 1; }
-  to { opacity: 0; transform: scale(1.45); filter: brightness(5); }
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+    filter: brightness(5);
+  }
 }
 @keyframes flare {
-  0%,100% { opacity: 0; }
-  24% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0;
+  }
+  24% {
+    opacity: 1;
+  }
 }
 @keyframes breakout {
-  from { transform: translateY(32%) scale(0); filter: brightness(6); }
-  58% { transform: translateY(-5%) scale(1.05); filter: brightness(1.7); }
-  to { transform: none; filter: none; }
+  from {
+    transform: translateY(32%) scale(0);
+    filter: brightness(6);
+  }
+  58% {
+    transform: translateY(-5%) scale(1.05);
+    filter: brightness(1.7);
+  }
+  to {
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Region types use the same chips as the Pokédex. */
+#regionTypes {
+  position: absolute;
+  top: 76px;
+  left: clamp(18px, 1.65vw, 42px);
+  z-index: 2;
+  font-size: clamp(15px, 1.2vw, 20px);
+  padding: 5px;
+  gap: 5px;
+  border-radius: 8px;
+  background: #102039d9;
+  border: 1px solid #d9edff4d;
+}
+#regionTypes .all-types {
+  background: #304c65;
+}
+main.adventure {
+  background: #20354a var(--region-image) center center/cover no-repeat;
+  min-height: max(100svh, 640px);
+  gap: 0;
+}
+.adventure .brand {
+  color: #fff9db;
+  text-shadow:
+    2px 2px #061426,
+    -1px -1px #061426;
+}
+.adventure h1,
+.adventure #machine {
+  position: absolute;
+  left: 50%;
+  margin: 0;
+  translate: -50% -50%;
+}
+.adventure h1 {
+  top: 23%;
+  font-size: min(8vw, 7.6svh, 104px);
+  line-height: 1;
+  white-space: nowrap;
+}
+main.adventure #machine {
+  top: 52.5%;
+  width: min(54vw, 60svh, 900px);
+}
+@media (max-width: 720px) {
+  #regionTypes {
+    position: static;
+    margin-left: auto;
+    font-size: 14px;
+    padding: 4px;
+  }
+  main.adventure {
+    min-height: max(100svh, 680px);
+  }
+  .adventure h1 {
+    top: 22%;
+    font-size: 9.6vw;
+  }
+  main.adventure #machine {
+    top: 48%;
+    width: min(95vw, 55svh);
+  }
+  #background {
+    max-width: 104px;
+  }
 }
