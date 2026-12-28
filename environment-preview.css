@@ -1,0 +1,80 @@
+.previewBack {
+  display: inline-grid;
+  place-items: center;
+  min-height: 40px;
+  color: #17284a;
+  padding: 4px 12px;
+  border: 3px solid #17284a;
+  border-radius: 13px;
+  background: #ffda50;
+  box-shadow: 0 4px #17284a;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#previewControls {
+  position: absolute;
+  z-index: 3;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 94vw);
+  background: #11223beF;
+  color: #e6f6ff;
+  border: 2px solid #a9c6dd70;
+  border-radius: 15px;
+  box-shadow: 0 5px #06172c90;
+  padding: 12px 14px 15px;
+}
+.previewTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+.previewTitle span {
+  font-size: 12px;
+  color: #aad1e3;
+}
+.previewGrid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1.25fr;
+  gap: 8px;
+}
+.previewGrid label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  min-width: 0;
+  color: #cde5f4;
+  cursor: default;
+}
+#previewControls select {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: 42px;
+  color: #17284a;
+  background: #e7f3ff;
+  border: 2px solid #17284a;
+  border-radius: 9px;
+  padding: 3px 6px;
+  font-size: 15px;
+  box-shadow: 0 3px #071423;
+  cursor: pointer;
+}
+#previewControls select:focus-visible, .previewBack:focus-visible {
+  outline: 2px solid #ffe16a;
+  outline-offset: 2px;
+}
+#lever:disabled { cursor: default; }
+@media (max-width: 720px) {
+  .previewBack { min-height: 34px; font-size: 13px; padding: 4px 8px; }
+  #previewControls { padding: 9px 10px 12px; bottom: max(16px, env(safe-area-inset-bottom)); }
+  .previewTitle { font-size: 14px; margin-bottom: 8px; }
+  .previewTitle span { font-size: 11px; }
+  .previewGrid { gap: 5px; }
+  .previewGrid label { font-size: 12px; }
+  #previewControls select { height: 37px; font-size: 12px; padding: 2px 3px; }
+}

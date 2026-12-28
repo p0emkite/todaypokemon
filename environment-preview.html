@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>환경 미리보기 - 오늘의 포켓몬은?</title>
+  <link rel="icon" href="assets/ball.webp" />
+  <link rel="stylesheet" href="style.css?v=29" />
+  <link rel="stylesheet" href="environment-preview.css?v=1" />
+</head>
+<body>
+  <main class="lab">
+    <div id="weatherFx" aria-hidden="true"><div class="weatherParticles"></div></div>
+    <header>
+      <div class="brand">
+        <span id="logo"></span><span>TODAY'S POKEMON</span>
+      </div>
+      <nav><a class="previewBack" href="index.html">게임으로</a></nav>
+      <div id="fieldStatus">
+        <div id="regionTypes" class="types" aria-label="전체 타입 출몰 · 특화 타입 등장 확률 UP"></div>
+        <div id="environmentStatus">
+          <div class="envControl">
+            <button id="timeStatus" class="envChip" type="button" aria-expanded="false" aria-describedby="timeTip">
+              <span class="envIcon" aria-hidden="true"></span><span class="envName"></span>
+            </button>
+            <div class="envTip" id="timeTip" role="tooltip"></div>
+          </div>
+          <div class="envControl">
+            <button id="weatherStatus" class="envChip" type="button" aria-expanded="false" aria-describedby="weatherTip">
+              <span class="envIcon" aria-hidden="true"></span><span class="envName"></span>
+            </button>
+            <div class="envTip" id="weatherTip" role="tooltip">
+              <div id="weatherBoostTypes" class="types"></div>
+              <small id="weatherDetail"></small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <h1>오늘의 <span>포켓몬</span>은?</h1>
+    <div id="machine">
+      <svg
+        viewBox="0 0 640 500"
+        stroke="#17284a"
+        stroke-width="6"
+        stroke-linejoin="round"
+      >
+        <defs>
+          <linearGradient id="r" x2="0" y2="1">
+            <stop stop-color="#ff7763" />
+            <stop offset=".5" stop-color="#ff383c" />
+            <stop offset="1" stop-color="#cf1839" />
+          </linearGradient>
+          <linearGradient id="w" x2="0" y2="1">
+            <stop stop-color="#fff" />
+            <stop offset=".65" stop-color="#fdfcf4" />
+            <stop offset="1" stop-color="#a0c5da" />
+          </linearGradient>
+          <linearGradient id="g" x2="0" y2="1">
+            <stop stop-color="#fff38a" />
+            <stop offset=".5" stop-color="#ffce35" />
+            <stop offset="1" stop-color="#e88a1b" />
+          </linearGradient>
+        </defs>
+        <ellipse
+          cx="309"
+          cy="471"
+          rx="275"
+          ry="25"
+          fill="#244922"
+          opacity=".24"
+          stroke="none"
+        />
+        <rect x="452" y="185" width="90" height="144" rx="22" fill="#526887" />
+        <rect x="494" y="202" width="34" height="107" rx="17" fill="#12233c" />
+        <g id="arm">
+          <path d="M512 257L577 106" stroke-width="27" />
+          <path d="M512 257L577 106" stroke="#acc8d3" stroke-width="16" />
+          <path d="M510 252L575 101" stroke="#fff" stroke-width="4" />
+          <g id="knob" transform="translate(578 100)"></g>
+        </g>
+        <g id="arrow" fill="#ffde48" stroke-width="5">
+          <path d="M565 168H591V188H605L578 217L551 188H565Z" />
+        </g>
+        <rect x="117" y="384" width="342" height="77" rx="22" fill="#415476" />
+        <circle cx="288" cy="231" r="222" fill="url(#g)" stroke-width="8" />
+        <circle
+          cx="288"
+          cy="231"
+          r="211"
+          stroke="#fff5a3"
+          stroke-width="4"
+          fill="none"
+        />
+        <circle cx="288" cy="231" r="199" fill="#17284a" />
+        <path d="M95 220A193 193 0 0 1 481 220Z" fill="url(#r)" />
+        <path d="M95 242A193 193 0 0 0 481 242Z" fill="url(#w)" />
+        <path
+          d="M156 121Q199 61 266 58"
+          stroke="#ffb9a2"
+          stroke-linecap="round"
+          fill="none"
+          stroke-width="14"
+        />
+        <ellipse cx="143" cy="141" rx="7" ry="9" stroke="none" fill="#ffb9a2" />
+        <path
+          d="M193 348H234M342 348H383M205 360H234M342 360H371"
+          stroke-linecap="round"
+          stroke="#7489a8"
+        />
+        <circle cx="288" cy="354" r="23" fill="#728ba2" />
+        <circle cx="288" cy="354" r="14" fill="#8dffe5" stroke-width="4" />
+        <rect x="106" y="141" width="364" height="186" rx="20" fill="#405673" />
+        <rect x="106" y="136" width="364" height="182" rx="20" fill="#8fb8be" />
+        <path d="M119 151H457" stroke="#d4f5ef" stroke-linecap="round" />
+        <path
+          d="M119 412H457L487 456Q493 479 470 479H106Q83 479 89 456Z"
+          fill="#415472"
+        />
+        <rect x="89" y="418" width="398" height="54" rx="17" fill="url(#g)" />
+        <rect x="137" y="425" width="302" height="51" rx="12" fill="#123450" />
+        <circle cx="113" cy="445" r="7" fill="#f35940" stroke-width="3" />
+        <circle cx="463" cy="445" r="7" fill="#53dba6" stroke-width="3" />
+        <g fill="#fff8ab" stroke-width="3">
+          <path
+            d="M65 70Q69 97 88 99Q69 102 65 128Q61 102 42 99Q61 97 65 70Z"
+          />
+          <path
+            d="M479 21Q481 44 497 46Q481 49 479 69Q476 49 461 46Q476 44 479 21Z"
+          />
+        </g>
+      </svg>
+      <div id="slots">
+        <div class="slot"><div>0</div></div>
+        <div class="slot"><div>0</div></div>
+        <div class="slot"><div>0</div></div>
+      </div>
+      <button id="lever" aria-label="환경 미리보기에서는 포획하지 않습니다" disabled></button>
+      <div id="lamps" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+    <aside id="previewControls" aria-label="환경 시뮬레이션 설정">
+      <div class="previewTitle"><strong>환경 미리보기</strong><span>저장되지 않음</span></div>
+      <div class="previewGrid">
+        <label for="background">지역<select id="background"></select></label>
+        <label for="previewPhase">시간대<select id="previewPhase"><option value="day">낮</option><option value="night">밤</option></select></label>
+        <label for="previewWeather">날씨<select id="previewWeather"></select></label>
+      </div>
+    </aside>
+  </main>
+  <script src="roster.js?v=26"></script>
+  <script src="environment.js?v=29"></script>
+  <script src="regions.js?v=29"></script>
+  <script src="environment-preview.js?v=1"></script>
+</body>
+</html>
