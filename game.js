@@ -459,7 +459,7 @@ function openDex(target) {
 }
 $("book").onclick = () => openDex();
 function show(d, s, live) {
-  $("researchReward").hidden = $("captureBallLabel").hidden = $("retryCapture").hidden = true;
+  $("researchReward").hidden = $("captureBallLabel").hidden = $("retryCapture").hidden = $("masterDecision").hidden = true;
   $("escapeText").hidden = true;
   $("screen").classList.remove("escaped");
   $("other").hidden = false;
@@ -677,21 +677,41 @@ async function spin(preview = false) {
   if (!preview) {
     $("captureBallLabel").textContent = research.ballName(equipment.ball) + " 사용";
     $("captureBallLabel").hidden = false;
-    $("catch").dataset.ball = equipment.ball;
-  } else $("catch").dataset.ball = "basic";
+    $("catch").querySelector("img").src = research.ballIcon(equipment.ball);
+  } else $("catch").querySelector("img").src = "assets/items/basic.webp";
   const duration = await soundBank.cry(call);
   await wait(Math.max(1450, duration + 80));
+  let failure=initialFailure;
+  if(!preview && equipment.ball==="master"){
+    const decision=$("masterDecision"), basic=$("masterBasic"), master=$("masterUse");
+    decision.hidden=false; $("captureBallLabel").hidden=true;
+    $("action").textContent="볼 선택";
+    basic.disabled=master.disabled=false;
+    const useMaster=await new Promise(resolve=>{
+      basic.onclick=()=>resolve(false);
+      master.onclick=async()=>{
+        basic.disabled=master.disabled=true;
+        if(await research.useMaster())resolve(true);
+        else{basic.disabled=master.disabled=false;$("captureBallLabel").textContent="마스터볼을 사용할 수 없습니다."; $("captureBallLabel").hidden=false;}
+      };
+    });
+    decision.hidden=true;basic.onclick=master.onclick=null;
+    if(!useMaster){equipment.ball="basic";failure=captureOutcome(d[0],s);}
+    else failure=0;
+    $("captureBallLabel").textContent=research.ballName(equipment.ball)+" 사용";
+    $("captureBallLabel").hidden=false;
+    $("catch").querySelector("img").src=research.ballIcon(equipment.ball);
+  }
   $("art").classList.remove("revealing");
   $("screen").classList.add("capture");
   $("action").textContent = "포획 중…";
-  let failure = initialFailure;
   const skipped = await captureAnimation(failure || 3);
   if (failure) {
     const retry = await escapeBall(failure, call, skipped, preview);
     if (!retry) return;
     // Re-attempt the same encounter using an unlimited basic ball; one retry only.
-    $("captureBallLabel").textContent = "재도전 · 몬스터볼";
-    $("catch").dataset.ball = "basic";
+    $("captureBallLabel").textContent = "달콤한꿀 · 몬스터볼";
+    $("catch").querySelector("img").src = "assets/items/basic.webp";
     $("screen").classList.add("capture");
     $("action").textContent = "포획 중…";
     failure = captureOutcome(d[0],s);

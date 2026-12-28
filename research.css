@@ -48,8 +48,6 @@
 #researchMessage{background:#153653;color:#fff5b6;border-radius:6px;padding:7px 10px;font-size:13px;text-align:center;margin:8px 0}
 #researchReward{background:#f9e8a5;color:#71501c;font-weight:800;text-align:center;border:1px solid #e2b850;border-radius:8px;padding:6px 9px;margin-top:8px;font-size:18px}
 #captureBallLabel{color:#526477;font-size:13px;text-align:center;margin-top:6px}
-#catch[data-ball=super]{filter:hue-rotate(190deg) saturate(1.3)}
-#catch[data-ball=hyper]{filter:hue-rotate(40deg) saturate(1.5) brightness(.8)}
 #retryCapture{background:#a7e4ec}
 @media(max-width:720px){
  #researchOpen{min-height:31px;padding:3px 5px;font-size:12px;gap:4px}
@@ -71,4 +69,107 @@
 .researchTaskInfo small,.researchHint {
   font-family:system-ui,sans-serif !important;
   font-variant-numeric:tabular-nums;
+}
+
+/* v0.32: independent utility buttons, visual equipment chips and original
+   retro shop layout. Retain the project palette and pixel typeface. */
+header > nav {display:flex;align-items:stretch;justify-content:flex-end;flex-wrap:wrap;gap:8px;min-width:0}
+header > nav > button, header > nav > .backdrop, #researchOpen {min-height:42px;align-self:stretch}
+header > nav > button.researchNav{display:inline-flex;align-items:center;justify-content:center;position:relative;padding:6px 10px;border-radius:13px;white-space:nowrap}
+#mailOpen svg{width:20px;height:20px;flex:none}
+#shopOpen{background:#dceef6}#bagOpen{background:#e7f3d9}#tasksOpen{background:#ffebbc}
+#researchOpen{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:4px 10px;color:#fff9d0;background:#193951;border:2px solid #f5d781;border-radius:11px;box-shadow:0 3px #132749;cursor:default}
+#researchOpen .rpIcon{width:24px;height:24px;font-size:15px}
+#researchOpen strong{font-size:15px}
+#researchOpen span:last-child{font-size:12px}
+#tasksOpen.claimable::after,#mailOpen.claimable::after{content:"";position:absolute;width:10px;height:10px;background:#59e197;border:2px solid #132749;border-radius:50%;right:1px;top:1px}
+#researchActive:not([hidden]){display:flex;gap:4px;align-items:center;padding:0;background:none;border:0}
+.activeItem{display:flex;align-items:center;gap:3px;background:#122940ef;color:#fff4c8;border:1px solid #b9cbe4a0;padding:3px 6px;border-radius:8px;min-height:33px;white-space:nowrap}
+.activeItem .itemImage{width:24px;height:24px;object-fit:contain}
+.activeItem strong{font-size:15px}
+.activeType{font-size:12px;padding:3px 5px;border-radius:5px;color:#fff;line-height:1.2}
+#researchPanel [hidden],#researchActive[hidden],#masterDecision[hidden],#buddyTrainerTitle[hidden]{display:none!important}
+#researchPanel{width:min(600px,94vw)}
+#researchTabs{grid-template-columns:repeat(2,1fr)}
+.researchWallet{padding:8px 12px}
+.researchWallet .rpIcon{width:33px;height:33px;font-size:20px}
+#researchBalance{font-size:23px}
+#researchPanel .itemImage{width:47px;height:47px;object-fit:contain;flex:none;filter:drop-shadow(0 1px 1px #0002)}
+#researchPanel .researchItemInfo small,.researchTaskInfo small{font-family:PokemonGSK, sans-serif!important;font-size:14px;line-height:1.6;letter-spacing:0}
+#researchPanel .researchReset,#researchPanel .researchCount,#researchPanel .researchProgress,
+#researchPanel #researchBalance,#researchPanel .shopPrice,#researchPanel .mailDate{font-family:PokemonGSK,sans-serif!important;line-height:1.25;font-variant-numeric:tabular-nums}
+#researchPanel[data-mode=shop] {background:#fffced}
+#researchPanel[data-mode=shop] .researchWallet{margin-bottom:10px}
+#researchPanel[data-mode=shop] #researchContent{gap:10px}
+.shopList{display:grid;gap:2px;padding:6px;border:3px solid #1c304d;border-radius:9px;background:#e9f0de;box-shadow:inset 0 0 0 2px #fcfff4}
+.shopRow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:9px;text-align:left;min-height:53px;padding:5px 12px;border:2px solid transparent;border-radius:5px;box-shadow:none;background:transparent;color:#1a2f45}
+#researchPanel .shopRow .itemImage{width:38px;height:38px}
+.shopRow[aria-selected=true]{background:#ffe28b;border-color:#a87a1c;box-shadow:inset 4px 0 #db9c2f}
+.shopRow:focus-visible{outline:2px solid #25789b;outline-offset:-2px}
+.shopItemName{font-size:17px}
+.shopPrice{font-size:17px;color:#17284a;white-space:nowrap}
+.shopDialogue{border:3px solid #1c304d;box-shadow:inset 0 0 0 2px #bbd3c0;background:#f9faf1;border-radius:9px;padding:12px}
+.shopSelected{display:flex;align-items:center;gap:9px;min-height:31px}
+#researchPanel .shopSelected .itemImage{width:31px;height:31px}
+.shopSelected strong{font-size:19px}
+.shopSelected .researchCount{margin-left:auto}
+.shopDialogue p{font-size:16px;line-height:1.65;margin:8px 0 13px;min-height:3.3em}
+.shopPurchase{display:flex;align-items:center;justify-content:flex-end;gap:12px;border-top:1px solid #c4cfbd;padding-top:9px}
+.shopPurchase button{min-width:88px}
+.researchToolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:1;background:#fffced;padding:5px 0 9px}
+.researchReset{text-align:left;font-size:14px;color:#45677f}
+.earnedTitle{display:inline-flex;align-items:center;width:max-content;max-width:100%;font-size:12px;line-height:1.3;padding:4px 7px;background:#ffedab;color:#725018;border:1px solid #c99331;border-radius:6px}
+#researchPanel .masterReward{display:flex;align-items:center;gap:5px;color:#6b4585}
+#researchPanel .masterReward .itemImage{width:24px;height:24px}
+#trainerTitleSetting{margin-top:14px;display:grid;gap:8px}
+#trainerTitleSetting select{flex:1;min-width:0;border:2px solid #17284a;border-radius:8px;padding:7px;background:#fffdf2;font-size:15px}
+#trainerTitleSetting small{line-height:1.5;color:#4e647e}
+.friendText .earnedTitle{display:flex;margin-top:5px}
+#buddyTrainerTitle{margin:6px auto 0}
+.researchMail{display:grid;gap:7px;background:#f5f7ed;border:2px solid #c9d5d3;border-radius:9px;padding:12px}
+.researchMail strong{font-size:17px}.researchMail p{margin:0;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;font-size:14px}
+.mailRewards{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.mailItem{display:inline-flex;gap:4px;align-items:center;font-size:13px}
+#researchPanel .mailItem .itemImage{width:30px;height:30px}
+.mailEmpty{text-align:center;color:#526477;padding:30px 5px;line-height:1.5}
+.researchMail .researchAction{justify-self:end}.mailDate{color:#526477}
+#masterDecision{margin:10px 0;background:#f2e9ff;border:2px solid #7650a4;border-radius:10px;padding:9px;display:grid;gap:8px;text-align:center}
+#masterDecision>div{display:flex;justify-content:center;gap:7px}
+#masterDecision button{display:inline-flex;align-items:center;gap:4px;justify-content:center;font-size:14px;padding:7px 9px;min-height:38px}
+#masterUse{background:#dec8f9}#masterUse img{width:26px;height:26px;object-fit:contain}
+#retryCapture{font-size:13px;white-space:nowrap}
+#catch{filter:none!important}
+@media(max-width:900px){
+ header{flex-wrap:wrap;justify-content:space-between}
+ header>nav{gap:5px}
+ header>nav>button.researchNav{padding-inline:6px}
+}
+@media(max-width:720px){
+ header{display:grid;grid-template-columns:1fr;gap:8px;justify-items:stretch}
+ header .brand{justify-self:start;font-size:clamp(13px,3.2vw,16px)}
+ header>nav{width:100%;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+ header>nav>button,header>nav>.backdrop,#researchOpen{min-height:33px}
+ header>nav>button.researchNav{font-size:12px;padding:4px 7px;border-radius:10px}
+ #mailOpen svg{width:18px;height:18px}
+ #researchOpen{padding:3px 6px;min-width:62px;gap:4px}
+ #researchOpen .rpIcon{width:18px;height:18px;font-size:11px}
+ #researchOpen strong{font-size:13px}
+ #researchOpen span:last-child{font-size:10px}
+ #fieldStatus{justify-content:flex-start;gap:4px}
+ .activeItem{min-height:29px;padding:2px 4px;gap:2px}
+ .activeItem .itemImage{width:21px;height:21px}.activeItem strong{font-size:13px}.activeType{font-size:11px}
+ #researchPanel .itemImage{width:37px;height:37px}
+ #researchPanel .researchItemInfo small,.researchTaskInfo small{font-size:12px;line-height:1.5}
+ .shopRow{grid-template-columns:32px minmax(0,1fr) auto;min-height:46px;padding:4px 8px;gap:6px}
+ #researchPanel .shopRow .itemImage{width:31px;height:31px}
+ .shopItemName,.shopPrice{font-size:15px}
+ .shopDialogue{padding:9px}
+ .shopDialogue p{font-size:14px;line-height:1.6;min-height:3.5em}
+ .shopSelected strong{font-size:17px}
+ .researchReset{font-size:12px}
+ .researchTaskTitle strong{font-size:14px}
+}
+@media(max-width:350px){
+ header>nav{gap:4px}
+ header>nav>button.researchNav{padding-inline:5px;font-size:11px}
+ #researchOpen{min-width:58px}
 }

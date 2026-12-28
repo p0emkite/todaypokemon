@@ -1,23 +1,27 @@
 // Research economy v1. Each write is a discrete transaction, not a balance overwrite.
 const research = (() => {
   const ITEMS = {
-    super: {name:"슈퍼볼", price:50, icon:"B+", description:"포획률 +15%p", bonus:15},
-    hyper: {name:"하이퍼볼", price:150, icon:"B++", description:"포획률 +30%p", bonus:30},
-    retry: {name:"재도전권", price:200, icon:"↻", description:"포획 실패 시 같은 포켓몬에게 한 번 더 도전"},
-    incense: {name:"타입 향로", price:300, icon:"◇", description:"선택 타입 등장 가중치 1.5배 · 10회"},
-    charm: {name:"빛나는 부적", price:1000, icon:"✦", description:"이로치 확률 1/256 · 20회"},
+    basic: {name:"몬스터볼", description:"포켓몬을 포획하는 기본 볼. 무제한으로 사용할 수 있습니다.", bonus:0},
+    super: {name:"슈퍼볼", price:50, description:"몬스터볼보다도 더욱 포켓몬을 잡기 쉬워진 약간 성능이 좋은 볼. 포획 확률이 15% 상승합니다.", bonus:15},
+    hyper: {name:"하이퍼볼", price:150, description:"슈퍼볼보다도 더욱 포켓몬을 잡기 쉬워진 매우 성능이 좋은 볼. 포획 확률이 30% 상승합니다.", bonus:30},
+    master: {name:"마스터볼", description:"어떤 포켓몬이든 반드시 포획할 수 있는 특별한 볼. 지역 도감 완성 업적 보상으로 획득합니다.", bonus:100},
+    retry: {name:"달콤한꿀", price:200, description:"포켓몬들이 좋아하는 달콤한 꿀. 도망치려는 포켓몬의 주의를 끌어 포획 실패 시 다시 한 번 도전할 수 있습니다."},
+    incense: {name:"신비한 향로", price:300, description:"특정한 타입의 포켓몬을 끌어 들이는 신비한 향로. 선택한 타입의 포켓몬이 등장할 확률이 1.5배 증가합니다. (10회)"},
+    charm: {name:"빛나는 부적", price:1000, description:"지니고 있으면 빛나는 포켓몬과 만나기 쉬워진다고 전해지는 이상하고 매우 반짝이는 부적. 색이 다른 포켓몬(이로치)의 등장 확률이 2배 증가합니다. (20회)"},
   };
+  const BALLS=["basic","super","hyper","master"], SHOP=Object.keys(ITEMS).filter(k=>ITEMS[k].price);
+  const iconPath=k=>"assets/items/"+k+".webp";
   const RARES = new Set([144,145,146,150,151,243,244,245,249,250,251]);
   const types = [...new Set(data.flatMap(d=>d[5]))];
   const day = (now=Date.now()) => Math.floor((now+9*3600000)/86400000);
-  const empty = () => ({points:0, stock:{}, seen:{}, claimed:{}, active:{}, daily:{}, streak:{}, ball:"basic"});
+  const empty = () => ({points:0, stock:{}, seen:{}, claimed:{}, masterGranted:{}, mailClaimed:{}, active:{}, daily:{}, streak:{}, ball:"basic"});
   const clone = value => JSON.parse(JSON.stringify(value || empty()));
   const localKey = "todayResearchV1";
   const qty = (s,k) => s.stock?.[k] || 0;
   const ownedIds = () => Object.keys(save.map || {}).filter(id=>Number(id)>=1 && Number(id)<=TOTAL_SPECIES && (save.map[id]?.n || save.map[id]?.s));
   function normalize(raw, seen=[], today=day()) {
     const state = {...empty(),...clone(raw)};
-    for(const k of ["stock","seen","claimed","active","daily","streak"]) state[k] ||= {};
+    for(const k of ["stock","seen","claimed","masterGranted","mailClaimed","active","daily","streak"]) state[k] ||= {};
     for(const id of seen) state.seen[id] = true;
     if (!(state.daily.day >= today)) state.daily={day:today,draws:0,catches:0,regions:{},claimed:{}};
     state.daily.regions ||= {};
@@ -25,7 +29,7 @@ const research = (() => {
     if (!state.streak.day || state.streak.day < today) {
       state.streak = {day:today,count:state.streak.day===today-1 ? (state.streak.count||0)+1 : 1};
     }
-    if (!["basic","super","hyper"].includes(state.ball) || (state.ball !== "basic" && !qty(state,state.ball))) state.ball="basic";
+    if (!BALLS.includes(state.ball) || (state.ball !== "basic" && !qty(state,state.ball))) state.ball="basic";
     return state;
   }
   const dailyTasks = [
@@ -35,15 +39,44 @@ const research = (() => {
   ];
   const achievements = [
     ...Object.entries(dexGenerations).flatMap(([gen,g])=>[0.5,1].map(fraction=>({
-      key:gen+(fraction===1?"100":"50"),name:g.name+" "+(fraction===1?"완성":"절반 수집"),
+      key:gen+(fraction===1?"100":"50"),name:g.name+" "+(fraction===1?"완성":"절반 수집"), title:g.name.replace("도감","")+(fraction===1?" 도감 마스터":" 탐험가"), master:fraction===1,
       goal:Math.ceil((g.last-g.first+1)*fraction),reward:fraction===1?1500:300,
       progress:s=>generationRows(gen).filter(d=>s.seen[d[0]]).length,
     }))),
-    {key:"streak7",name:"성실한 연구원",description:"7일 연속 접속",goal:7,reward:300,progress:s=>s.streak.count||0},
-    ...types.map((type,i)=>({key:"type"+i,name:type+" 타입 마스터",description:"관동·성도 해당 타입 전종 등록",
+    {key:"streak7",name:"성실한 연구원",title:"성실한 연구원",description:"7일 연속 접속",goal:7,reward:300,progress:s=>s.streak.count||0},
+    ...types.map((type,i)=>({key:"type"+i,name:type+" 타입 마스터",title:type+" 타입 마스터",description:"관동·성도 해당 타입 전종 등록",
       goal:data.filter(d=>d[5].includes(type)).length,reward:200,
       progress:s=>data.filter(d=>d[5].includes(type)&&s.seen[d[0]]).length})),
   ];
+  function eligible(t,s,isDaily){
+    const c=isDaily?s.daily.claimed:s.claimed;
+    return (!c[t.key] && t.progress(s)>=t.goal) ||
+      (!isDaily && t.master && !s.masterGranted[t.key] && (c[t.key] || t.progress(s)>=t.goal));
+  }
+  function claimTasks(s,isDaily,keys){
+    const list=isDaily?dailyTasks:achievements, marked=isDaily?s.daily.claimed:s.claimed;
+    const result={points:0,master:0,count:0,titles:0};
+    for(const t of list){
+      if(keys && !keys.includes(t.key) || !eligible(t,s,isDaily))continue;
+      if(!marked[t.key] && t.progress(s)>=t.goal){
+        marked[t.key]=true;s.points+=t.reward;result.points+=t.reward;
+        if(t.title)result.titles++;
+      }
+      if(!isDaily && t.master && !s.masterGranted[t.key]){
+        s.masterGranted[t.key]=true;s.stock.master=qty(s,"master")+1;result.master++;
+      }
+      result.count++;
+    }
+    return result.count?result:null;
+  }
+  // Reward mail is authored by the server administrator, not players.
+  function validMail(m){
+    if(!m || typeof m.title!=="string" || !m.title.trim() || m.title.length>100)return null;
+    const points=Number.isSafeInteger(m.points)&&m.points>=0&&m.points<=1000000?m.points:0;
+    const items={};
+    for(const k of Object.keys(ITEMS))if(k!=="basic"&&Number.isSafeInteger(m.items?.[k])&&m.items[k]>0&&m.items[k]<=10000)items[k]=m.items[k];
+    return {title:m.title,message:typeof m.message==="string"?m.message.slice(0,1000):"",points,items,createdAt:Number(m.createdAt)||0};
+  }
   // Returns undefined on rejected actions; all validation is repeated on retry.
   function reduce(raw, seen, action, today=day()) {
     const s=normalize(raw,seen,today);
@@ -52,11 +85,11 @@ const research = (() => {
       case "init": break;
       case "buy": {
         const item=ITEMS[action.item];
-        if(!item || s.points<item.price) return;
+        if(!item?.price || s.points<item.price) return;
         s.points-=item.price; s.stock[action.item]=qty(s,action.item)+1; break;
       }
       case "ball": {
-        if(!["basic","super","hyper"].includes(action.item)|| (action.item!=="basic"&&!qty(s,action.item))) return;
+        if(!BALLS.includes(action.item)|| (action.item!=="basic"&&!qty(s,action.item))) return;
         s.ball=action.item; break;
       }
       case "use": {
@@ -74,10 +107,14 @@ const research = (() => {
       case "draw": {
         const ball=s.ball;
         value={ball,bonus:ITEMS[ball]?.bonus||0,incenseType:s.active.incenseLeft>0?s.active.incenseType:null,charm:s.active.charmLeft>0};
-        if(ball!=="basic"){s.stock[ball]--; if(!qty(s,ball))s.ball="basic";}
+        if(ball!=="basic" && ball!=="master"){s.stock[ball]--; if(!qty(s,ball))s.ball="basic";}
         if(s.active.incenseLeft>0)s.active.incenseLeft--;
         if(s.active.charmLeft>0)s.active.charmLeft--;
         s.daily.draws=(s.daily.draws||0)+1; break;
+      }
+      case "useMaster": {
+        if(!qty(s,"master"))return;
+        s.stock.master--; s.ball="basic";break;
       }
       case "retry": {
         if(!qty(s,"retry"))return;
@@ -92,12 +129,18 @@ const research = (() => {
         if(regionById[action.region])s.daily.regions[action.region]=true;
         break;
       }
-      case "claim": {
-        const list=action.daily?dailyTasks:achievements;
-        const task=list.find(t=>t.key===action.key);
-        const claimed=action.daily?s.daily.claimed:s.claimed;
-        if(!task||claimed[task.key]||task.progress(s)<task.goal)return;
-        claimed[task.key]=true; s.points+=task.reward; value=task.reward; break;
+      case "claim":
+      case "claimAll": {
+        value=claimTasks(s,!!action.daily,action.kind==="claim"?[action.key]:null);
+        if(!value)return;
+        break;
+      }
+      case "mail": {
+        const m=validMail(action.mail),key=action.key;
+        if(!m || !/^[A-Za-z0-9_-]{1,100}$/.test(key)||s.mailClaimed[key])return;
+        s.mailClaimed[key]=true;s.points+=m.points;
+        for(const [k,n] of Object.entries(m.items))s.stock[k]=qty(s,k)+n;
+        value=m;break;
       }
       default:return;
     }
@@ -106,7 +149,7 @@ const research = (() => {
   let guestRaw;
   try{guestRaw=JSON.parse(localStorage.getItem(localKey)||"null");}catch{}
   let current=normalize(guestRaw,ownedIds()), account=null, ready=true, online=true, pending=false, error="", off=null, client=null;
-  let tab="bag", toastTimer;
+  let tab="bag", toastTimer, shopChoice=SHOP[0], mail={}, mailOff=null, mailReady=false, mailError=false;
   function writeGuest(s) {
     localStorage.setItem(localKey,JSON.stringify(s));
     current=s;
@@ -143,7 +186,7 @@ const research = (() => {
     }finally{pending=false;render();}
   }
   function connect(api,db,user,connected=false,waiting=false) {
-    off?.(); off=null; account=user?.uid||null; client=null; error=""; pending=false;
+    off?.(); mailOff?.(); off=mailOff=null; mail={};mailReady=false;mailError=false; account=user?.uid||null; client=null; error=""; pending=false;
     if(!account){
       try{current=normalize(JSON.parse(localStorage.getItem(localKey)||"null"),ownedIds());writeGuest(current);}catch{current=normalize(null,ownedIds());error="기기 저장 실패";}
       ready=online=true;render();return;
@@ -161,6 +204,10 @@ const research = (() => {
       if(account!==uid)return;
       error="연구 기록 연결 실패";ready=false;render();
     });
+    mailOff=api.onValue(api.ref(db,"rewardMail/"+uid),snap=>{
+      if(account!==uid)return;
+      mail=snap.val()||{};mailReady=true;mailError=false;render();
+    },()=>{if(account===uid){mailError=true;render();}});
     render();
   }
   function setOnline(value){online=value;if(ready&&online&&!busy)mutate({kind:"init"},true);render();}
@@ -168,26 +215,34 @@ const research = (() => {
   function btn(label,cb,disabled=false){const b=el("button","researchAction",label);b.type="button";b.disabled=disabled;b.onclick=cb;return b;}
   const blocked=()=>pending||!ready||!online||!!error;
   const fmt=n=>Number(n||0).toLocaleString("ko-KR");
+  function img(k,cls="itemImage"){const i=new Image();i.src=iconPath(k);i.className=cls;i.alt="";return i;}
+  function activeChip(s,k,count,type){
+    const chip=el("span","activeItem");chip.title=ITEMS[k].name+" · "+(type?type+" · ":"")+count+"회 남음";
+    chip.append(img(k),el("strong","",String(count)));
+    if(type){const tag=el("span","activeType",type);tag.style.backgroundColor=typeColors[type];if(["전기","얼음"].includes(type))tag.style.color="#132749";chip.append(tag);}
+    return chip;
+  }
   function updateHeader(s){
     $("researchPoints").textContent=ready?fmt(s.points):"…";
-    $("researchOpen").title=error||"연구 포인트 · 연구소 상점";
-    const active=[];
-    if(s.active.incenseLeft>0)active.push(s.active.incenseType+" 향로 "+s.active.incenseLeft+"회");
-    if(s.active.charmLeft>0)active.push("빛나는 부적 "+s.active.charmLeft+"회");
-    if(s.ball!=="basic")active.push(ITEMS[s.ball].name+" "+qty(s,s.ball)+"개");
-    $("researchActive").textContent=active.join("  /  ");
-    $("researchActive").hidden=!active.length;
-    const claimable=[...dailyTasks.map(t=>[t,s.daily.claimed]),...achievements.map(t=>[t,s.claimed])].some(([t,c])=>!c?.[t.key]&&t.progress(s)>=t.goal);
-    $("researchOpen").classList.toggle("claimable",ready&&claimable);
+    $("researchOpen").title=error||"보유 연구 포인트";
+    const active=$("researchActive");active.replaceChildren();
+    if(s.active.incenseLeft>0)active.append(activeChip(s,"incense",s.active.incenseLeft,s.active.incenseType));
+    if(s.active.charmLeft>0)active.append(activeChip(s,"charm",s.active.charmLeft));
+    active.hidden=!active.childElementCount;
+    const claimable=dailyTasks.some(t=>eligible(t,s,true))||achievements.some(t=>eligible(t,s,false));
+    $("tasksOpen").classList.toggle("claimable",ready&&claimable);
+    const unread=Object.entries(mail).filter(([k,m])=>validMail(m)&&!s.mailClaimed[k]).length;
+    $("mailOpen").classList.toggle("claimable",unread>0);
+    $("mailOpen").setAttribute("aria-label",unread?"우편함 · "+unread+"건":"우편함");
+    $("bagOpen").title=ITEMS[s.ball].name+" 선택 중";
   }
-  function itemCard(key,mode,s){
-    const item=ITEMS[key],card=el("article","researchItem"),icon=el("div","researchIcon "+key,item.icon), info=el("div","researchItemInfo");
+  function itemCard(key,s){
+    const item=ITEMS[key],card=el("article","researchItem"),icon=img(key),info=el("div","researchItemInfo");
     info.append(el("strong","",item.name),el("small","",item.description));
-    const count=el("span","researchCount",mode==="shop"?fmt(item.price)+" RP":fmt(qty(s,key))+"개 보유");
-    info.append(count);card.append(icon,info);
-    if(mode==="shop")card.append(btn("구매",async()=>{if(await mutate({kind:"buy",item:key}))note(item.name+" 구매 완료");},blocked()||s.points<item.price));
-    else if(key==="super"||key==="hyper"){
-      card.append(btn(s.ball===key?"선택됨":"선택",()=>mutate({kind:"ball",item:key}),blocked()||!qty(s,key)||s.ball===key));
+    info.append(el("span","researchCount",key==="basic"?"무제한":fmt(qty(s,key))+"개 보유"));
+    card.append(icon,info);
+    if(BALLS.includes(key)){
+      card.append(btn(s.ball===key?"선택됨":"선택",()=>mutate({kind:"ball",item:key}),blocked()||(key!=="basic"&&!qty(s,key))||s.ball===key));
     }else if(key==="incense"){
       const sel=el("select","researchType");sel.setAttribute("aria-label","향로 타입");
       for(const t of types){const o=el("option","",t);o.value=t;sel.append(o);}
@@ -198,47 +253,93 @@ const research = (() => {
     }else card.append(el("small","researchHint","실패 시 사용"));
     return card;
   }
+  function shop(s,body){
+    const list=el("div","shopList");list.setAttribute("role","listbox");list.setAttribute("aria-label","판매 아이템");
+    for(const k of SHOP){
+      const item=ITEMS[k],row=el("button","shopRow");
+      row.type="button";row.setAttribute("role","option");row.setAttribute("aria-selected",String(shopChoice===k));row.dataset.item=k;
+      row.append(img(k),el("span","shopItemName",item.name),el("strong","shopPrice",fmt(item.price)+" RP"));
+      row.onclick=()=>{shopChoice=k;render();$("researchContent").querySelector('[data-item="'+k+'"]')?.focus({preventScroll:true});};
+      row.onkeydown=e=>{if(!["ArrowDown","ArrowUp"].includes(e.key))return;e.preventDefault();shopChoice=SHOP[(SHOP.indexOf(k)+(e.key==="ArrowDown"?1:-1)+SHOP.length)%SHOP.length];render();$("researchContent").querySelector('[data-item="'+shopChoice+'"]')?.focus();};
+      list.append(row);
+    }
+    body.append(list);
+    const details=el("section","shopDialogue"),heading=el("div","shopSelected");
+    heading.append(img(shopChoice),el("strong","",ITEMS[shopChoice].name),el("span","researchCount","보유 "+fmt(qty(s,shopChoice))+"개"));
+    details.append(heading,el("p","",ITEMS[shopChoice].description));
+    const controls=el("div","shopPurchase");
+    controls.append(el("strong","shopPrice",fmt(ITEMS[shopChoice].price)+" RP"),btn("구매",async()=>{const k=shopChoice;if(await mutate({kind:"buy",item:k}))note(ITEMS[k].name+" 구매 완료");},blocked()||s.points<ITEMS[shopChoice].price));
+    details.append(controls);body.append(details);
+  }
+  function claimNotice(r){if(r)note([r.points?"+"+fmt(r.points)+" RP":"",r.master?"마스터볼 "+r.master+"개":"",r.titles?"칭호 "+r.titles+"개":""].filter(Boolean).join(" · ")+" 수령 완료");}
   function taskCard(t,s,isDaily){
     const card=el("article","researchTask"),progress=Math.min(t.progress(s),t.goal),claimed=(isDaily?s.daily.claimed:s.claimed)?.[t.key];
     const info=el("div","researchTaskInfo"),line=el("div","researchTaskTitle"),bar=el("progress");
-    line.append(el("strong","",t.name),el("span","researchCount","+"+fmt(t.reward)+" RP"));
+    line.append(el("strong","",t.name),el("span","researchCount",claimed?"RP 수령 완료":"+"+fmt(t.reward)+" RP"));
     bar.max=t.goal;bar.value=progress;bar.setAttribute("aria-label",t.name+" 진행률");
     info.append(line);if(t.description)info.append(el("small","",t.description));
+    if(t.title)info.append(el("span","earnedTitle",t.title));
+    if(t.master){const reward=el("div","masterReward");reward.append(img("master"),el("small","",s.masterGranted[t.key]?"마스터볼 수령 완료":"마스터볼 1개"));info.append(reward);}
     info.append(bar,el("small","researchProgress",progress+" / "+t.goal));
-    card.append(info,btn(claimed?"수령 완료":"수령",async()=>{const n=await mutate({kind:"claim",key:t.key,daily:isDaily});if(n)note("+"+fmt(n)+" RP");},blocked()||claimed||progress<t.goal));
+    const can=eligible(t,s,isDaily);
+    card.append(info,btn(can?"수령":claimed?"완료":"수령",async()=>claimNotice(await mutate({kind:"claim",key:t.key,daily:isDaily})),blocked()||!can));
     return card;
   }
+  function mailList(s,body){
+    if(!account){body.append(el("p","mailEmpty","Google 계정을 연동하면 연구소 우편을 받을 수 있어요."));return;}
+    if(mailError||!mailReady){body.append(el("p","mailEmpty",mailError?"우편함 연결 실패":"우편함 불러오는 중…"));return;}
+    const entries=Object.entries(mail).map(([k,v])=>[k,validMail(v)]).filter(([k,m])=>m&&/^[A-Za-z0-9_-]{1,100}$/.test(k)).sort((a,b)=>b[1].createdAt-a[1].createdAt);
+    if(!entries.length){body.append(el("p","mailEmpty","받은 우편이 없습니다."));return;}
+    for(const [key,m] of entries){
+      const card=el("article","researchMail");card.append(el("strong","",m.title));
+      if(m.message)card.append(el("p","",m.message));
+      if(m.createdAt>0&&m.createdAt<8640000000000000)card.append(el("small","mailDate",new Intl.DateTimeFormat("ko-KR",{dateStyle:"medium",timeZone:"Asia/Seoul"}).format(new Date(m.createdAt))));
+      const rewards=el("div","mailRewards");
+      if(m.points)rewards.append(el("span","researchCount","+"+fmt(m.points)+" RP"));
+      for(const [k,n] of Object.entries(m.items)){const tag=el("span","mailItem");tag.append(img(k),el("span","",ITEMS[k].name+" ×"+n));rewards.append(tag);}
+      if(rewards.childElementCount)card.append(rewards);
+      card.append(btn(s.mailClaimed[key]?"수령 완료":rewards.childElementCount?"보상 수령":"확인",async()=>{if(await mutate({kind:"mail",key,mail:mail[key]}))note("우편 수령 완료");},blocked()||!!s.mailClaimed[key]));body.append(card);
+    }
+  }
+  const labels={bag:"가방",shop:"상점",daily:"연구 과제",achievements:"업적",mail:"우편함"};
   function render(){
     const s=normalize(current,ownedIds());updateHeader(s);
+    document.dispatchEvent(new Event("researchchange"));
     if(!$("researchPanel").open)return;
+    $("researchTitle").textContent=labels[tab];$("researchPanel").dataset.mode=tab;
     $("researchBalance").textContent=fmt(s.points)+" RP";
+    const isTask=tab==="daily"||tab==="achievements";
+    $("researchTabs").hidden=!isTask;$("researchWallet").hidden=tab==="mail";
     $("researchSync").textContent=error||(account?(ready?(online?"계정 동기화":"오프라인 · 연결 필요"):"불러오는 중…"):"기기 저장");
     const body=$("researchContent");body.replaceChildren();
     for(const b of $("researchTabs").children)b.setAttribute("aria-selected",String(b.dataset.tab===tab));
-    if(tab==="shop"){
-      for(const k of Object.keys(ITEMS))body.append(itemCard(k,tab,s));
-    }else if(tab==="bag"){
-      const card=el("article","researchItem"),icon=el("div","researchIcon basic","B"), info=el("div","researchItemInfo");
-      info.append(el("strong","","몬스터볼"),el("small","","기본 포획률 · 무제한"));
-      card.append(icon,info,btn(s.ball==="basic"?"선택됨":"선택",()=>mutate({kind:"ball",item:"basic"}),blocked()||s.ball==="basic"));
-      body.append(card);
-      for(const k of Object.keys(ITEMS))body.append(itemCard(k,tab,s));
-    }else {
-      if(tab==="daily"){
-        const next=(day()+1)*86400000-9*3600000, min=Math.max(0,Math.ceil((next-Date.now())/60000));
-        body.append(el("div","researchReset","새 과제까지 "+Math.floor(min/60)+"시간 "+min%60+"분"));
-      }
-      const list=tab==="daily"?dailyTasks:achievements;
-      for(const t of list)body.append(taskCard(t,s,tab==="daily"));
+    if(tab==="shop")shop(s,body);
+    else if(tab==="bag")for(const k of Object.keys(ITEMS))body.append(itemCard(k,s));
+    else if(tab==="mail")mailList(s,body);
+    else{
+      const isDaily=tab==="daily",list=isDaily?dailyTasks:achievements,toolbar=el("div","researchToolbar");
+      if(isDaily){
+        const next=(day()+1)*86400000-9*3600000,min=Math.max(0,Math.ceil((next-Date.now())/60000));
+        toolbar.append(el("span","researchReset","새 과제까지 "+Math.floor(min/60)+"시간 "+min%60+"분"));
+      }else toolbar.append(el("span","researchReset","달성 "+list.filter(t=>s.claimed[t.key]).length+" / "+list.length));
+      const n=list.filter(t=>eligible(t,s,isDaily)).length;
+      toolbar.append(btn("일괄 수령"+(n?" ("+n+")":""),async()=>claimNotice(await mutate({kind:"claimAll",daily:isDaily})),blocked()||!n));
+      body.append(toolbar);
+      for(const t of list)body.append(taskCard(t,s,isDaily));
     }
   }
-  $("researchOpen").onclick=()=>{if(busy||cloud?.blocked)return;$("researchPanel").showModal();render();};
+  function open(which){if(busy||cloud?.blocked)return;tab=which;$("researchMessage").hidden=true;if(!$("researchPanel").open)$("researchPanel").showModal();render();}
+  for(const [id,which] of [["shopOpen","shop"],["bagOpen","bag"],["tasksOpen","daily"],["mailOpen","mail"]])$(id).onclick=()=>open(which);
   $("researchClose").onclick=()=> $("researchPanel").close();
   for(const b of $("researchTabs").children)b.onclick=()=>{tab=b.dataset.tab;render();};
   setInterval(()=>{if(!busy&&!pending&&ready&&online&&current.streak?.day<day())mutate({kind:"init"},true);else if($("researchPanel").open&&tab==="daily")render();},30000);
   render();
   return {connect,setOnline,render,note,blocked,begin:()=>mutate({kind:"draw"}),retry:()=>mutate({kind:"retry"}),
+    useMaster:()=>mutate({kind:"useMaster"}),
     hasRetry:()=>!blocked()&&qty(current,"retry")>0,
     capture:(id,shiny,region)=>mutate({kind:"catch",id,shiny,region}),
-    ballName:key=>ITEMS[key]?.name||"몬스터볼",reduce,normalize,day,ITEMS};
+    ballName:key=>ITEMS[key]?.name||"몬스터볼",ballIcon:iconPath,
+    titles:()=>ready?achievements.filter(t=>current.claimed?.[t.key]&&t.title).map(t=>({key:t.key,name:t.title})):[],
+    titleName:k=>achievements.find(t=>t.key===k)?.title||"",
+    reduce,normalize,day,ITEMS};
 })();

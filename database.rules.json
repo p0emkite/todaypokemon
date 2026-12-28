@@ -84,7 +84,7 @@
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 === 0"
         },
         "ball": {
-          ".validate": "newData.isString() && newData.val().matches(/^(basic|super|hyper)$/)"
+          ".validate": "newData.isString() && newData.val().matches(/^(basic|super|hyper|master)$/)"
         },
         "stock": {
           "super": {
@@ -104,6 +104,9 @@
           },
           "$other": {
             ".validate": "false"
+          },
+          "master": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
           }
         },
         "seen": {
@@ -167,7 +170,30 @@
         },
         "$other": {
           ".validate": "false"
+        },
+        "masterGranted": {
+          "$key": {
+            ".validate": "$key.matches(/^(kanto100|johto100)$/) && newData.val() === true"
+          }
+        },
+        "mailClaimed": {
+          "$key": {
+            ".validate": "$key.matches(/^[A-Za-z0-9_-]{1,100}$/) && newData.val() === true && (data.val() === true || root.child('rewardMail').child($uid).child($key).exists())"
+          }
         }
+      }
+    },
+    "trainerTitles": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (root.child('friends').child(auth.uid).child($uid).val() === true && root.child('friends').child($uid).child(auth.uid).val() === true))",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isString() && newData.val().matches(/^(kanto50|kanto100|johto50|johto100|streak7|type[0-9]{1,2})$/) && root.child('research').child($uid).child('claimed').child(newData.val()).val() === true"
+      }
+    },
+    "rewardMail": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
       }
     }
   }

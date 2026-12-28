@@ -32,6 +32,7 @@ const social = (() => {
       $(t.dataset.panel).hidden = !selected || !note.hidden;
     }
     if (id === "infoPane") $("infoPane").dispatchEvent(new Event("activate"));
+    if(id==="profilePane")refreshTitles(true);
   }
   for (const t of tabs) t.onclick = () => tab(t.dataset.panel);
   function report(id, text, warn = false) {
@@ -259,12 +260,37 @@ const social = (() => {
       say(approve ? "친구가 되었어요!" : "친구 요청을 거절했어요.");
     });
   }
+  function refreshTitles(force=false) {
+    const select=$("trainerTitleSelect"),selected=force?current?.title||"":select.value;
+    const unlocked=current?research.titles():[];
+    const options=[{key:"",name:"칭호 없음"},...unlocked];
+    const signature=options.map(x=>x.key).join("|");
+    if(select.dataset.signature!==signature){
+      select.replaceChildren(...options.map(x=>new Option(x.name,x.key)));
+      select.dataset.signature=signature;
+    }
+    if(options.some(x=>x.key===selected))select.value=selected;
+    else select.value=current?.title||"";
+    select.disabled=!current||research.blocked();
+    $("titleSave").disabled=select.disabled;
+  }
+  document.addEventListener("researchchange",()=>refreshTitles());
+  $("titleSave").onclick=()=>{
+    const key=$("trainerTitleSelect").value;
+    action($("titleSave"),"profileMsg",async(s,say)=>{
+      if(key&&!research.titles().some(t=>t.key===key))return say("획득한 칭호만 설정할 수 있어요.",true);
+      await s.set("trainerTitles/"+s.id,key||null);
+      say(key?"칭호를 설정했어요.":"칭호를 해제했어요.");
+    });
+  };
   const detailDialog = $("buddyDetail");
   function paintIdentity(s) {
     if (inspected?.session !== s) return;
     const person = s.people.get(inspected.id);
     $("buddyPhoto").src = imageSrc(person?.photo);
     $("buddyName").textContent = person?.name || "친구";
+    const title=research.titleName(person?.title);
+    $("buddyTrainerTitle").textContent=title; $("buddyTrainerTitle").hidden=!title;
   }
   function showBuddy(s, id) {
     if (s !== current || !s.friends[id]) return;
@@ -374,6 +400,8 @@ const social = (() => {
           }
           row.append(actions);
         } else {
+          const title=research.titleName(detail?.title);
+          if(title){const badge=document.createElement("small");badge.className="earnedTitle";badge.textContent=title;text.append(badge);}
           const chevron = document.createElement("span");
           chevron.className = "friendChevron";
           chevron.setAttribute("aria-hidden", "true");
@@ -408,8 +436,15 @@ const social = (() => {
             () => {},
           ),
         );
-        p.stop = () => off.forEach((f) => f());
+        p.stop = () => {off.forEach((f) => f());p.stopTitle?.();};
       }
+    for(const [id,p] of s.people){
+      if(s.friends[id]&&!p.stopTitle){
+        p.stopTitle=s.watch("trainerTitles/"+id,value=>{p.title=value;paint(s);},()=>{});
+      }else if(!s.friends[id]&&p.stopTitle){
+        p.stopTitle();p.stopTitle=null;p.title=null;
+      }
+    }
     paint(s);
   }
   function connect(api, db, user) {
@@ -418,6 +453,7 @@ const social = (() => {
     inspected = null;
     current?.stop();
     current = null;
+    refreshTitles(true);
     $("nameForm").reset();
     $("requestForm").reset();
     $("greeting").oninput();
@@ -465,6 +501,7 @@ const social = (() => {
         tab(active);
       }),
       s.watch("avatars/" + id, avatar),
+      s.watch("trainerTitles/" + id, v=>{s.title=v;refreshTitles(true);}),
       s.watch("inbox/" + id, (v) => {
         s.inbox = v || {};
         reconcile(s);
