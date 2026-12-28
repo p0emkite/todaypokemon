@@ -724,7 +724,7 @@ background.replaceChildren(
 const worldMain = document.querySelector("main");
 const weatherFx = $("weatherFx");
 const weatherParticles = weatherFx.querySelector(".weatherParticles");
-let lastEnvironmentKey = "";
+let lastEnvironmentKey = "", weatherChangeAt = null;
 function buildWeatherParticles(weather) {
   const count = {rain:76, thunder:90, snow:48, wind:22}[weather] || 0;
   const nodes = [];
@@ -758,16 +758,20 @@ function refreshEnvironment(now = Date.now()) {
     timeChip.querySelector(".envIcon").textContent = day ? "☀" : "☾";
     timeChip.querySelector(".envName").textContent = day ? "낮" : "밤";
     timeChip.dataset.phase = current.phase;
-    $("timeTip").textContent = (day ? "낮 " + DAY_HOURS : "밤 " + NIGHT_HOURS) +
-      " (한국시간). " + (day ? "낮 전용 포켓몬 등장" : "밤 전용 포켓몬 등장");
+    $("timePeriod").textContent = day ? "낮" : "밤";
+    $("timeRange").textContent = day ? DAY_HOURS : NIGHT_HOURS;
+    $("timeDescription").textContent = day ? "낮 전용 포켓몬 등장" : "밤 전용 포켓몬 등장";
     weatherChip.querySelector(".envIcon").textContent =
       !day && current.weather === "clear" ? "✦" :
       !day && current.weather === "partly" ? "☁" : kind.icon;
     weatherChip.querySelector(".envName").textContent = kind.name;
     weatherChip.dataset.weather = current.weather;
     showTypes($("weatherBoostTypes"), [0, "", "", 0, 0, kind.types]);
-    $("weatherDetail").textContent = "등장 가중치 ×1.5 (30분마다 갱신)";
+    weatherChangeAt = nextWeatherChange(regionId, current.slot, current.weather);
   }
+  const remaining = weatherCountdown(weatherChangeAt, now);
+  if ($("weatherRemaining").textContent !== remaining)
+    $("weatherRemaining").textContent = remaining;
   return current;
 }
 const envButtons = [$("timeStatus"), $("weatherStatus")];
@@ -788,11 +792,11 @@ document.addEventListener("pointerdown", event => {
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeEnvTips();
 });
-setInterval(() => { if (!busy) refreshEnvironment(); }, 15000);
+setInterval(() => refreshEnvironment(), 1000);
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !busy) refreshEnvironment();
+  if (!document.hidden) refreshEnvironment();
 });
-window.addEventListener("focus", () => { if (!busy) refreshEnvironment(); });
+window.addEventListener("focus", () => refreshEnvironment());
 
 function applyBackground() {
   const region = regionById[normalizeRegion(background.value)];

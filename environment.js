@@ -53,8 +53,7 @@ function worldHash(value) {
   hash = Math.imul(hash, 0x846ca68b);
   return (hash ^ hash >>> 16) >>> 0;
 }
-function worldConditions(regionId, now = Date.now()) {
-  const slot = Math.floor(now / WEATHER_INTERVAL);
+function weatherAtSlot(regionId, slot) {
   const entries = Object.entries(regionWeatherWeights[regionId] || regionWeatherWeights.lab);
   const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
   let roll = worldHash(regionId + ":" + slot) / 4294967296 * total;
@@ -63,7 +62,26 @@ function worldConditions(regionId, now = Date.now()) {
     roll -= weight;
     if (roll < 0) { weather = id; break; }
   }
-  return { phase: clockPhase(now), weather, slot, until: (slot + 1) * WEATHER_INTERVAL };
+  return weather;
+}
+function worldConditions(regionId, now = Date.now()) {
+  const slot = Math.floor(now / WEATHER_INTERVAL);
+  return { phase: clockPhase(now), weather: weatherAtSlot(regionId, slot), slot, until: (slot + 1) * WEATHER_INTERVAL };
+}
+// Find the first slot whose weather actually differs, rather than merely
+// the next 30-minute refresh (which can select the same weather again).
+function nextWeatherChange(regionId, slot, weather) {
+  for (let step = 1; step <= 336; step++) {
+    if (weatherAtSlot(regionId, slot + step) !== weather)
+      return (slot + step) * WEATHER_INTERVAL;
+  }
+  return null;
+}
+function weatherCountdown(changeAt, now = Date.now()) {
+  if (changeAt === null) return "--:--";
+  const seconds = Math.max(0, Math.ceil((changeAt - now) / 1000));
+  return String(Math.floor(seconds / 60)).padStart(2, "0") + ":" +
+    String(seconds % 60).padStart(2, "0");
 }
 function matchesWeather(row, weather) {
   return !!weatherKinds[weather]?.types.some(type => row[5].includes(type));

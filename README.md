@@ -109,3 +109,8 @@ Realtime Database 규칙 탭에 database.rules.json 전체를 게시해야 합�
 - 게임 내 날씨는 지도별 가중치와 30분 단위 시간 해시로 결정하므로 새로고침으로 날씨를 다시 추첨하지 않습니다. 실제 기상 API는 사용하지 않습니다.
 - 맑음/구름 조금/흐림/비/강풍/눈/안개의 타입 효과는 [Pokémon GO 공식 도움말](https://niantic.helpshift.com/hc/en/6-pokemon-go/faq/53-what-are-weather-boosts/)에서 참고하고, 뇌우는 물·전기 보너스로 별도 추가했습니다. 일치하면 등장 가중치 1.5배, 지역과 동시에 일치하면 3배. 성도 전설의 날씨 일치 확률도 1.5배; 기존 전 지역 고정 확률 4종은 예외입니다.
 - [공식 도감 뚜벅쵸](https://pokemonkorea.co.kr/pokedex/view/64), [아르코](https://pokemonkorea.co.kr/pokedex/view/255), [에브이](https://pokemonkorea.co.kr/pokedex/view/270), [블래키](https://pokemonkorea.co.kr/pokedex/view/271), [금·은 29번 도로 조우 데이터](https://www.serebii.net/pokearth/johto/2nd/route29.shtml), [PokéAPI 조우 데이터](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv).
+
+
+## v0.30 환경 툴팁 개선
+
+시간 숫자 및 구분선은 정상적인 숫자 글꼴로 정렬합니다. 날씨 툴팁은 현재 날씨와 다른 날씨가 시작되는 첫 30분 슬롯까지 남은 시간을 분:초 단위로 표시하며, 다음 슬롯도 같은 날씨라면 건너뜁니다. 환경 미리보기의 날씨는 수동 선택이므로 카운트다운을 표시하지 않습니다.

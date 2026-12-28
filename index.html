@@ -7,7 +7,7 @@
   <link rel="preload" as="fetch" href="audio/click.mp3" crossorigin />
   <link rel="icon" href="assets/ball.webp" /><link
     rel="stylesheet"
-    href="style.css?v=29"
+    href="style.css?v=30"
   />
   <link rel="stylesheet" href="dex.css?v=29" />
   <link
@@ -72,7 +72,12 @@
             <button id="timeStatus" class="envChip" type="button" aria-expanded="false" aria-describedby="timeTip">
               <span class="envIcon" aria-hidden="true"></span><span class="envName"></span>
             </button>
-            <div class="envTip" id="timeTip" role="tooltip"></div>
+            <div class="envTip" id="timeTip" role="tooltip">
+              <div id="timeLine" class="envLine">
+                <span id="timePeriod"></span><span class="envNumber" id="timeRange"></span><span>한국시간</span>
+              </div>
+              <small id="timeDescription"></small>
+            </div>
           </div>
           <div class="envControl">
             <button id="weatherStatus" class="envChip" type="button" aria-expanded="false" aria-describedby="weatherTip">
@@ -80,7 +85,8 @@
             </button>
             <div class="envTip" id="weatherTip" role="tooltip">
               <div id="weatherBoostTypes" class="types"></div>
-              <small id="weatherDetail"></small>
+              <small id="weatherDetail" class="envLine">등장 가중치 <span class="envNumber">×1.5</span></small>
+              <small id="weatherCountdown" class="envLine"><span id="weatherRemaining" class="envNumber">00:00</span><span>후 바뀜</span></small>
             </div>
           </div>
         </div>
@@ -497,13 +503,13 @@
   </dialog>
   <script src="scene.js?v=24"></script>
   <script src="roster.js?v=26"></script>
-  <script src="environment.js?v=29"></script>
+  <script src="environment.js?v=30"></script>
   <script src="regions.js?v=29"></script>
   <script src="calls.js?v=26"></script>
   <script src="sound.js?v=16"></script>
   <script src="palette.js?v=10"></script>
   <script src="johto-art.js?v=26"></script>
-  <script src="game.js?v=29"></script>
+  <script src="game.js?v=30"></script>
   <script src="social.js?v=26"></script>
   <script src="cloud.js?v=26"></script>
 </html>

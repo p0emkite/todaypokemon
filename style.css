@@ -1718,3 +1718,24 @@ main[data-weather="wind"] .weatherParticles i {
   #environmentStatus { gap: 3px; padding: 3px; }
   button.envChip { font-size: 12px; padding: 3px 4px; gap: 3px; min-height: 25px; }
 }
+
+
+/* The pixel font's punctuation has unusual ascenders. Use a normal
+   numeric face and flex alignment for clock ranges and countdowns. */
+.envTip .envLine {
+  display: flex;
+  align-items: center;
+  gap: .45em;
+  flex-wrap: wrap;
+}
+.envTip .envNumber {
+  font-family: system-ui, sans-serif !important;
+  font-weight: 650 !important;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+#weatherCountdown {
+  color: #f4e29c;
+}
+#timeDescription { color: #b7d6e9; }

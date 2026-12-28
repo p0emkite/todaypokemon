@@ -110,15 +110,15 @@ function renderPreview() {
   timeChip.querySelector(".envIcon").textContent = day ? "☀" : "☾";
   timeChip.querySelector(".envName").textContent = day ? "낮" : "밤";
   timeChip.dataset.phase = phase;
-  $("timeTip").textContent = (day ? "낮 " + DAY_HOURS : "밤 " + NIGHT_HOURS) + " (한국시간). " +
-    (day ? "낮 전용 포켓몬 등장" : "밤 전용 포켓몬 등장");
+  $("timePeriod").textContent = day ? "낮" : "밤";
+  $("timeRange").textContent = day ? DAY_HOURS : NIGHT_HOURS;
+  $("timeDescription").textContent = day ? "낮 전용 포켓몬 등장" : "밤 전용 포켓몬 등장";
   weatherChip.querySelector(".envIcon").textContent =
     !day && weather === "clear" ? "✦" :
     !day && weather === "partly" ? "☁" : kind.icon;
   weatherChip.querySelector(".envName").textContent = kind.name;
   weatherChip.dataset.weather = weather;
   showTypes($("weatherBoostTypes"), [0, "", "", 0, 0, kind.types]);
-  $("weatherDetail").textContent = "등장 가중치 ×1.5 (30분마다 갱신)";
   closeEnvTips();
 }
 for (const select of [background,timeSelect,weatherSelect]) select.addEventListener("change",renderPreview);
