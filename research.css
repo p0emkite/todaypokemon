@@ -279,3 +279,26 @@ header > nav > button.researchNav{display:inline-flex;align-items:center;justify
   .ballOptions{gap:6px}
   #result .ballChoice{padding:4px;border-radius:8px}
 }
+
+/* v0.37: collection-state badges, profile counters and the existing RP coin. */
+#discoveryStatus:not([hidden]){
+  display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+  min-height:30px;padding:4px 8px;border:1px solid #c0902b;border-radius:8px;
+  background:#ffed9a;color:#805009;font-size:14px;line-height:1.2
+}
+#discoveryStatus[data-registration=registered]{
+  background:#d9f2dc;color:#256440;border-color:#70a47e
+}
+#researchReward:not([hidden]){gap:5px}
+#researchReward .rpIcon{width:19px;height:19px;font-size:11px;letter-spacing:0;box-shadow:0 0 0 1px #6d5018;line-height:1}
+#profileAttemptsCard{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin:12px 0;padding:11px 13px;background:#e4eef3;color:#193951;
+  border:1px solid #b7cbd8;border-radius:10px;font-size:15px
+}
+#profileAttempts{font-size:clamp(17px,4vw,23px);font-variant-numeric:tabular-nums}
+@media(max-width:720px){
+  #discoveryStatus:not([hidden]){min-height:26px;padding:3px 6px;font-size:12px}
+  #researchReward .rpIcon{width:16px;height:16px;font-size:10px}
+  #researchReward:not([hidden]){gap:4px}
+}

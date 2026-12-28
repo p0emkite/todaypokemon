@@ -372,10 +372,11 @@ function render(target) {
   $("completion").value = n;
   $("spark").value = rare.length;
   $("owned").innerHTML = n + "<small> / " + size + "</small>";
-  $("shiny").innerHTML = rare.length + "<small>종</small>";
-  $("draws").innerHTML = save.total.toLocaleString() + "<small>회</small>";
-  const complete = size > 0 && n === size;
-  const percent = "완성도 " + ((100 * n) / size).toFixed(1);
+  $("shiny").innerHTML = rare.length + "<small> / " + size + "</small>";
+  $("profileAttempts").textContent = Number(save.total || 0).toLocaleString("ko-KR") + "회";
+  const completedCount = view === "shiny" ? rare.length : n;
+  const complete = size > 0 && completedCount === size;
+  const percent = "완성도 " + ((100 * completedCount) / size).toFixed(1);
   const readout = $("percent");
   readout.classList.toggle("is-complete", complete);
   if (complete) {
@@ -391,12 +392,7 @@ function render(target) {
   $("scope").textContent = dexGenerations[dexGen].name;
   for (const btn of document.querySelectorAll("[data-view]"))
     btn.setAttribute("aria-pressed", btn.dataset.view === view);
-  entries =
-    view === "all"
-      ? roster
-      : view === "shiny"
-        ? rare
-        : caught.sort((a, b) => hits(b) - hits(a));
+  entries = view === "shiny" ? rare : roster;
   $("notice").textContent = entries.length
     ? ""
     : view === "shiny"
@@ -469,8 +465,8 @@ function openDex(target) {
   dexDialog.scrollTop = 0;
 }
 $("book").onclick = () => openDex();
-function show(d, s, live) {
-  $("researchReward").hidden = $("captureStatus").hidden = $("retryCapture").hidden = $("ballPicker").hidden = true;
+function show(d, s, live, encounter = false) {
+  $("researchReward").hidden = $("captureStatus").hidden = $("retryCapture").hidden = $("ballPicker").hidden = $("discoveryStatus").hidden = true;
   $("bottom").hidden = false;
   $("escapeText").hidden = true;
   $("screen").classList.remove("escaped");
@@ -480,6 +476,14 @@ function show(d, s, live) {
 
   $("dex").close();
   let r = save.map[d[0]];
+  if (encounter) {
+    const discovery = $("discoveryStatus");
+    // Distinguish a first shiny encounter even if the regular form is already registered.
+    const registered = s ? r?.s > 0 : (r?.n || 0) + (r?.s || 0) > 0;
+    discovery.textContent = registered ? "도감 등록" : "신규 발견!";
+    discovery.dataset.registration = registered ? "registered" : "new";
+    discovery.hidden = false;
+  }
   $("titleText").textContent = "No. " + pad(d[0]) + "  " + d[1];
   $("badge").textContent = s ? "✦ 이로치" : "일반";
   $("art").classList.toggle("revealing", s);
@@ -555,7 +559,18 @@ function showResearchOutcome(success,reward){
   status.textContent=success?"포획 성공!":"포획 실패";
   status.dataset.outcome=success?"success":"failure";
   status.hidden=false;
-  rp.textContent=reward?"+ "+reward.toLocaleString("ko-KR")+" RP":"RP 저장 실패";
+  $("discoveryStatus").hidden=true;
+  if(reward){
+    const coin=document.createElement("span");
+    coin.className="rpIcon";
+    coin.textContent="R";
+    coin.setAttribute("aria-hidden","true");
+    rp.replaceChildren(document.createTextNode("+ "+reward.toLocaleString("ko-KR")),coin);
+    rp.setAttribute("aria-label","연구 포인트 "+reward.toLocaleString("ko-KR")+" 획득");
+  }else{
+    rp.textContent="RP 저장 실패";
+    rp.removeAttribute("aria-label");
+  }
   rp.classList.toggle("saveError",!reward);
   rp.hidden=false;
 }
@@ -729,7 +744,7 @@ async function spin(preview = false) {
 
   $("machine").classList.remove("running");
   await wait(420);
-  show(d, s, true);
+  show(d, s, true, !preview);
   let failure;
   if (preview) {
     $("catch").querySelector("img").src = "assets/items/basic.webp";

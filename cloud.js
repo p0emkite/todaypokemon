@@ -160,9 +160,10 @@
     $("cloudCounts").textContent =
       "수집 " +
       Object.keys(save.map).length +
-      " / " + TOTAL_SPECIES + " · 총 " +
-      save.total +
+      " / " + TOTAL_SPECIES + " · 총 뽑기 " +
+      Number(save.total || 0).toLocaleString("ko-KR") +
       "회";
+    $("profileAttempts").textContent = Number(save.total || 0).toLocaleString("ko-KR") + "회";
     $("accountHelp").textContent = s
       ? "로그아웃하면 이 기기의 게스트 도감으로 돌아가요."
       : "다른 기기에서도 같은 Google 계정으로 도감을 이어가세요.";
