@@ -374,9 +374,20 @@ function render(target) {
   $("owned").innerHTML = n + "<small> / " + size + "</small>";
   $("shiny").innerHTML = rare.length + "<small>종</small>";
   $("draws").innerHTML = save.total.toLocaleString() + "<small>회</small>";
+  const complete = size > 0 && n === size;
   const percent = "완성도 " + ((100 * n) / size).toFixed(1);
-  $("percent").textContent = percent;
-  $("percent").setAttribute("aria-label", percent + "%");
+  const readout = $("percent");
+  readout.classList.toggle("is-complete", complete);
+  if (complete) {
+    const suffix = document.createElement("b");
+    suffix.className = "completeSuffix";
+    suffix.textContent = "%!";
+    readout.replaceChildren(document.createTextNode("완성도 100"), suffix);
+    readout.setAttribute("aria-label", "완성도 100%!");
+  } else {
+    readout.textContent = percent;
+    readout.setAttribute("aria-label", percent + "%");
+  }
   $("scope").textContent = dexGenerations[dexGen].name;
   for (const btn of document.querySelectorAll("[data-view]"))
     btn.setAttribute("aria-pressed", btn.dataset.view === view);

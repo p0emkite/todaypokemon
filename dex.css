@@ -1126,3 +1126,18 @@
 /* Keep the time-restricted capture hint compact even in the narrow reader. */
 #habitatLabel.time-limited[data-phase="day"] { color: #ffe194; }
 #habitatLabel.time-limited[data-phase="night"] { color: #c1d1ff; }
+
+/* Completed regional dex: a gold readout, with aligned normal punctuation. */
+#dex #percent.is-complete {
+  color:#ffd568;
+  text-shadow:0 0 .35em #ffca5355;
+}
+#dex #percent.is-complete::after {content:none}
+#dex #percent .completeSuffix {
+  font-family:system-ui,sans-serif!important;
+  font-weight:700!important;
+  font-size:.85em;
+  line-height:1;
+  flex:none;
+  margin-left:.04em;
+}
