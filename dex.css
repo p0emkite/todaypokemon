@@ -1122,3 +1122,7 @@
   border-radius: 50%;
   background: currentColor;
 }
+
+/* Keep the time-restricted capture hint compact even in the narrow reader. */
+#habitatLabel.time-limited[data-phase="day"] { color: #ffe194; }
+#habitatLabel.time-limited[data-phase="night"] { color: #c1d1ff; }

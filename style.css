@@ -1493,3 +1493,228 @@ main.adventure #machine {
 .thumb.johto-thumb.shiny-thumb {
   background-image: url(assets/johto-shiny-thumbs.webp);
 }
+
+/* Field telemetry: region bonuses and compact time/weather status. */
+#fieldStatus {
+  position: absolute;
+  top: 76px;
+  left: clamp(18px, 1.65vw, 42px);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+header { z-index: 4; }
+#fieldStatus #regionTypes {
+  position: static;
+  margin: 0;
+  z-index: auto;
+}
+#environmentStatus {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #102039e8;
+  border: 1px solid #d9edff4d;
+}
+.envControl { position: relative; }
+button.envChip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 8px;
+  min-height: 30px;
+  border: 1px solid #a9c7df70;
+  border-radius: 5px;
+  box-shadow: inset 0 -2px #0003;
+  background: #314e68;
+  color: #f2f8ff;
+  font-size: clamp(13px,1.1vw,17px);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+button.envChip:active { translate: none; box-shadow: none; }
+button.envChip:focus-visible { outline: 2px solid #ffe16a; outline-offset: 2px; }
+.envIcon {
+  font-family: system-ui, "Segoe UI Symbol", sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 1.15em;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  min-width: 1em;
+  color: #ffe68c;
+}
+#timeStatus[data-phase="night"] { background: #26375d; color: #dceaff; }
+#timeStatus[data-phase="night"] .envIcon { color: #c8d6ff; }
+#weatherStatus:is([data-weather="rain"],[data-weather="thunder"],[data-weather="snow"],[data-weather="fog"]) .envIcon { color: #c4eaff; }
+.envTip {
+  display: none;
+  position: absolute;
+  inset: calc(100% + 7px) auto auto 0;
+  z-index: 12;
+  padding: 9px 10px;
+  border: 1px solid #84a7bd;
+  border-radius: 7px;
+  background: #10223a;
+  box-shadow: 0 4px 12px #0006;
+  color: #f6f9ff;
+  font-size: 13px;
+  line-height: 1.4;
+  width: max-content;
+  max-width: min(260px, 85vw);
+  pointer-events: none;
+}
+.envChip[aria-expanded="true"] + .envTip,
+.envChip:focus-visible + .envTip { display: block; }
+@media (hover:hover) {
+  .envControl:hover .envTip { display: block; }
+}
+.envTip .types { font-size: 14px; flex-wrap: wrap; white-space: normal; }
+.envTip small { display: block; font-size: 12px; margin-top: 6px; color: #b7d6e9; }
+@media (max-width: 720px) {
+  #fieldStatus {
+    position: static;
+    width: 100%;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  #fieldStatus #regionTypes { margin: 0; }
+  #environmentStatus { padding: 3px; gap: 4px; }
+  button.envChip { min-height: 27px; font-size: 13px; padding: 3px 6px; }
+  .envTip { inset: calc(100% + 7px) 0 auto auto; }
+}
+
+/* Only the background gets the environment treatment. Foreground controls,
+   roulette, result dialogs and the drawer retain their original brightness. */
+#weatherFx {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+#weatherFx::before,
+#weatherFx::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#weatherFx::before {
+  background: transparent;
+  transition: background .8s ease;
+}
+main[data-phase="night"] #weatherFx::before {
+  background: radial-gradient(ellipse at 48% 43%, #08143236, #050c22a8),
+    linear-gradient(180deg, #0816368c, #08132674);
+}
+main[data-weather="partly"] #weatherFx::after {
+  background: linear-gradient(120deg, #c4d8f21c, transparent 55%);
+}
+main[data-weather="cloudy"] #weatherFx::after {
+  background: linear-gradient(#7a8da65c, #6f849626 75%);
+}
+main[data-weather="rain"] #weatherFx::after {
+  background: linear-gradient(#19395560, #233f6338);
+}
+main[data-weather="thunder"] #weatherFx::after {
+  background: linear-gradient(#15244776, #293b5d35);
+  animation: distantLightning 13s infinite;
+}
+main[data-weather="snow"] #weatherFx::after {
+  background: linear-gradient(#c5e4ff33, #d4edff20);
+}
+main[data-weather="wind"] #weatherFx::after {
+  background: linear-gradient(140deg, #a2bfe41c, transparent);
+}
+main[data-weather="fog"] #weatherFx::after {
+  inset: -10% -15%;
+  background: radial-gradient(ellipse at 30% 80%, #dbe9ec77, transparent 66%),
+    radial-gradient(ellipse at 75% 56%, #c8dbe56b, transparent 60%);
+  animation: fogDrift 16s ease-in-out infinite alternate;
+}
+.weatherParticles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 1;
+}
+.weatherParticles i {
+  position: absolute;
+  display: block;
+  left: var(--x);
+  top: var(--y);
+}
+main:is([data-weather="rain"],[data-weather="thunder"]) .weatherParticles i {
+  top: -4%;
+  width: 1.8px;
+  height: calc(17px + var(--size) * 4);
+  border-radius: 50%;
+  background: linear-gradient(transparent, #d7f1ffdc);
+  animation: rainFall var(--duration) linear var(--delay) infinite;
+}
+main[data-weather="snow"] .weatherParticles i {
+  top: -2%;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #eef9ffdd;
+  box-shadow: 0 0 3px #e2f3ff80;
+  animation: snowFall var(--duration) linear var(--delay) infinite;
+}
+main[data-weather="wind"] .weatherParticles i {
+  left: -8%;
+  width: calc(20px + var(--size) * 9);
+  height: 1.5px;
+  background: linear-gradient(90deg,transparent,#e2f9ff99,transparent);
+  animation: windPass var(--duration) linear var(--delay) infinite;
+}
+@keyframes rainFall {
+  from { transform: translate3d(0,-6vh,0) rotate(13deg); }
+  to { transform: translate3d(-14vw,115vh,0) rotate(13deg); }
+}
+@keyframes snowFall {
+  0% { transform: translate3d(0,-5vh,0); }
+  50% { transform: translate3d(3vw,55vh,0); }
+  100% { transform: translate3d(-2vw,108vh,0); }
+}
+@keyframes windPass {
+  from { transform: translate3d(-4vw,4vh,0) rotate(-4deg); opacity: 0; }
+  15%,85% { opacity: .55; }
+  to { transform: translate3d(120vw,-3vh,0) rotate(-4deg); opacity: 0; }
+}
+/* One soft distant flash, with no rapid or full-screen strobe. */
+@keyframes distantLightning {
+  0%, 89%, 100% { background-color: transparent; }
+  91% { background-color: #cfe7ff30; }
+  95% { background-color: transparent; }
+}
+@keyframes fogDrift {
+  from { transform: translateX(-3%); }
+  to { transform: translateX(3%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #weatherFx::before,#weatherFx::after,.weatherParticles i {
+    animation: none !important; transition: none !important;
+  }
+  main:is([data-weather="rain"],[data-weather="thunder"],[data-weather="snow"]) .weatherParticles i {
+    top: var(--y);
+  }
+  main[data-weather="wind"] .weatherParticles i { left: var(--x); }
+}
+@media (max-width:720px) {
+  #environmentStatus { position: relative; }
+  #environmentStatus .envControl { position: static; }
+  #environmentStatus .envTip { right: 0; left: auto; }
+}
+@media (max-width:350px) {
+  #fieldStatus { gap: 3px; }
+  #fieldStatus #regionTypes { font-size: 12px; padding: 3px; gap: 3px; }
+  #environmentStatus { gap: 3px; padding: 3px; }
+  button.envChip { font-size: 12px; padding: 3px 4px; gap: 3px; min-height: 25px; }
+}

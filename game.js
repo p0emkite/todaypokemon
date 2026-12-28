@@ -216,8 +216,15 @@ function portrait() {
   showTypes($("dexTypes"), r ? d : null);
   $("kind").textContent = r ? d[2] : "";
   const locations = habitats(d);
-  $("habitatLabel").textContent = locations.length ? "확률 UP 지역" : "출몰 지역";
-  $("habitat").title = "모든 지역에서 출몰하며, 표시된 지역에서는 등장 가중치가 높아집니다.";
+  const time = d ? activityPhase(d[0]) : "any";
+  const activity = time === "day" ? "낮 전용" : time === "night" ? "밤 전용" : "";
+  $("habitatLabel").textContent = activity
+    ? activity + (locations.length ? " / UP 지역" : "")
+    : locations.length ? "확률 UP 지역" : "출몰 지역";
+  $("habitatLabel").classList.toggle("time-limited", !!activity);
+  $("habitatLabel").dataset.phase = time;
+  $("habitat").title = (activity ? activity + " (" + (time === "day" ? DAY_HOURS : NIGHT_HOURS) + ", 한국시간). " : "") +
+    "모든 지역에서 출몰하며, 표시된 지역에서는 등장 가중치가 높아집니다.";
   $("habitat").classList.toggle("all-regions", locations.length > 4);
   $("dex")
     .querySelector(".reader")
@@ -614,7 +621,7 @@ async function spin(preview = false) {
       ? { target: data[146], shown: data[146] }
       : preview
         ? { target: data[131], shown: data[24] }
-        : drawEncounter(background.value);
+        : drawEncounter(background.value, Math.random, refreshEnvironment());
   const s = !preview && Math.random() < SHINY_RATE,
     failure = preview === "escape" ? 3 : preview ? 0 : captureOutcome(d[0], s),
     num = pad(d[0]),
@@ -714,6 +721,79 @@ const background = $("background");
 background.replaceChildren(
   ...regions.map((region) => new Option(region.name, region.id)),
 );
+const worldMain = document.querySelector("main");
+const weatherFx = $("weatherFx");
+const weatherParticles = weatherFx.querySelector(".weatherParticles");
+let lastEnvironmentKey = "";
+function buildWeatherParticles(weather) {
+  const count = {rain:76, thunder:90, snow:48, wind:22}[weather] || 0;
+  const nodes = [];
+  for (let i = 0; i < count; i++) {
+    const particle = document.createElement("i");
+    const h = worldHash(weather + ":" + i);
+    particle.style.setProperty("--x", h % 102 + "%");
+    particle.style.setProperty("--y", (h >>> 8) % 100 + "%");
+    particle.style.setProperty("--size", (2 + ((h >>> 16) % 4)) + "px");
+    const duration = weather === "snow" ? 5 + h % 5 : weather === "wind" ? 2 + h % 4 : .65 + (h % 60) / 100;
+    particle.style.setProperty("--duration", duration + "s");
+    particle.style.setProperty("--delay", -(h % 100) / 100 * duration + "s");
+    nodes.push(particle);
+  }
+  weatherParticles.replaceChildren(...nodes);
+}
+function refreshEnvironment(now = Date.now()) {
+  const regionId = normalizeRegion(background.value);
+  const current = worldConditions(regionId, now);
+  const kind = weatherKinds[current.weather];
+  const key = regionId + ":" + current.phase + ":" + current.weather + ":" + current.slot;
+  if (lastEnvironmentKey !== key) {
+    lastEnvironmentKey = key;
+    worldMain.dataset.phase = current.phase;
+    if (worldMain.dataset.weather !== current.weather) {
+      worldMain.dataset.weather = current.weather;
+      buildWeatherParticles(current.weather);
+    }
+    const timeChip = $("timeStatus"), weatherChip = $("weatherStatus");
+    const day = current.phase === "day";
+    timeChip.querySelector(".envIcon").textContent = day ? "☀" : "☾";
+    timeChip.querySelector(".envName").textContent = day ? "낮" : "밤";
+    timeChip.dataset.phase = current.phase;
+    $("timeTip").textContent = (day ? "낮 " + DAY_HOURS : "밤 " + NIGHT_HOURS) +
+      " (한국시간). " + (day ? "낮 전용 포켓몬 등장" : "밤 전용 포켓몬 등장");
+    weatherChip.querySelector(".envIcon").textContent =
+      !day && current.weather === "clear" ? "✦" :
+      !day && current.weather === "partly" ? "☁" : kind.icon;
+    weatherChip.querySelector(".envName").textContent = kind.name;
+    weatherChip.dataset.weather = current.weather;
+    showTypes($("weatherBoostTypes"), [0, "", "", 0, 0, kind.types]);
+    $("weatherDetail").textContent = "등장 가중치 ×1.5 (30분마다 갱신)";
+  }
+  return current;
+}
+const envButtons = [$("timeStatus"), $("weatherStatus")];
+function closeEnvTips(except) {
+  for (const button of envButtons)
+    if (button !== except) button.setAttribute("aria-expanded", "false");
+}
+for (const button of envButtons) {
+  button.addEventListener("click", () => {
+    const open = button.getAttribute("aria-expanded") === "true";
+    closeEnvTips(button);
+    button.setAttribute("aria-expanded", String(!open));
+  });
+}
+document.addEventListener("pointerdown", event => {
+  if (!event.target.closest(".envControl")) closeEnvTips();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeEnvTips();
+});
+setInterval(() => { if (!busy) refreshEnvironment(); }, 15000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !busy) refreshEnvironment();
+});
+window.addEventListener("focus", () => { if (!busy) refreshEnvironment(); });
+
 function applyBackground() {
   const region = regionById[normalizeRegion(background.value)];
   const main = document.querySelector("main");
@@ -739,6 +819,8 @@ function applyBackground() {
   all.textContent = "전체 타입";
   all.className = "all-types";
   tags.append(all);
+  closeEnvTips();
+  refreshEnvironment();
 }
 background.value = normalizeRegion(save.background);
 save.background = background.value;

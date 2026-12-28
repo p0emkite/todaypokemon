@@ -34,36 +34,38 @@ function habitats(row) {
   if (!row || [132, ...GLOBAL_RARES].includes(row[0])) return [];
   return regions.filter((region) => matchesRegion(row, region));
 }
-function encounterWeight(row, region) {
-  return matchesRegion(row, region) ? 2 : 1;
+function encounterWeight(row, region, weather) {
+  // Base two tickets; region ×2 and weather ×1.5 (both together ×3).
+  return (matchesRegion(row, region) ? 4 : 2) * (matchesWeather(row, weather) ? WEATHER_WEIGHT : 1);
 }
-// Preserve the previous peak legendary rates in matching regions;
-// elsewhere these five legendary species have half of that probability.
-function legendaryRate(row, region) {
+// Preserve the regional rarity tiers; matching weather gives a 1.5x
+// bonus here as well. The globally fixed special encounters never change.
+function legendaryRate(row, region, weather) {
   const peak = row[0] >= 249 ? MYTHICAL_RATE : 1 / 150;
-  return matchesRegion(row, region) ? peak : peak / 2;
+  return (matchesRegion(row, region) ? peak : peak / 2) *
+    (matchesWeather(row, weather) ? WEATHER_WEIGHT : 1);
 }
-const encounterPools = Object.fromEntries(
-  regions.map((region) => {
-    const candidates = data.filter(
-      (row) => ![132, ...GLOBAL_RARES, ...JOHTO_LEGENDS].includes(row[0]),
+const encounterPools = new Map();
+function encounterPool(region, phase, weather) {
+  const key = region.id + ":" + phase + ":" + weather;
+  if (!encounterPools.has(key)) {
+    const candidates = data.filter(row =>
+      ![132, ...GLOBAL_RARES, ...JOHTO_LEGENDS].includes(row[0]) && canAppearAt(row, phase)
     );
-    const tickets = candidates.flatMap((row) =>
-      Array(encounterWeight(row, region)).fill(row),
+    const tickets = candidates.flatMap(row =>
+      Array(encounterWeight(row, region, weather)).fill(row)
     );
-    return [
-      region.id,
-      {
-        tickets,
-        disguises: tickets.filter(canDisguise),
-        legends: data.filter((row) => JOHTO_LEGENDS.includes(row[0])),
-      },
-    ];
-  }),
-);
-function drawEncounter(id, random = Math.random) {
+    encounterPools.set(key, {
+      tickets,
+      disguises: tickets.filter(canDisguise),
+      legends: data.filter(row => JOHTO_LEGENDS.includes(row[0]) && canAppearAt(row, phase)),
+    });
+  }
+  return encounterPools.get(key);
+}
+function drawEncounter(id, random = Math.random, environment = worldConditions(normalizeRegion(id))) {
   const region = regionById[normalizeRegion(id)];
-  const { tickets, disguises, legends } = encounterPools[region.id];
+  const { tickets, disguises, legends } = encounterPool(region, environment.phase, environment.weather);
   const pick = (rows) => rows[Math.floor(random() * rows.length)];
   // Mewtwo, Mew, Ditto and Celebi have fixed rates across all regions.
   const roll = random();
@@ -78,7 +80,7 @@ function drawEncounter(id, random = Math.random) {
   cutoff += MYTHICAL_RATE;
   if (roll < cutoff) return { target: data[250], shown: data[250] };
   for (const row of legends) {
-    cutoff += legendaryRate(row, region);
+    cutoff += legendaryRate(row, region, environment.weather);
     if (roll < cutoff) return { target: row, shown: row };
   }
   const row = pick(tickets);
