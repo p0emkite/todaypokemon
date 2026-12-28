@@ -369,7 +369,7 @@ const research = (() => {
     const isTask=tab==="daily"||tab==="achievements";
     $("researchTabs").hidden=!isTask;$("researchWallet").hidden=tab==="mail";
     $("researchSync").textContent=error||(account?(ready?(online?"계정 동기화":"오프라인 · 연결 필요"):"불러오는 중…"):"기기 저장");
-    $("researchSync").hidden=tab==="shop"&&ready&&online&&!error;
+    $("researchSync").hidden=(tab==="shop"||tab==="mail")&&ready&&online&&!error;
     const body=$("researchContent");body.replaceChildren();
     for(const b of $("researchTabs").children)b.setAttribute("aria-selected",String(b.dataset.tab===tab));
     if(tab==="shop")shop(s,body);
