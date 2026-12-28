@@ -10,6 +10,7 @@
     href="style.css?v=30"
   />
   <link rel="stylesheet" href="dex.css?v=29" />
+  <link rel="stylesheet" href="research.css?v=31" />
   <link
     rel="preload"
     href="assets/PokemonGSK.woff"
@@ -90,6 +91,8 @@
             </div>
           </div>
         </div>
+        <button id="researchOpen" type="button" aria-label="연구소 상점 및 가방" aria-haspopup="dialog"><span class="rpIcon">R</span><strong id="researchPoints">0</strong><span>RP</span></button>
+        <span id="researchActive" hidden></span>
       </div>
     </header>
     <h1>오늘의 <span>포켓몬</span>은?</h1>
@@ -478,6 +481,16 @@
       </svg>
     </button>
   </dialog>
+  <dialog id="researchPanel" aria-labelledby="researchTitle">
+    <div class="researchHead"><div><h2 id="researchTitle">연구소</h2><small id="researchSync"></small></div><button id="researchClose">닫기</button></div>
+    <div class="researchWallet"><span class="rpIcon">R</span><div><small>연구 포인트</small><strong id="researchBalance">0 RP</strong></div></div>
+    <div id="researchTabs" role="tablist" aria-label="연구 메뉴">
+      <button role="tab" data-tab="bag">가방</button><button role="tab" data-tab="shop">상점</button><button role="tab" data-tab="daily">일일 과제</button><button role="tab" data-tab="achievements">업적</button>
+    </div>
+    <div id="researchMessage" role="status" hidden></div>
+    <div id="researchContent" role="tabpanel"></div>
+  </dialog>
+  <div id="researchToast" role="status" hidden></div>
   <dialog id="result">
     <div class="row">
       <h2 id="titleText"></h2>
@@ -494,22 +507,25 @@
       <div id="catch"></div>
       <div id="mystery" role="status" hidden>어라라?</div>
     </div>
+    <div id="researchReward" hidden role="status"></div>
+    <div id="captureBallLabel" hidden></div>
     <div id="escapeText" role="status" aria-atomic="true" hidden></div>
     <div class="row" id="bottom">
       <button id="other">도감 보기</button
       ><button type="button" id="skip" hidden>스킵</button
-      ><button id="action">확인</button>
+      ><button id="retryCapture" hidden>재도전</button><button id="action">확인</button>
     </div>
   </dialog>
   <script src="scene.js?v=24"></script>
   <script src="roster.js?v=26"></script>
   <script src="environment.js?v=30"></script>
-  <script src="regions.js?v=29"></script>
+  <script src="regions.js?v=31"></script>
   <script src="calls.js?v=26"></script>
   <script src="sound.js?v=16"></script>
   <script src="palette.js?v=10"></script>
   <script src="johto-art.js?v=26"></script>
-  <script src="game.js?v=30"></script>
+  <script src="game.js?v=31"></script>
+  <script src="research.js?v=31"></script>
   <script src="social.js?v=26"></script>
-  <script src="cloud.js?v=26"></script>
+  <script src="cloud.js?v=31"></script>
 </html>

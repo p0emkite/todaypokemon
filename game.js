@@ -49,8 +49,8 @@ for (const [percent, ids] of [
 ]) {
   for (const id of ids) catchRates.set(id, percent);
 }
-function captureOutcome(id, shiny) {
-  if (shiny || Math.random() < (catchRates.get(id) ?? 95) / 100) return 0;
+function captureOutcome(id, shiny, bonus = 0) {
+  if (shiny || Math.random() < Math.min(100, (catchRates.get(id) ?? 95) + bonus) / 100) return 0;
   const roll = Math.random();
   return roll < 0.2 ? 1 : roll < 0.5 ? 2 : 3;
 }
@@ -459,6 +459,7 @@ function openDex(target) {
 }
 $("book").onclick = () => openDex();
 function show(d, s, live) {
+  $("researchReward").hidden = $("captureBallLabel").hidden = $("retryCapture").hidden = true;
   $("escapeText").hidden = true;
   $("screen").classList.remove("escaped");
   $("other").hidden = false;
@@ -540,14 +541,7 @@ async function captureAnimation(shakes) {
     animation?.cancel();
   }
 }
-async function escapeBall(shakes, call, skipped, preview) {
-  if (!preview) {
-    save.total++;
-    save.misses = (save.misses || 0) + 1;
-    if (cloud?.active) cloud.record(0, false);
-    else persist();
-    render();
-  }
+async function escapeBall(shakes, call, skipped, preview, retried = false) {
   $("screen").classList.remove("capture");
   $("other").hidden = true;
   $("action").textContent = "확인";
@@ -573,6 +567,29 @@ async function escapeBall(shakes, call, skipped, preview) {
       await wait(char === "\n" ? 125 : 38);
     }
   } else text.textContent = message;
+  let dismissed = false;
+  if (!preview && !retried && research.hasRetry()) {
+    const retry = $("retryCapture"), action = $("action");
+    retry.hidden = false; retry.disabled = action.disabled = false;
+    const again = await new Promise(resolve => {
+      action.onclick = () => resolve(false);
+      retry.onclick = async () => {
+        retry.disabled = action.disabled = true;
+        if (await research.retry()) resolve(true);
+        else { retry.disabled = action.disabled = false; }
+      };
+    });
+    retry.hidden = true; retry.onclick = null; action.disabled = true;
+    if (again) { text.hidden = true; $("screen").classList.remove("escaped"); return true; }
+    dismissed = true;
+  }
+  if (!preview) {
+    save.total++;
+    save.misses = (save.misses || 0) + 1;
+    if (cloud?.active) cloud.record(0, false);
+    else persist();
+    render();
+  }
   if (preview) {
     $("other").hidden = $("other").disabled = false;
     $("other").textContent = "다시 보기";
@@ -581,7 +598,8 @@ async function escapeBall(shakes, call, skipped, preview) {
   $("action").onclick = () => $("result").close();
   background.disabled = false;
   $("action").disabled = busy = false;
-  $("action").focus({ preventScroll: true });
+  if (dismissed) $("result").close();
+  else $("action").focus({ preventScroll: true });
 }
 async function revealDitto(target, shiny) {
   const call = soundBank.prepareCry(target[0]);
@@ -603,13 +621,19 @@ async function revealDitto(target, shiny) {
   $("art").classList.remove("revealing");
 }
 async function spin(preview = false) {
-  if (busy || $("dex").open || $("account").open) return;
+  if (busy || $("dex").open || $("account").open || $("researchPanel").open) return;
   if (!preview && cloud?.blocked) {
     $("profile").click();
     return;
   }
   busy = true;
   background.disabled = true;
+  let equipment = {ball:"basic", bonus:0, incenseType:null, charm:false};
+  if (!preview) {
+    equipment = await research.begin();
+    if (!equipment) { busy = false; background.disabled = false; return; }
+  }
+  const encounterRegion = background.value;
   $("machine").classList.add("running");
   $("result").close();
 
@@ -621,9 +645,9 @@ async function spin(preview = false) {
       ? { target: data[146], shown: data[146] }
       : preview
         ? { target: data[131], shown: data[24] }
-        : drawEncounter(background.value, Math.random, refreshEnvironment());
-  const s = !preview && Math.random() < SHINY_RATE,
-    failure = preview === "escape" ? 3 : preview ? 0 : captureOutcome(d[0], s),
+        : drawEncounter(encounterRegion, Math.random, refreshEnvironment(), equipment.incenseType);
+  const s = !preview && Math.random() < (equipment.charm ? 1/256 : SHINY_RATE),
+    initialFailure = preview === "escape" ? 3 : preview ? 0 : captureOutcome(d[0], s, equipment.bonus),
     num = pad(d[0]),
     slots = [...document.querySelectorAll(".slot")];
   const call = soundBank.prepareCry(d[0]);
@@ -650,13 +674,30 @@ async function spin(preview = false) {
   $("machine").classList.remove("running");
   await wait(420);
   show(d, s, true);
+  if (!preview) {
+    $("captureBallLabel").textContent = research.ballName(equipment.ball) + " 사용";
+    $("captureBallLabel").hidden = false;
+    $("catch").dataset.ball = equipment.ball;
+  } else $("catch").dataset.ball = "basic";
   const duration = await soundBank.cry(call);
   await wait(Math.max(1450, duration + 80));
   $("art").classList.remove("revealing");
   $("screen").classList.add("capture");
   $("action").textContent = "포획 중…";
+  let failure = initialFailure;
   const skipped = await captureAnimation(failure || 3);
-  if (failure) return escapeBall(failure, call, skipped, preview);
+  if (failure) {
+    const retry = await escapeBall(failure, call, skipped, preview);
+    if (!retry) return;
+    // Re-attempt the same encounter using an unlimited basic ball; one retry only.
+    $("captureBallLabel").textContent = "재도전 · 몬스터볼";
+    $("catch").dataset.ball = "basic";
+    $("screen").classList.add("capture");
+    $("action").textContent = "포획 중…";
+    failure = captureOutcome(d[0],s);
+    const retrySkipped = await captureAnimation(failure || 3);
+    if(failure) return escapeBall(failure,call,retrySkipped,preview,true);
+  }
   soundBank.play("catch");
   if (target !== d) await revealDitto(target, s);
   if (preview) {
@@ -670,6 +711,8 @@ async function spin(preview = false) {
     $("badge").textContent = "미리보기";
     return;
   }
+  $("action").textContent = "등록 중…";
+  const reward = await research.capture(target[0],s,encounterRegion);
   let r = (save.map[target[0]] ??= { n: 0, s: 0 }),
     fresh = !r.n && !r.s;
   r[s ? "s" : "n"]++;
@@ -681,6 +724,10 @@ async function spin(preview = false) {
   if (cloud?.active) cloud.record(target[0], s);
   else persist();
   render();
+  research.render();
+  $("captureBallLabel").hidden = true;
+  $("researchReward").textContent = reward ? "+" + reward + " RP" : "도감 등록 완료 · RP 저장 실패";
+  $("researchReward").hidden = false;
   $("screen").classList.remove("capture");
   $("badge").hidden = !s && fresh;
   $("badge").textContent = s ? "✦ 이로치" : "포획 성공!";
@@ -706,6 +753,7 @@ document.addEventListener("keydown", (e) => {
     !$("mix").open &&
     !$("dex").open &&
     !$("result").open &&
+    !$("researchPanel").open &&
     e.target.tagName !== "SELECT" &&
     !e.repeat
   ) {

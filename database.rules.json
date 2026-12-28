@@ -74,6 +74,101 @@
           ".validate": "false"
         }
       }
+    },
+    "research": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['points','ball','daily','streak'])",
+        "points": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 === 0"
+        },
+        "ball": {
+          ".validate": "newData.isString() && newData.val().matches(/^(basic|super|hyper)$/)"
+        },
+        "stock": {
+          "super": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+          },
+          "hyper": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+          },
+          "retry": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+          },
+          "incense": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+          },
+          "charm": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "seen": {
+          "$key": {
+            ".validate": "$key.matches(/^[1-9][0-9]{0,2}$/) && newData.val() === true"
+          }
+        },
+        "claimed": {
+          "$key": {
+            ".validate": "$key.matches(/^(kanto50|kanto100|johto50|johto100|streak7|type[0-9]{1,2})$/) && newData.val() === true"
+          }
+        },
+        "active": {
+          "incenseType": {
+            ".validate": "newData.isString() && newData.val().matches(/^(노말|격투|비행|독|땅|바위|벌레|고스트|강철|불꽃|물|풀|전기|에스퍼|얼음|드래곤|악|페어리)$/)"
+          },
+          "incenseLeft": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10 && newData.val() % 1 === 0"
+          },
+          "charmLeft": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20 && newData.val() % 1 === 0"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "daily": {
+          "day": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+          },
+          "draws": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+          },
+          "catches": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+          },
+          "regions": {
+            "$key": {
+              ".validate": "$key.matches(/^(lab|grove|sea|volcano|rock|highland|power|snow|shrine|temple|dojo|chem)$/) && newData.val() === true"
+            }
+          },
+          "claimed": {
+            "$key": {
+              ".validate": "$key.matches(/^(draws|catches|regions)$/) && newData.val() === true"
+            }
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "streak": {
+          "day": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+          },
+          "count": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
     }
   }
 }

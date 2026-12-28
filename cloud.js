@@ -370,6 +370,7 @@
     if (session) $("result").close();
     session = null;
     save = guest;
+    research.connect(api, db, user, false, !!user);
     if (user) {
       const key = "todayKanto:" + user.uid + ":" + device;
       const root = api.ref(db, "players/" + user.uid);
@@ -388,6 +389,10 @@
           s.loaded = true;
           s.sources = snap.val() || {};
           refresh(s);
+          if(!s.researchReady){
+            s.researchReady=true;
+            research.connect(api,db,user,s.online===true);
+          } else research.render();
           upload(s);
         },
         () => {
@@ -400,6 +405,7 @@
       const online = api.onValue(api.ref(db, ".info/connected"), (snap) => {
         if (s !== session) return;
         s.online = snap.val() === true;
+        if (s.researchReady) research.setOnline(s.online);
         describe();
         upload(s);
         publishTrainerStats(s);

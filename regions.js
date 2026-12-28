@@ -46,15 +46,16 @@ function legendaryRate(row, region, weather) {
     (matchesWeather(row, weather) ? WEATHER_WEIGHT : 1);
 }
 const encounterPools = new Map();
-function encounterPool(region, phase, weather) {
-  const key = region.id + ":" + phase + ":" + weather;
+function encounterPool(region, phase, weather, incenseType = null) {
+  const key = region.id + ":" + phase + ":" + weather + ":" + (incenseType || "");
   if (!encounterPools.has(key)) {
     const candidates = data.filter(row =>
       ![132, ...GLOBAL_RARES, ...JOHTO_LEGENDS].includes(row[0]) && canAppearAt(row, phase)
     );
     const tickets = candidates.flatMap(row =>
-      Array(encounterWeight(row, region, weather)).fill(row)
+      Array(encounterWeight(row, region, weather) * (incenseType ? (row[5].includes(incenseType) ? 3 : 2) : 1)).fill(row)
     );
+    if(encounterPools.size >= 160) encounterPools.delete(encounterPools.keys().next().value);
     encounterPools.set(key, {
       tickets,
       disguises: tickets.filter(canDisguise),
@@ -63,9 +64,9 @@ function encounterPool(region, phase, weather) {
   }
   return encounterPools.get(key);
 }
-function drawEncounter(id, random = Math.random, environment = worldConditions(normalizeRegion(id))) {
+function drawEncounter(id, random = Math.random, environment = worldConditions(normalizeRegion(id)), incenseType = null) {
   const region = regionById[normalizeRegion(id)];
-  const { tickets, disguises, legends } = encounterPool(region, environment.phase, environment.weather);
+  const { tickets, disguises, legends } = encounterPool(region, environment.phase, environment.weather, incenseType);
   const pick = (rows) => rows[Math.floor(random() * rows.length)];
   // Mewtwo, Mew, Ditto and Celebi have fixed rates across all regions.
   const roll = random();
@@ -80,7 +81,7 @@ function drawEncounter(id, random = Math.random, environment = worldConditions(n
   cutoff += MYTHICAL_RATE;
   if (roll < cutoff) return { target: data[250], shown: data[250] };
   for (const row of legends) {
-    cutoff += legendaryRate(row, region, environment.weather);
+    cutoff += legendaryRate(row, region, environment.weather) * (incenseType && row[5].includes(incenseType) ? 1.5 : 1);
     if (roll < cutoff) return { target: row, shown: row };
   }
   const row = pick(tickets);
