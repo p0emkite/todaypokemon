@@ -216,8 +216,8 @@ function portrait() {
   showTypes($("dexTypes"), r ? d : null);
   $("kind").textContent = r ? d[2] : "";
   const locations = habitats(d);
-  $("habitatLabel").textContent =
-    d?.[0] === 132 ? "출몰 지역 (위장)" : "출몰 지역";
+  $("habitatLabel").textContent = locations.length ? "확률 UP 지역" : "출몰 지역";
+  $("habitat").title = "모든 지역에서 출몰하며, 표시된 지역에서는 등장 가중치가 높아집니다.";
   $("habitat").classList.toggle("all-regions", locations.length > 4);
   $("dex")
     .querySelector(".reader")
@@ -229,7 +229,7 @@ function portrait() {
     button.className = "habitatButton";
     button.dataset.region = region.id;
     button.textContent = region.name;
-    button.setAttribute("aria-label", region.name + " 이동");
+    button.setAttribute("aria-label", region.name + " (등장 확률 UP) 이동");
     button.style.setProperty("--habitat-color", habitatColors[region.id]);
     button.onclick = () => {
       if (busy) return;
@@ -238,7 +238,9 @@ function portrait() {
     };
     $("habitatNames").append(button);
   }
-  if (!locations.length) $("habitatNames").textContent = "—";
+  if (!locations.length) {
+    $("habitatNames").textContent = !d ? "—" : d[0] === 132 ? "전 지역 위장 출몰" : "전 지역 동일";
+  }
   $("metrics").textContent = r
     ? d[3] + " m  /  " + d[4] + " kg"
     : "— m  /  — kg";
@@ -725,19 +727,18 @@ function applyBackground() {
     );
   main.dataset.region = region.id;
   const tags = $("regionTypes");
-  if (region.types) showTypes(tags, [0, "", "", 0, 0, region.types]);
-  else {
-    showTypes(tags, [0, "", "", 0, 0, ["노말"]]);
-    tags.firstChild.classList.add("normal-boost");
+  showTypes(tags, [0, "", "", 0, 0, region.types]);
+  for (const tag of tags.children) {
+    tag.classList.add("region-boost");
     const boost = document.createElement("b");
     boost.textContent = "UP";
-    tags.firstChild.append(boost);
-    tags.firstChild.title = "노말 타입 출몰 확률 2배";
-    const all = document.createElement("span");
-    all.textContent = "전체 타입";
-    all.className = "all-types";
-    tags.append(all);
+    tag.title = tag.textContent + " 타입 등장 가중치 2배";
+    tag.append(boost);
   }
+  const all = document.createElement("span");
+  all.textContent = "전체 타입";
+  all.className = "all-types";
+  tags.append(all);
 }
 background.value = normalizeRegion(save.background);
 save.background = background.value;

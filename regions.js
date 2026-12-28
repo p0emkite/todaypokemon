@@ -1,6 +1,6 @@
 // Each region has one list shared by encounters, the location selector and the Pokédex.
 const regions = [
-  { id: "lab", name: "연구소", types: null },
+  { id: "lab", name: "연구소", types: ["노말"] },
   { id: "grove", name: "풀숲", types: ["풀", "벌레"] },
   { id: "sea", name: "바다", types: ["물"] },
   { id: "volcano", name: "화산", types: ["불꽃"] },
@@ -25,38 +25,47 @@ const JOHTO_LEGENDS = [243, 244, 245, 249, 250];
 const canDisguise = ([id]) =>
   id !== 132 &&
   ![138, 139, 140, 141, 142, 144, 145, 146, ...GLOBAL_RARES, ...JOHTO_LEGENDS].includes(id);
-function appearsIn(row, region) {
-  const [id, , , , , types] = row;
-  if ([132, ...GLOBAL_RARES].includes(id) || region.id === "lab") return true;
-  return types.some((type) => region.types.includes(type));
+// Every species can appear in every region; matching either type gives
+// a single 2x weight, not a stacked bonus for dual-type Pokémon.
+function matchesRegion(row, region) {
+  return row[5].some((type) => region.types.includes(type));
 }
 function habitats(row) {
-  return row ? regions.filter((region) => appearsIn(row, region)) : [];
+  if (!row || [132, ...GLOBAL_RARES].includes(row[0])) return [];
+  return regions.filter((region) => matchesRegion(row, region));
 }
 function encounterWeight(row, region) {
-  return region.id === "lab" && row[5].includes("노말") ? 4 : 2;
+  return matchesRegion(row, region) ? 2 : 1;
+}
+// Preserve the previous peak legendary rates in matching regions;
+// elsewhere these five legendary species have half of that probability.
+function legendaryRate(row, region) {
+  const peak = row[0] >= 249 ? MYTHICAL_RATE : 1 / 150;
+  return matchesRegion(row, region) ? peak : peak / 2;
 }
 const encounterPools = Object.fromEntries(
   regions.map((region) => {
     const candidates = data.filter(
-      (row) => ![132, ...GLOBAL_RARES, ...JOHTO_LEGENDS].includes(row[0]) && appearsIn(row, region),
+      (row) => ![132, ...GLOBAL_RARES, ...JOHTO_LEGENDS].includes(row[0]),
+    );
+    const tickets = candidates.flatMap((row) =>
+      Array(encounterWeight(row, region)).fill(row),
     );
     return [
       region.id,
       {
-        tickets: candidates.flatMap((row) =>
-          Array(encounterWeight(row, region)).fill(row),
-        ),
-        disguises: candidates.filter(canDisguise),
-        legends: data.filter((row) => JOHTO_LEGENDS.includes(row[0]) && appearsIn(row, region)),
+        tickets,
+        disguises: tickets.filter(canDisguise),
+        legends: data.filter((row) => JOHTO_LEGENDS.includes(row[0])),
       },
     ];
   }),
 );
 function drawEncounter(id, random = Math.random) {
-  const { tickets, disguises, legends } = encounterPools[normalizeRegion(id)];
+  const region = regionById[normalizeRegion(id)];
+  const { tickets, disguises, legends } = encounterPools[region.id];
   const pick = (rows) => rows[Math.floor(random() * rows.length)];
-  // These three intervals are fixed for all regions.
+  // Mewtwo, Mew, Ditto and Celebi have fixed rates across all regions.
   const roll = random();
   if (roll < MYTHICAL_RATE) return { target: data[149], shown: data[149] };
   if (roll < 2 * MYTHICAL_RATE) return { target: data[150], shown: data[150] };
@@ -69,7 +78,7 @@ function drawEncounter(id, random = Math.random) {
   cutoff += MYTHICAL_RATE;
   if (roll < cutoff) return { target: data[250], shown: data[250] };
   for (const row of legends) {
-    cutoff += row[0] >= 249 ? MYTHICAL_RATE : 1 / 150;
+    cutoff += legendaryRate(row, region);
     if (roll < cutoff) return { target: row, shown: row };
   }
   const row = pick(tickets);

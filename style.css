@@ -1365,12 +1365,12 @@ main.adventure #machine {
 #sound svg {
   display: block;
 }
-#regionTypes .normal-boost {
+#regionTypes .region-boost {
   display: inline-flex;
   align-items: center;
   gap: 0.32em;
 }
-.normal-boost b {
+.region-boost b {
   display: inline-grid;
   place-items: center;
   padding: 0.15em 0.32em;
