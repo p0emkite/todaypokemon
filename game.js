@@ -381,9 +381,9 @@ function render(target) {
   if (complete) {
     const suffix = document.createElement("b");
     suffix.className = "completeSuffix";
-    suffix.textContent = "%!";
-    readout.replaceChildren(document.createTextNode("완성도 100"), suffix);
-    readout.setAttribute("aria-label", "완성도 100%!");
+    suffix.textContent = "%";
+    readout.replaceChildren(document.createTextNode("100"), suffix, document.createTextNode(" 완성!"));
+    readout.setAttribute("aria-label", "100% 완성!");
   } else {
     readout.textContent = percent;
     readout.setAttribute("aria-label", percent + "%");
@@ -470,7 +470,8 @@ function openDex(target) {
 }
 $("book").onclick = () => openDex();
 function show(d, s, live) {
-  $("researchReward").hidden = $("captureBallLabel").hidden = $("retryCapture").hidden = $("masterDecision").hidden = true;
+  $("researchReward").hidden = $("captureStatus").hidden = $("retryCapture").hidden = $("ballPicker").hidden = true;
+  $("bottom").hidden = false;
   $("escapeText").hidden = true;
   $("screen").classList.remove("escaped");
   $("other").hidden = false;
@@ -516,6 +517,48 @@ function show(d, s, live) {
 $("result").oncancel = (e) => {
   if (busy) e.preventDefault();
 };
+// The encounter is already determined. Only the ball selected here is consumed.
+function chooseEncounterBall(){
+  const picker=$("ballPicker"),buttons=[...picker.querySelectorAll("[data-ball]")],error=$("ballPickError");
+  let selecting=false;
+  picker.hidden=false;error.hidden=true;$("bottom").hidden=true;
+  function refresh(){
+    for(const button of buttons){
+      const entry=research.ballChoices().find(b=>b.key===button.dataset.ball);
+      const detail=entry.key==="basic"?"기본 포획 확률 · 무제한":entry.key==="master"?"포획 확률 100%":`포획 확률 ${entry.bonus}% 증가`;
+      const label=entry.name+" · "+detail+(entry.count===null?"":" · 보유 "+entry.count.toLocaleString("ko-KR")+"개");
+      button.title=label;
+      button.setAttribute("aria-label",label);
+      button.disabled=selecting||research.blocked()||!entry.available;
+      button.classList.toggle("unavailable",!entry.available);
+    }
+  }
+  return new Promise(resolve=>{
+    document.addEventListener("researchchange",refresh);
+    for(const button of buttons)button.onclick=async()=>{
+      if(selecting||button.disabled)return;
+      selecting=true;error.hidden=true;refresh();
+      const chosen=await research.throwBall(button.dataset.ball);
+      if(!chosen){
+        selecting=false;refresh();error.textContent="볼 보유량이나 연결 상태를 확인해 주세요.";error.hidden=false;return;
+      }
+      document.removeEventListener("researchchange",refresh);
+      for(const b of buttons)b.onclick=null;
+      picker.hidden=true;$("bottom").hidden=false;
+      resolve(chosen);
+    };
+    refresh();
+  });
+}
+function showResearchOutcome(success,reward){
+  const status=$("captureStatus"),rp=$("researchReward");
+  status.textContent=success?"포획 성공!":"포획 실패";
+  status.dataset.outcome=success?"success":"failure";
+  status.hidden=false;
+  rp.textContent=reward?"+ "+reward.toLocaleString("ko-KR")+" RP":"RP 저장 실패";
+  rp.classList.toggle("saveError",!reward);
+  rp.hidden=false;
+}
 // Skipping shortens the animation without rerolling the outcome.
 async function captureAnimation(shakes) {
   const skip = $("skip");
@@ -578,10 +621,10 @@ async function escapeBall(shakes, call, skipped, preview, retried = false) {
       await wait(char === "\n" ? 125 : 38);
     }
   } else text.textContent = message;
-  let dismissed = false;
   if (!preview && !retried && research.hasRetry()) {
     const retry = $("retryCapture"), action = $("action");
     retry.hidden = false; retry.disabled = action.disabled = false;
+    action.textContent = "포획 종료";
     const again = await new Promise(resolve => {
       action.onclick = () => resolve(false);
       retry.onclick = async () => {
@@ -592,9 +635,12 @@ async function escapeBall(shakes, call, skipped, preview, retried = false) {
     });
     retry.hidden = true; retry.onclick = null; action.disabled = true;
     if (again) { text.hidden = true; $("screen").classList.remove("escaped"); return true; }
-    dismissed = true;
   }
   if (!preview) {
+    $("action").textContent = "등록 중…";
+    $("action").disabled = true;
+    const reward = await research.miss();
+    showResearchOutcome(false,reward);
     save.total++;
     save.misses = (save.misses || 0) + 1;
     if (cloud?.active) cloud.record(0, false);
@@ -606,11 +652,11 @@ async function escapeBall(shakes, call, skipped, preview, retried = false) {
     $("other").textContent = "다시 보기";
     $("other").onclick = () => spin("escape");
   }
+  $("action").textContent = "확인";
   $("action").onclick = () => $("result").close();
   background.disabled = false;
   $("action").disabled = busy = false;
-  if (dismissed) $("result").close();
-  else $("action").focus({ preventScroll: true });
+  $("action").focus({ preventScroll: true });
 }
 async function revealDitto(target, shiny) {
   const call = soundBank.prepareCry(target[0]);
@@ -639,7 +685,7 @@ async function spin(preview = false) {
   }
   busy = true;
   background.disabled = true;
-  let equipment = {ball:"basic", bonus:0, incenseType:null, charm:false};
+  let equipment = {incenseType:null, charm:false};
   if (!preview) {
     equipment = await research.begin();
     if (!equipment) { busy = false; background.disabled = false; return; }
@@ -658,7 +704,6 @@ async function spin(preview = false) {
         ? { target: data[131], shown: data[24] }
         : drawEncounter(encounterRegion, Math.random, refreshEnvironment(), equipment.incenseType);
   const s = !preview && Math.random() < (equipment.charm ? 1/256 : SHINY_RATE),
-    initialFailure = preview === "escape" ? 3 : preview ? 0 : captureOutcome(d[0], s, equipment.bonus),
     num = pad(d[0]),
     slots = [...document.querySelectorAll(".slot")];
   const call = soundBank.prepareCry(d[0]);
@@ -685,33 +730,18 @@ async function spin(preview = false) {
   $("machine").classList.remove("running");
   await wait(420);
   show(d, s, true);
-  if (!preview) {
-    $("captureBallLabel").textContent = research.ballName(equipment.ball) + " 사용";
-    $("captureBallLabel").hidden = false;
-    $("catch").querySelector("img").src = research.ballIcon(equipment.ball);
-  } else $("catch").querySelector("img").src = "assets/items/basic.webp";
-  const duration = await soundBank.cry(call);
-  await wait(Math.max(1450, duration + 80));
-  let failure=initialFailure;
-  if(!preview && equipment.ball==="master"){
-    const decision=$("masterDecision"), basic=$("masterBasic"), master=$("masterUse");
-    decision.hidden=false; $("captureBallLabel").hidden=true;
-    $("action").textContent="볼 선택";
-    basic.disabled=master.disabled=false;
-    const useMaster=await new Promise(resolve=>{
-      basic.onclick=()=>resolve(false);
-      master.onclick=async()=>{
-        basic.disabled=master.disabled=true;
-        if(await research.useMaster())resolve(true);
-        else{basic.disabled=master.disabled=false;$("captureBallLabel").textContent="마스터볼을 사용할 수 없습니다."; $("captureBallLabel").hidden=false;}
-      };
-    });
-    decision.hidden=true;basic.onclick=master.onclick=null;
-    if(!useMaster){equipment.ball="basic";failure=captureOutcome(d[0],s);}
-    else failure=0;
-    $("captureBallLabel").textContent=research.ballName(equipment.ball)+" 사용";
-    $("captureBallLabel").hidden=false;
-    $("catch").querySelector("img").src=research.ballIcon(equipment.ball);
+  let failure;
+  if (preview) {
+    $("catch").querySelector("img").src = "assets/items/basic.webp";
+    const duration = await soundBank.cry(call);
+    await wait(Math.max(1450, duration + 80));
+    failure=preview==="escape"?3:0;
+  } else {
+    // Display choices immediately while the encounter cry plays.
+    soundBank.cry(call);
+    const selectedBall=await chooseEncounterBall();
+    $("catch").querySelector("img").src=research.ballIcon(selectedBall.ball);
+    failure=selectedBall.ball==="master"?0:captureOutcome(d[0],s,selectedBall.bonus);
   }
   $("art").classList.remove("revealing");
   $("screen").classList.add("capture");
@@ -721,7 +751,6 @@ async function spin(preview = false) {
     const retry = await escapeBall(failure, call, skipped, preview);
     if (!retry) return;
     // Re-attempt the same encounter using an unlimited basic ball; one retry only.
-    $("captureBallLabel").textContent = "달콤한꿀 · 몬스터볼";
     $("catch").querySelector("img").src = "assets/items/basic.webp";
     $("screen").classList.add("capture");
     $("action").textContent = "포획 중…";
@@ -756,12 +785,10 @@ async function spin(preview = false) {
   else persist();
   render();
   research.render();
-  $("captureBallLabel").hidden = true;
-  $("researchReward").textContent = reward ? "+" + reward + " RP" : "도감 등록 완료 · RP 저장 실패";
-  $("researchReward").hidden = false;
   $("screen").classList.remove("capture");
-  $("badge").hidden = !s && fresh;
-  $("badge").textContent = s ? "✦ 이로치" : "포획 성공!";
+  $("badge").hidden = !s;
+  $("badge").textContent = "✦ 이로치";
+  showResearchOutcome(true,reward);
   if (fresh) {
     const gen = generationOf(target[0]), roster = generationRows(gen);
     const count = roster.filter(hits).length, name = dexGenerations[gen].name;

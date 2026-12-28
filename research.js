@@ -35,7 +35,8 @@ const research = (() => {
     if (!state.streak.day || state.streak.day < today) {
       state.streak = {day:today,count:state.streak.day===today-1 ? (state.streak.count||0)+1 : 1};
     }
-    if (!BALLS.includes(state.ball) || (state.ball !== "basic" && !qty(state,state.ball))) state.ball="basic";
+    // Retain the legacy field for the existing database schema, but balls are chosen per encounter.
+    state.ball="basic";
     return state;
   }
   const dailyTasks = [
@@ -95,10 +96,6 @@ const research = (() => {
         if(!item?.price || !Number.isSafeInteger(n) || n<1 || n>maxBuy(s,action.item)) return;
         s.points-=item.price*n; s.stock[action.item]=qty(s,action.item)+n; value=n; break;
       }
-      case "ball": {
-        if(!BALLS.includes(action.item)|| (action.item!=="basic"&&!qty(s,action.item))) return;
-        s.ball=action.item; break;
-      }
       case "use": {
         const k=action.item;
         if(!["incense","charm"].includes(k)||!qty(s,k)) return;
@@ -112,16 +109,16 @@ const research = (() => {
         s.stock[k]--; break;
       }
       case "draw": {
-        const ball=s.ball;
-        value={ball,bonus:ITEMS[ball]?.bonus||0,incenseType:s.active.incenseLeft>0?s.active.incenseType:null,charm:s.active.charmLeft>0};
-        if(ball!=="basic" && ball!=="master"){s.stock[ball]--; if(!qty(s,ball))s.ball="basic";}
+        value={incenseType:s.active.incenseLeft>0?s.active.incenseType:null,charm:s.active.charmLeft>0};
         if(s.active.incenseLeft>0)s.active.incenseLeft--;
         if(s.active.charmLeft>0)s.active.charmLeft--;
         s.daily.draws=(s.daily.draws||0)+1; break;
       }
-      case "useMaster": {
-        if(!qty(s,"master"))return;
-        s.stock.master--; s.ball="basic";break;
+      case "throw": {
+        const ball=action.item;
+        if(!BALLS.includes(ball)|| (ball!=="basic"&&!qty(s,ball)))return;
+        if(ball!=="basic")s.stock[ball]--;
+        value={ball,bonus:ITEMS[ball].bonus};break;
       }
       case "retry": {
         if(!qty(s,"retry"))return;
@@ -135,6 +132,9 @@ const research = (() => {
         s.daily.catches=(s.daily.catches||0)+1;
         if(regionById[action.region])s.daily.regions[action.region]=true;
         break;
+      }
+      case "miss": {
+        value=5;s.points+=value;break;
       }
       case "claim":
       case "claimAll": {
@@ -241,7 +241,7 @@ const research = (() => {
     const unread=Object.entries(mail).filter(([k,m])=>validMail(m)&&!s.mailClaimed[k]).length;
     $("mailOpen").classList.toggle("claimable",unread>0);
     $("mailOpen").setAttribute("aria-label",unread?"우편함 · "+unread+"건":"우편함");
-    $("bagOpen").title=ITEMS[s.ball].name+" 선택 중";
+    $("bagOpen").title="아이템 가방";
   }
   // The pixel font's % glyph is raised; use a normal baseline for only that glyph.
   function descriptionLine(cls,text){
@@ -264,7 +264,7 @@ const research = (() => {
     info.append(heading,itemDescription(item));
     card.append(icon,info);
     if(BALLS.includes(key)){
-      card.append(btn(s.ball===key?"선택됨":"선택",()=>mutate({kind:"ball",item:key}),blocked()||(key!=="basic"&&!qty(s,key))||s.ball===key));
+      // Balls are inventory-only here; choose them in the encounter.
     }else if(key==="incense"){
       const sel=el("select","researchType");sel.setAttribute("aria-label","향로 타입");
       for(const t of types){const o=el("option","",t);o.value=t;sel.append(o);}
@@ -394,7 +394,9 @@ const research = (() => {
   setInterval(()=>{if(!busy&&!pending&&ready&&online&&current.streak?.day<day())mutate({kind:"init"},true);else if($("researchPanel").open&&tab==="daily")render();},30000);
   render();
   return {connect,setOnline,render,note,blocked,begin:()=>mutate({kind:"draw"}),retry:()=>mutate({kind:"retry"}),
-    useMaster:()=>mutate({kind:"useMaster"}),
+    throwBall:key=>mutate({kind:"throw",item:key}),
+    ballChoices:()=>BALLS.map(key=>({key,name:ITEMS[key].name,bonus:ITEMS[key].bonus,count:key==="basic"?null:qty(current,key),available:key==="basic"||qty(current,key)>0})),
+    miss:()=>mutate({kind:"miss"}),
     hasRetry:()=>!blocked()&&qty(current,"retry")>0,
     capture:(id,shiny,region)=>mutate({kind:"catch",id,shiny,region}),
     ballName:key=>ITEMS[key]?.name||"몬스터볼",ballIcon:iconPath,

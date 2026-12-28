@@ -9,8 +9,8 @@
     rel="stylesheet"
     href="style.css?v=30"
   />
-  <link rel="stylesheet" href="dex.css?v=35" />
-  <link rel="stylesheet" href="research.css?v=33" />
+  <link rel="stylesheet" href="dex.css?v=36" />
+  <link rel="stylesheet" href="research.css?v=36" />
   <link
     rel="preload"
     href="assets/PokemonGSK.woff"
@@ -503,7 +503,10 @@
   <dialog id="result">
     <div class="row">
       <h2 id="titleText"></h2>
-      <span id="badge"></span>
+      <div id="resultStatus">
+        <span id="badge" hidden></span>
+        <div id="captureFeedback"><span id="captureStatus" hidden></span><span id="researchReward" hidden role="status"></span></div>
+      </div>
     </div>
     <div id="award" hidden role="status">
       <img src="assets/ball.webp" alt="" />
@@ -516,9 +519,16 @@
       <div id="catch"></div>
       <div id="mystery" role="status" hidden>어라라?</div>
     </div>
-    <div id="researchReward" hidden role="status"></div>
-    <div id="captureBallLabel" hidden></div>
-    <div id="masterDecision" hidden><span>마스터볼을 사용할까요?</span><div><button id="masterBasic">몬스터볼</button><button id="masterUse"><img src="assets/items/master.webp" alt="">마스터볼 사용</button></div></div>
+    <section id="ballPicker" hidden aria-labelledby="ballPickerTitle">
+      <div id="ballPickerTitle">어떤 볼을 던질까?</div>
+      <div class="ballOptions">
+        <button type="button" class="ballChoice" data-ball="basic" aria-label="몬스터볼"><img src="assets/items/basic.webp" alt=""></button>
+        <button type="button" class="ballChoice" data-ball="super" aria-label="슈퍼볼"><img src="assets/items/super.webp" alt=""></button>
+        <button type="button" class="ballChoice" data-ball="hyper" aria-label="하이퍼볼"><img src="assets/items/hyper.webp" alt=""></button>
+        <button type="button" class="ballChoice" data-ball="master" aria-label="마스터볼"><img src="assets/items/master.webp" alt=""></button>
+      </div>
+      <div id="ballPickError" role="status" hidden></div>
+    </section>
     <div id="escapeText" role="status" aria-atomic="true" hidden></div>
     <div class="row" id="bottom">
       <button id="other">도감 보기</button
@@ -534,8 +544,8 @@
   <script src="sound.js?v=16"></script>
   <script src="palette.js?v=10"></script>
   <script src="johto-art.js?v=26"></script>
-  <script src="game.js?v=35"></script>
-  <script src="research.js?v=34"></script>
+  <script src="game.js?v=36"></script>
+  <script src="research.js?v=36"></script>
   <script src="social.js?v=32"></script>
   <script src="cloud.js?v=31"></script>
 </html>
