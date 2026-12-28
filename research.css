@@ -173,3 +173,73 @@ header > nav > button.researchNav{display:inline-flex;align-items:center;justify
  header>nav>button.researchNav{padding-inline:5px;font-size:11px}
  #researchOpen{min-width:58px}
 }
+
+/* v0.33: legible item descriptions, inventory chips and bulk purchase. */
+#researchPanel[data-mode=shop] .researchHead{margin-bottom:10px}
+#researchPanel .inventoryHeading{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px}
+#researchPanel .inventoryCount{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  border:1px solid #507281;background:#dce9e3;color:#254a4c;
+  border-radius:5px;padding:4px 7px;white-space:nowrap;font-size:13px;line-height:1.25
+}
+#researchPanel .itemDescription{display:grid;gap:5px;min-width:0}
+#researchPanel .itemDescription p{
+  margin:0;min-height:0;font-size:inherit;line-height:1.6;
+  overflow-wrap:break-word;word-break:keep-all
+}
+#researchPanel .itemDescription .itemFlavor{color:#41566b}
+#researchPanel .itemDescription .itemEffect{font-weight:700;color:#1a405b}
+#researchPanel .researchPercent{
+  font-family:system-ui,sans-serif!important;font-size:.88em;
+  display:inline;vertical-align:baseline;line-height:1
+}
+#researchPanel .shopDialogue .itemDescription{font-size:16px;margin:9px 0 12px;min-height:3.45em}
+#researchPanel .researchItem .itemDescription{font-size:14px;gap:4px}
+#researchPanel .shopPurchase{display:grid;gap:9px}
+.shopQuick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.shopPurchase .shopQuick button,.shopPurchase .shopStepper button{min-width:0}
+.shopQuick .researchAction,.shopStepper .researchAction{
+  background:#e3eced;color:#18334d;border-radius:6px;min-height:34px;
+  padding:4px 5px;box-shadow:0 2px #17284a
+}
+.shopQuick .shopMax{background:#d9e9aa}
+.shopCheckout{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.shopStepper{display:grid;grid-template-columns:34px minmax(52px,72px) 34px;align-items:center;gap:4px;margin-right:auto}
+#researchPanel .shopQuantity{
+  box-sizing:border-box;width:100%;min-width:0;height:36px;
+  background:#fffdf5;color:#17284a;border:2px solid #17284a;border-radius:6px;
+  padding:2px 4px;text-align:center;font-size:16px;appearance:textfield;-moz-appearance:textfield;
+}
+.shopQuantity::-webkit-inner-spin-button,.shopQuantity::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.shopQuantity[aria-invalid=true]{border-color:#b4544e!important}
+.shopTotal{font-size:16px;line-height:1.3!important}
+.shopTotal.insufficient{color:#ae453b}
+.shopCheckout>.researchAction{min-width:78px}
+@media(max-width:720px){
+  #researchPanel .shopDialogue .itemDescription{font-size:14px;margin:8px 0 10px}
+  #researchPanel .researchItem .itemDescription{font-size:12px}
+  #researchPanel .inventoryCount{font-size:12px;padding:3px 5px}
+  .shopQuick{gap:4px}
+  .shopQuick .researchAction,.shopStepper .researchAction{font-size:12px;min-height:33px;padding:4px}
+  .shopStepper{grid-template-columns:29px minmax(42px,58px) 29px;gap:3px}
+  #researchPanel .shopQuantity{height:33px;font-size:15px}
+  .shopCheckout{gap:6px}
+  .shopCheckout>.researchAction{min-width:58px}
+  .shopTotal{font-size:14px}
+}
+@media(max-width:350px){
+  .shopStepper{grid-template-columns:25px minmax(38px,48px) 25px;gap:3px}
+  .shopCheckout>.researchAction{min-width:51px}
+}
+/* The pixel digits sit below the font's nominal baseline; align the percent
+   sign to their visible ink, not the font's metric baseline. */
+#researchPanel .researchPercent{position:relative;top:.65em}
+#researchPanel .inventoryCount{background:#35616a;color:#f5fff6;border-color:#193f49}
+#researchPanel .shopPurchase{justify-content:stretch}
+#researchPanel .shopAdjust{font-family:system-ui,sans-serif!important;font-weight:750;font-size:13px;line-height:1}
+@media(max-width:350px){
+  #researchPanel .shopRow{min-height:39px;padding-block:3px}
+  #researchPanel .shopRow .itemImage{width:28px;height:28px}
+  #researchPanel .shopList{padding:4px}
+  #researchPanel .shopAdjust{font-size:12px}
+}

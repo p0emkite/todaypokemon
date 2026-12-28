@@ -1,13 +1,13 @@
 // Research economy v1. Each write is a discrete transaction, not a balance overwrite.
 const research = (() => {
   const ITEMS = {
-    basic: {name:"몬스터볼", description:"포켓몬을 포획하는 기본 볼. 무제한으로 사용할 수 있습니다.", bonus:0},
-    super: {name:"슈퍼볼", price:50, description:"몬스터볼보다도 더욱 포켓몬을 잡기 쉬워진 약간 성능이 좋은 볼. 포획 확률이 15% 상승합니다.", bonus:15},
-    hyper: {name:"하이퍼볼", price:150, description:"슈퍼볼보다도 더욱 포켓몬을 잡기 쉬워진 매우 성능이 좋은 볼. 포획 확률이 30% 상승합니다.", bonus:30},
-    master: {name:"마스터볼", description:"어떤 포켓몬이든 반드시 포획할 수 있는 특별한 볼. 지역 도감 완성 업적 보상으로 획득합니다.", bonus:100},
-    retry: {name:"달콤한꿀", price:200, description:"포켓몬들이 좋아하는 달콤한 꿀. 도망치려는 포켓몬의 주의를 끌어 포획 실패 시 다시 한 번 도전할 수 있습니다."},
-    incense: {name:"신비한 향로", price:300, description:"특정한 타입의 포켓몬을 끌어 들이는 신비한 향로. 선택한 타입의 포켓몬이 등장할 확률이 1.5배 증가합니다. (10회)"},
-    charm: {name:"빛나는 부적", price:1000, description:"지니고 있으면 빛나는 포켓몬과 만나기 쉬워진다고 전해지는 이상하고 매우 반짝이는 부적. 색이 다른 포켓몬(이로치)의 등장 확률이 2배 증가합니다. (20회)"},
+    basic: {name:"몬스터볼", description:"포켓몬을 포획하는 기본 볼.", effect:"무제한으로 사용할 수 있습니다.", bonus:0},
+    super: {name:"슈퍼볼", price:50, description:"몬스터볼보다도 더욱 포켓몬을 잡기 쉬워진 약간 성능이 좋은 볼.", effect:"포획 확률이 15% 상승합니다.", bonus:15},
+    hyper: {name:"하이퍼볼", price:150, description:"슈퍼볼보다도 더욱 포켓몬을 잡기 쉬워진 매우 성능이 좋은 볼.", effect:"포획 확률이 30% 상승합니다.", bonus:30},
+    master: {name:"마스터볼", description:"지역 도감 완성 업적 보상으로 획득하는 특별한 볼.", effect:"어떤 포켓몬이든 100% 포획합니다.", bonus:100},
+    retry: {name:"달콤한꿀", price:200, description:"포켓몬들이 좋아하는 달콤한 꿀.", effect:"도망치려는 포켓몬의 주의를 끌어 포획 실패 시 다시 한 번 도전할 수 있습니다."},
+    incense: {name:"신비한 향로", price:300, description:"특정한 타입의 포켓몬을 끌어 들이는 신비한 향로.", effect:"선택한 타입의 포켓몬이 등장할 확률이 1.5배 증가합니다. (10회)"},
+    charm: {name:"빛나는 부적", price:1000, description:"지니고 있으면 빛나는 포켓몬과 만나기 쉬워진다고 전해지는 이상하고 매우 반짝이는 부적.", effect:"색이 다른 포켓몬(이로치)의 등장 확률이 2배 증가합니다. (20회)"},
   };
   const BALLS=["basic","super","hyper","master"], SHOP=Object.keys(ITEMS).filter(k=>ITEMS[k].price);
   const iconPath=k=>"assets/items/"+k+".webp";
@@ -18,6 +18,12 @@ const research = (() => {
   const clone = value => JSON.parse(JSON.stringify(value || empty()));
   const localKey = "todayResearchV1";
   const qty = (s,k) => s.stock?.[k] || 0;
+  // Match the existing Firebase per-item stock limit.
+  const STOCK_LIMIT=1000000;
+  function maxBuy(s,k){
+    const price=ITEMS[k]?.price;
+    return price?Math.max(0,Math.min(STOCK_LIMIT-qty(s,k),Math.floor(s.points/price))):0;
+  }
   const ownedIds = () => Object.keys(save.map || {}).filter(id=>Number(id)>=1 && Number(id)<=TOTAL_SPECIES && (save.map[id]?.n || save.map[id]?.s));
   function normalize(raw, seen=[], today=day()) {
     const state = {...empty(),...clone(raw)};
@@ -85,8 +91,9 @@ const research = (() => {
       case "init": break;
       case "buy": {
         const item=ITEMS[action.item];
-        if(!item?.price || s.points<item.price) return;
-        s.points-=item.price; s.stock[action.item]=qty(s,action.item)+1; break;
+        const n=action.quantity??1;
+        if(!item?.price || !Number.isSafeInteger(n) || n<1 || n>maxBuy(s,action.item)) return;
+        s.points-=item.price*n; s.stock[action.item]=qty(s,action.item)+n; value=n; break;
       }
       case "ball": {
         if(!BALLS.includes(action.item)|| (action.item!=="basic"&&!qty(s,action.item))) return;
@@ -149,7 +156,7 @@ const research = (() => {
   let guestRaw;
   try{guestRaw=JSON.parse(localStorage.getItem(localKey)||"null");}catch{}
   let current=normalize(guestRaw,ownedIds()), account=null, ready=true, online=true, pending=false, error="", off=null, client=null;
-  let tab="bag", toastTimer, shopChoice=SHOP[0], mail={}, mailOff=null, mailReady=false, mailError=false;
+  let tab="bag", toastTimer, shopChoice=SHOP[0], shopQuantity="1", mail={}, mailOff=null, mailReady=false, mailError=false;
   function writeGuest(s) {
     localStorage.setItem(localKey,JSON.stringify(s));
     current=s;
@@ -236,10 +243,25 @@ const research = (() => {
     $("mailOpen").setAttribute("aria-label",unread?"우편함 · "+unread+"건":"우편함");
     $("bagOpen").title=ITEMS[s.ball].name+" 선택 중";
   }
+  // The pixel font's % glyph is raised; use a normal baseline for only that glyph.
+  function descriptionLine(cls,text){
+    const node=el("p",cls);
+    for(const part of text.split(/(%)/))node.append(part==="%"?el("span","researchPercent",part):document.createTextNode(part));
+    return node;
+  }
+  function itemDescription(item){
+    const wrapper=el("div","itemDescription");
+    wrapper.append(descriptionLine("itemFlavor",item.description),descriptionLine("itemEffect",item.effect));
+    return wrapper;
+  }
+  function stockBadge(s,key){
+    return el("span","researchCount inventoryCount",key==="basic"?"무제한":"보유 "+fmt(qty(s,key))+"개");
+  }
   function itemCard(key,s){
     const item=ITEMS[key],card=el("article","researchItem"),icon=img(key),info=el("div","researchItemInfo");
-    info.append(el("strong","",item.name),el("small","",item.description));
-    info.append(el("span","researchCount",key==="basic"?"무제한":fmt(qty(s,key))+"개 보유"));
+    const heading=el("div","inventoryHeading");
+    heading.append(el("strong","",item.name),stockBadge(s,key));
+    info.append(heading,itemDescription(item));
     card.append(icon,info);
     if(BALLS.includes(key)){
       card.append(btn(s.ball===key?"선택됨":"선택",()=>mutate({kind:"ball",item:key}),blocked()||(key!=="basic"&&!qty(s,key))||s.ball===key));
@@ -259,17 +281,53 @@ const research = (() => {
       const item=ITEMS[k],row=el("button","shopRow");
       row.type="button";row.setAttribute("role","option");row.setAttribute("aria-selected",String(shopChoice===k));row.dataset.item=k;
       row.append(img(k),el("span","shopItemName",item.name),el("strong","shopPrice",fmt(item.price)+" RP"));
-      row.onclick=()=>{shopChoice=k;render();$("researchContent").querySelector('[data-item="'+k+'"]')?.focus({preventScroll:true});};
-      row.onkeydown=e=>{if(!["ArrowDown","ArrowUp"].includes(e.key))return;e.preventDefault();shopChoice=SHOP[(SHOP.indexOf(k)+(e.key==="ArrowDown"?1:-1)+SHOP.length)%SHOP.length];render();$("researchContent").querySelector('[data-item="'+shopChoice+'"]')?.focus();};
+      row.onclick=()=>{if(shopChoice!==k){shopChoice=k;shopQuantity="1";}render();$("researchContent").querySelector('[data-item="'+k+'"]')?.focus({preventScroll:true});};
+      row.onkeydown=e=>{if(!["ArrowDown","ArrowUp"].includes(e.key))return;e.preventDefault();shopChoice=SHOP[(SHOP.indexOf(k)+(e.key==="ArrowDown"?1:-1)+SHOP.length)%SHOP.length];shopQuantity="1";render();$("researchContent").querySelector('[data-item="'+shopChoice+'"]')?.focus();};
       list.append(row);
     }
     body.append(list);
     const details=el("section","shopDialogue"),heading=el("div","shopSelected");
-    heading.append(img(shopChoice),el("strong","",ITEMS[shopChoice].name),el("span","researchCount","보유 "+fmt(qty(s,shopChoice))+"개"));
-    details.append(heading,el("p","",ITEMS[shopChoice].description));
-    const controls=el("div","shopPurchase");
-    controls.append(el("strong","shopPrice",fmt(ITEMS[shopChoice].price)+" RP"),btn("구매",async()=>{const k=shopChoice;if(await mutate({kind:"buy",item:k}))note(ITEMS[k].name+" 구매 완료");},blocked()||s.points<ITEMS[shopChoice].price));
-    details.append(controls);body.append(details);
+    heading.append(img(shopChoice),el("strong","",ITEMS[shopChoice].name),stockBadge(s,shopChoice));
+    details.append(heading,itemDescription(ITEMS[shopChoice]));
+    const controls=el("div","shopPurchase"),quick=el("div","shopQuick"),checkout=el("div","shopCheckout");
+    const k=shopChoice,price=ITEMS[k].price,limit=maxBuy(s,k),input=el("input","shopQuantity");
+    input.type="number";input.inputMode="numeric";input.min="1";input.max=String(Math.max(1,limit));input.step="1";input.value=shopQuantity;
+    input.setAttribute("aria-label","구매 수량");
+    const total=el("strong","shopPrice shopTotal"),stepper=el("div","shopStepper");
+    const amount=()=>/^\d+$/.test(input.value)&&Number.isSafeInteger(Number(input.value))&&Number(input.value)>0?Number(input.value):0;
+    const purchase=btn("구매",async()=>{
+      const n=amount();
+      if(!n||n>limit)return;
+      const bought=await mutate({kind:"buy",item:k,quantity:n});
+      if(bought){if(shopChoice===k)shopQuantity="1";render();note(ITEMS[k].name+" "+fmt(bought)+"개 구매 완료");}
+    });
+    const setAmount=n=>{input.value=String(Math.max(1,Math.min(Math.max(1,limit),n)));shopQuantity=input.value;refresh();};
+    const delta=d=>setAmount((amount()||1)+d);
+    const changeButton=(label,d,aria)=>{
+      const b=btn(label,()=>delta(d));b.classList.add("shopAdjust");b.setAttribute("aria-label",aria||label);return b;
+    };
+    const minus=changeButton("−", -1,"1개 줄이기"),plus=changeButton("+",1,"1개 늘리기");
+    stepper.append(minus,input,plus);
+    const jumps=[changeButton("−10",-10,"10개 줄이기"),changeButton("−5",-5,"5개 줄이기"),changeButton("+5",5,"5개 늘리기"),changeButton("+10",10,"10개 늘리기")];
+    const max=btn("최대",()=>setAmount(limit));max.classList.add("shopMax");
+    quick.append(...jumps,max);checkout.append(stepper,total,purchase);controls.append(quick,checkout);
+    function refresh(){
+      const n=amount(),locked=blocked(),valid=n>0&&n<=limit;
+      total.textContent=n>0&&Number.isSafeInteger(n*price)?fmt(n*price)+" RP":"— RP";
+      total.classList.toggle("insufficient",!!n&&!valid);
+      purchase.disabled=locked||!valid;
+      minus.disabled=locked||n<=1;plus.disabled=locked||limit<=n||limit===0;
+      jumps.forEach((b,i)=>b.disabled=locked||(i<2?n<=1:limit<=n||!limit));
+      max.disabled=locked||limit===0||n===limit;
+      input.disabled=locked;
+      input.setAttribute("aria-invalid",String(!valid&&limit>0));
+    }
+    input.addEventListener("input",()=>{shopQuantity=input.value;refresh();});
+    input.addEventListener("keydown",e=>{
+      if(e.key==="Enter"){e.preventDefault();if(!purchase.disabled)purchase.click();}
+      else if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();delta(e.key==="ArrowUp"?1:-1);}
+    });
+    refresh();details.append(controls);body.append(details);
   }
   function claimNotice(r){if(r)note([r.points?"+"+fmt(r.points)+" RP":"",r.master?"마스터볼 "+r.master+"개":"",r.titles?"칭호 "+r.titles+"개":""].filter(Boolean).join(" · ")+" 수령 완료");}
   function taskCard(t,s,isDaily){
@@ -311,6 +369,7 @@ const research = (() => {
     const isTask=tab==="daily"||tab==="achievements";
     $("researchTabs").hidden=!isTask;$("researchWallet").hidden=tab==="mail";
     $("researchSync").textContent=error||(account?(ready?(online?"계정 동기화":"오프라인 · 연결 필요"):"불러오는 중…"):"기기 저장");
+    $("researchSync").hidden=tab==="shop"&&ready&&online&&!error;
     const body=$("researchContent");body.replaceChildren();
     for(const b of $("researchTabs").children)b.setAttribute("aria-selected",String(b.dataset.tab===tab));
     if(tab==="shop")shop(s,body);
@@ -328,7 +387,7 @@ const research = (() => {
       for(const t of list)body.append(taskCard(t,s,isDaily));
     }
   }
-  function open(which){if(busy||cloud?.blocked)return;tab=which;$("researchMessage").hidden=true;if(!$("researchPanel").open)$("researchPanel").showModal();render();}
+  function open(which){if(busy||cloud?.blocked)return;if(which==="shop")shopQuantity="1";tab=which;$("researchMessage").hidden=true;if(!$("researchPanel").open)$("researchPanel").showModal();render();}
   for(const [id,which] of [["shopOpen","shop"],["bagOpen","bag"],["tasksOpen","daily"],["mailOpen","mail"]])$(id).onclick=()=>open(which);
   $("researchClose").onclick=()=> $("researchPanel").close();
   for(const b of $("researchTabs").children)b.onclick=()=>{tab=b.dataset.tab;render();};
