@@ -358,11 +358,23 @@
   $("infoPane").addEventListener("activate", prepareGoogle);
   $("accountClose").onclick = () => panel.close();
   merge.onclick = () => upload(session, true);
+  let adminOff;
   async function switchUser(user) {
     const version = ++generation;
     while (busy) await wait(100);
     if (version !== generation) return;
     restoring = false;
+    adminOff?.();
+    $("adminLink").hidden = true;
+    if (user) {
+      const uid = user.uid;
+      adminOff = api.onValue(api.ref(db, "admins/" + uid), snap => {
+        if (generation === version) $("adminLink").hidden = snap.val() !== true;
+      }, () => { if (generation === version) $("adminLink").hidden = true; });
+      const entry = {lastSeen: api.serverTimestamp()};
+      if (user.email && user.emailVerified) entry.email = user.email;
+      api.update(api.ref(db, "userDirectory/" + uid), entry).catch(() => {});
+    }
     try {
       localStorage.todayKantoSignedIn = user ? "1" : "0";
     } catch {}

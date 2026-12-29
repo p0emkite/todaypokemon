@@ -82,7 +82,7 @@ const research = (() => {
     const points=Number.isSafeInteger(m.points)&&m.points>=0&&m.points<=1000000?m.points:0;
     const items={};
     for(const k of Object.keys(ITEMS))if(k!=="basic"&&Number.isSafeInteger(m.items?.[k])&&m.items[k]>0&&m.items[k]<=10000)items[k]=m.items[k];
-    return {title:m.title,message:typeof m.message==="string"?m.message.slice(0,1000):"",points,items,createdAt:Number(m.createdAt)||0};
+    return {title:m.title,kind:m.kind==="notice"?"notice":m.kind==="message"?"message":"reward",message:typeof m.message==="string"?m.message.slice(0,1000):"",points,items,createdAt:Number(m.createdAt)||0};
   }
   // Returns undefined on rejected actions; all validation is repeated on retry.
   function reduce(raw, seen, action, today=day()) {
@@ -144,10 +144,22 @@ const research = (() => {
       }
       case "mail": {
         const m=validMail(action.mail),key=action.key;
-        if(!m || !/^[A-Za-z0-9_-]{1,100}$/.test(key)||s.mailClaimed[key])return;
+        if(!m || !/^[A-Za-z0-9_-]{1,100}$/.test(key)||s.mailClaimed[key] || s.points+m.points>1000000000 || Object.entries(m.items).some(([k,n])=>qty(s,k)+n>STOCK_LIMIT))return;
         s.mailClaimed[key]=true;s.points+=m.points;
         for(const [k,n] of Object.entries(m.items))s.stock[k]=qty(s,k)+n;
         value=m;break;
+      }
+      case "mailAll": {
+        let count=0;
+        for(const [key,raw] of Object.entries(action.mail||{})){
+          const m=validMail(raw);
+          if(!m||!/^[A-Za-z0-9_-]{1,100}$/.test(key)||s.mailClaimed[key]||s.points+m.points>1000000000||Object.entries(m.items).some(([k,n])=>qty(s,k)+n>STOCK_LIMIT))continue;
+          s.mailClaimed[key]=true;s.points+=m.points;
+          for(const [k,n] of Object.entries(m.items))s.stock[k]=qty(s,k)+n;
+          count++;
+        }
+        if(!count)return;
+        value=count;break;
       }
       default:return;
     }
@@ -348,15 +360,18 @@ const research = (() => {
     if(mailError||!mailReady){body.append(el("p","mailEmpty",mailError?"우편함 연결 실패":"우편함 불러오는 중…"));return;}
     const entries=Object.entries(mail).map(([k,v])=>[k,validMail(v)]).filter(([k,m])=>m&&/^[A-Za-z0-9_-]{1,100}$/.test(k)).sort((a,b)=>b[1].createdAt-a[1].createdAt);
     if(!entries.length){body.append(el("p","mailEmpty","받은 우편이 없습니다."));return;}
+    if(entries.some(([key])=>!s.mailClaimed[key])){
+      body.append(btn("모두 받기 / 확인",async()=>{const n=await mutate({kind:"mailAll",mail});if(n)note(n+"건 우편 처리 완료");},blocked()));
+    }
     for(const [key,m] of entries){
-      const card=el("article","researchMail");card.append(el("strong","",m.title));
+      const card=el("article","researchMail");card.append(el("small","mailDate",m.kind==="notice"?"공지사항 · 운영팀":m.kind==="message"?"메시지 · 운영팀":"보상 · 운영팀"),el("strong","",m.title));
       if(m.message)card.append(el("p","",m.message));
       if(m.createdAt>0&&m.createdAt<8640000000000000)card.append(el("small","mailDate",new Intl.DateTimeFormat("ko-KR",{dateStyle:"medium",timeZone:"Asia/Seoul"}).format(new Date(m.createdAt))));
       const rewards=el("div","mailRewards");
       if(m.points)rewards.append(el("span","researchCount","+"+fmt(m.points)+" RP"));
       for(const [k,n] of Object.entries(m.items)){const tag=el("span","mailItem");tag.append(img(k),el("span","",ITEMS[k].name+" ×"+n));rewards.append(tag);}
       if(rewards.childElementCount)card.append(rewards);
-      card.append(btn(s.mailClaimed[key]?"수령 완료":rewards.childElementCount?"보상 수령":"확인",async()=>{if(await mutate({kind:"mail",key,mail:mail[key]}))note("우편 수령 완료");},blocked()||!!s.mailClaimed[key]));body.append(card);
+      card.append(btn(s.mailClaimed[key]?(rewards.childElementCount?"수령 완료":"확인 완료"):rewards.childElementCount?"보상 수령":"확인",async()=>{if(await mutate({kind:"mail",key,mail:mail[key]}))note("우편 수령 완료");},blocked()||!!s.mailClaimed[key]));body.append(card);
     }
   }
   const labels={bag:"가방",shop:"상점",daily:"연구 과제",achievements:"업적",mail:"우편함"};

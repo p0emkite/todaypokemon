@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>운영자 센터 | 오늘의 포켓몬은?</title>
+<link rel="stylesheet" href="admin.css?v=39">
+<link rel="icon" href="assets/ball.webp">
+</head>
+<body>
+<header class="top"><div class="brand"><img src="assets/ball.webp" alt=""><div><small>TODAY'S POKEMON</small><strong>운영자 센터</strong></div></div><a href="index.html">게임으로 돌아가기 ↗</a></header>
+<main>
+<section id="gate" class="gate" role="status"><h1>관리자 권한 확인 중</h1><p>계정에 연결하고 있습니다.</p></section>
+<div id="dashboard" hidden>
+  <div class="heading"><div><h1>운영 대시보드</h1><p id="adminIdentity"></p></div><button id="refresh" class="secondary">새로고침</button></div>
+  <div class="stats">
+    <div><span>게임 등록 유저</span><strong id="userCount">—</strong></div>
+    <div><span>오늘 게임 접속</span><strong id="activeCount">—</strong></div>
+    <div><span>전체 도감 수집</span><strong id="totalCaught">—</strong></div>
+    <div><span>발송 기록</span><strong id="sentCount">—</strong></div>
+  </div>
+  <div class="layout">
+    <section class="panel"><div class="panel-head"><div><h2>유저 관리</h2><p>보상이나 메시지를 보낼 대상을 선택하세요.</p></div><button id="selectAll" class="secondary small">전체 선택</button></div>
+      <label class="search"><span>유저 검색</span><input id="search" placeholder="닉네임 / 이메일 / UID"></label>
+      <div id="selectionInfo" class="selection">0명 선택</div>
+      <div id="users" class="users"></div>
+      <p class="note">게임 데이터가 생성된 계정 기준입니다. 인증만 하고 게임 데이터를 생성하지 않은 계정은 누락될 수 있습니다.</p>
+    </section>
+    <section class="panel"><div class="panel-head"><div><h2>우편 발송</h2><p>보상, 메시지, 공지를 유저 우편함으로 전달합니다.</p></div></div>
+      <form id="compose">
+        <label>수신 대상<select id="scope"><option value="selected">선택한 유저</option><option value="all">전체 등록 유저</option></select></label>
+        <label>유형<select id="kind"><option value="reward">아이템 / RP 보상</option><option value="message">메시지</option><option value="notice">공지사항</option></select></label>
+        <label>제목<input id="subject" maxlength="100" required placeholder="예: 업데이트 기념 선물"></label>
+        <label>내용<textarea id="message" maxlength="1000" rows="4" placeholder="유저에게 전달할 내용"></textarea></label>
+        <div id="rewards"><label>연구 포인트 (RP)<input id="points" type="number" min="0" max="1000000" step="1" value="0"></label><div class="reward-title">첨부 아이템</div><div id="itemInputs" class="items"></div></div>
+        <div id="preview" class="preview" aria-live="polite"></div>
+        <button class="primary" id="send" type="submit">발송 확인</button>
+        <p id="status" role="status"></p>
+      </form>
+    </section>
+    <section class="panel history"><h2>운영 기록</h2><p>최근 50개 발송 기록</p><div id="history"></div></section>
+  </div>
+</div>
+</main>
+<dialog id="confirmDialog"><h2>우편을 발송할까요?</h2><p id="confirmText"></p><div id="confirmDetails"></div><div class="actions"><button class="secondary" id="cancel">취소</button><button class="primary" id="confirm">발송</button></div></dialog>
+<dialog id="detailDialog"><div class="panel-head"><h2>유저 상세</h2><button id="detailClose" class="secondary small">닫기</button></div><div id="detailBody"></div></dialog>
+<script type="module" src="admin.js?v=39"></script>
+</body></html>
