@@ -827,7 +827,7 @@
 /* The Johto edition is a separate, vertically hinged field terminal.
    The warm copper shell, dark optics and yellow-green LCD are inspired
    by the uploaded hardware reference; the game controls remain our own. */
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) {
+#dex[data-gen="johto"] {
   --ink: #3e2426;
   --red: #bc6357;
   --edge: #713932;
@@ -836,12 +836,12 @@
   scrollbar-width: thin;
   scrollbar-color: #dca395 #15283c;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"])[open] {
+#dex[data-gen="johto"][open] {
   grid-template-columns: 100%;
   align-items: start;
   justify-items: stretch;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) :is(.reader, .panel, .hinge) {
+#dex[data-gen="johto"] :is(.reader, .panel, .hinge) {
   width: 100%;
   height: auto;
   container-type: normal;
@@ -849,23 +849,23 @@
   border: 3px solid #482b2e;
   box-shadow: inset 0 0 0 2px #ffd0be8c, inset 0 -5px #8c4541, 0 5px #512a2c;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .reader,
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .reader.many-habitats {
+#dex[data-gen="johto"] .reader,
+#dex[data-gen="johto"] .reader.many-habitats {
   position: relative;
   display: block;
   padding: 7cqw 7cqw 2.7cqw;
   border-radius: 3cqw 3cqw 1cqw 1cqw;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown {
+#dex[data-gen="johto"] .crown {
   inset: 0 0 auto;
   height: 6.4cqw;
   justify-content: center;
   align-items: center;
   padding: 0;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown::before,
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown::after { display: none; }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown i {
+#dex[data-gen="johto"] .crown::before,
+#dex[data-gen="johto"] .crown::after { display: none; }
+#dex[data-gen="johto"] .crown i {
   width: 7.8cqw;
   height: 5.4cqw;
   margin: 0;
@@ -874,23 +874,23 @@
   box-shadow: 0 2px #844039, inset 0 1px #858189;
   border-radius: 50% 50% 40% 40%;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown b {
+#dex[data-gen="johto"] .crown b {
   width: 1.3cqw;
   height: 1.3cqw;
   border: 1px solid #4c322d;
   background: radial-gradient(circle at 40% 30%,#b8e6fa,#287eaa 50%,#0b3a63);
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown b:nth-child(3),
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown b:nth-child(4){display:none}
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .bezel {
+#dex[data-gen="johto"] .crown b:nth-child(3),
+#dex[data-gen="johto"] .crown b:nth-child(4){display:none}
+#dex[data-gen="johto"] .bezel {
   background: linear-gradient(135deg,#4c4849,#292d34);
   padding: 2cqw 2.1cqw .4cqw;
   border: 2px solid #352023;
   border-radius: 1.8cqw;
   box-shadow: inset 0 2px #7f7270,0 3px #733e37;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .bezel:before {display:none}
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .monitor {
+#dex[data-gen="johto"] .bezel:before {display:none}
+#dex[data-gen="johto"] .monitor {
   background: linear-gradient(#b1cdbb22 1px,transparent 1px),
     linear-gradient(90deg,#b1cdbb22 1px,transparent 1px),
     radial-gradient(#e8f5d3,#b1c8a8);
@@ -899,49 +899,49 @@
   border-radius: 0.9cqw;
   box-shadow: inset 0 0 0 2px #708c77;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .label {
+#dex[data-gen="johto"] .label {
   height: max(3.8cqw,25px);
   padding-inline: 2cqw;
   font-size: clamp(11px,1.85cqw,14px);
   background:#293f37;
   color:#edf9d8;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .label:last-child {
+#dex[data-gen="johto"] .label:last-child {
   background:#dbe7c4;
   color:#334c32;
   border-top:1px solid #7b916a;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .label strong {font-size:clamp(13px,2.3cqw,18px)}
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) #portrait {
+#dex[data-gen="johto"] .label strong {font-size:clamp(13px,2.3cqw,18px)}
+#dex[data-gen="johto"] #portrait {
   width: 23cqw;
   height: 23cqw;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) #habitat {
+#dex[data-gen="johto"] #habitat {
   background:#23372f;
   border-color:#1f2327;
   border-radius:5px;
   padding: 5px 7px;
   font-size:clamp(10px,1.8cqw,13px);
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .habitatButton {
+#dex[data-gen="johto"] .habitatButton {
   font-size:clamp(10px,1.6cqw,12px);
   padding:4px 6px;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) #habitat.all-regions .habitatButton {
+#dex[data-gen="johto"] #habitat.all-regions .habitatButton {
   font-size: clamp(10px,1.65cqw,12px);
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .vents {
+#dex[data-gen="johto"] .vents {
   height: 4cqw;
   color:#ccb2a9;
   font-size:clamp(8px,1.4cqw,10px);
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .vents i {
+#dex[data-gen="johto"] .vents i {
   border:1px solid #14212a;
   background:radial-gradient(circle at 32% 27%,#f4ffff,#37b8ff 25%,#0c476c 65%);
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .vents b,
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .pager i {opacity:.6;}
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .hinge {
+#dex[data-gen="johto"] .vents b,
+#dex[data-gen="johto"] .pager i {opacity:.6;}
+#dex[data-gen="johto"] .hinge {
   width: 94%;
   justify-self:center;
   height:3.2cqw;
@@ -949,13 +949,13 @@
   border-radius:1cqw;
   background:linear-gradient(#7d413b,#dc9384 30%,#eab0a0 43%,#a95b51 65%,#733a35);
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .hinge::before {
+#dex[data-gen="johto"] .hinge::before {
   inset:0 12%;
   border-inline:2px solid #582d2d;
   border-block:0;
   box-shadow:none;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .panel {
+#dex[data-gen="johto"] .panel {
   display:grid;
   grid-template-columns:minmax(0,1fr) 26%;
   grid-template-areas:"summary summary" "deck controls" "pager controls" "readouts readouts";
@@ -963,34 +963,34 @@
   padding:3cqw 4cqw;
   border-radius:1cqw 1cqw 4cqw 4cqw;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) #summary { grid-area:summary; background:#49352c; border-color:#462d2a; padding:3px; gap:3px; }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) #summary button {background:#675343;color:#ffffe0;font-size:clamp(11px,1.8cqw,13px);padding:5px 2px;}
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) #summary [aria-pressed="true"] {background:#c6d194;color:#334628;box-shadow:inset 0 0 0 1px #eef3c7;}
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) #summary strong {font-size:clamp(15px,3cqw,23px);margin:2px 0;}
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) #summary small {font-size:clamp(9px,1.45cqw,12px)}
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) #summary progress {height:5px;margin:3px auto;accent-color:#8ba34f}
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .deck {grid-area:deck;}
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) #grid {
+#dex[data-gen="johto"] #summary { grid-area:summary; background:#49352c; border-color:#462d2a; padding:3px; gap:3px; }
+#dex[data-gen="johto"] #summary button {background:#675343;color:#ffffe0;font-size:clamp(11px,1.8cqw,13px);padding:5px 2px;}
+#dex[data-gen="johto"] #summary [aria-pressed="true"] {background:#c6d194;color:#334628;box-shadow:inset 0 0 0 1px #eef3c7;}
+#dex[data-gen="johto"] #summary strong {font-size:clamp(15px,3cqw,23px);margin:2px 0;}
+#dex[data-gen="johto"] #summary small {font-size:clamp(9px,1.45cqw,12px)}
+#dex[data-gen="johto"] #summary progress {height:5px;margin:3px auto;accent-color:#8ba34f}
+#dex[data-gen="johto"] .deck {grid-area:deck;}
+#dex[data-gen="johto"] #grid {
   background:#544235;
   border: 2px solid #4b2c28;
   border-radius:6px;
   grid-template-rows:repeat(2,10.1cqw);
   gap:2px;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) #grid button {
+#dex[data-gen="johto"] #grid button {
   background:linear-gradient(#ecf1c4,#c0ce91);
   box-shadow:inset 0 1px #ffffed,inset 0 -2px #91a25f;
   color:#253826;
   border-radius:3px;
   font-size:clamp(10px,1.7cqw,12px);
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) #grid button[aria-pressed="true"] {
+#dex[data-gen="johto"] #grid button[aria-pressed="true"] {
   background:#ffda71;
   box-shadow:inset 0 0 0 2px #d79135;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) #grid .thumb {width:7.1cqw;}
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) #notice {font-size:clamp(11px,1.8cqw,14px);}
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .controls {
+#dex[data-gen="johto"] #grid .thumb {width:7.1cqw;}
+#dex[data-gen="johto"] #notice {font-size:clamp(11px,1.8cqw,14px);}
+#dex[data-gen="johto"] .controls {
   grid-area:controls;
   height:auto;
   margin:0;
@@ -999,7 +999,7 @@
   justify-content:center;
   gap:2cqw;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .meter {
+#dex[data-gen="johto"] .meter {
   width:100%;
   flex:none;
   background:#d6d896;
@@ -1010,14 +1010,14 @@
   line-height:1.6;
   padding:5px 2px;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .pad {
+#dex[data-gen="johto"] .pad {
   grid-template-columns:repeat(3,4.2cqw);
   grid-template-rows:repeat(3,4.2cqw);
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .pad button,
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .pad:before {background:#343038;color:#c3c2bd;}
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .pager {grid-area:pager;gap:4px;}
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .pager button {
+#dex[data-gen="johto"] .pad button,
+#dex[data-gen="johto"] .pad:before {background:#343038;color:#c3c2bd;}
+#dex[data-gen="johto"] .pager {grid-area:pager;gap:4px;}
+#dex[data-gen="johto"] .pager button {
   width:6cqw;
   height:4.6cqw;
   min-height:22px;
@@ -1026,7 +1026,7 @@
   border:1px solid #4b2625;
   color:#eee7dc;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .pager b {
+#dex[data-gen="johto"] .pager b {
   display:block;
   width:4.2cqw;
   height:4.2cqw;
@@ -1035,9 +1035,9 @@
   border:1px solid #48242b;
   box-shadow:0 2px #85453f;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .pager output {font-size:clamp(11px,1.9cqw,14px);padding:4px 8px;background:#383d2b;color:#f6f7c3;}
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .readouts {grid-area:readouts;gap:8px;}
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .readouts span {
+#dex[data-gen="johto"] .pager output {font-size:clamp(11px,1.9cqw,14px);padding:4px 8px;background:#383d2b;color:#f6f7c3;}
+#dex[data-gen="johto"] .readouts {grid-area:readouts;gap:8px;}
+#dex[data-gen="johto"] .readouts span {
   width:50%;
   font-size:clamp(11px,1.9cqw,14px);
   padding:5px 0;
@@ -1045,31 +1045,31 @@
   color:#ffe5bb;
   border:1px solid #432f29;
 }
-#dex:is([data-gen="johto"],[data-gen="hoenn"]) .exit {background:#a94e48;border-color:#482b2e;}
+#dex[data-gen="johto"] .exit {background:#a94e48;border-color:#482b2e;}
 @media (max-width:700px) and (orientation:portrait) {
-  #dex:is([data-gen="johto"],[data-gen="hoenn"]) {width:min(95vw,480px);}
-  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .reader,
-  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .reader.many-habitats {padding:9cqw 4cqw 3cqw;}
-  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown {height:8.4cqw;}
-  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown i {width:10cqw;height:7.2cqw;}
-  #dex:is([data-gen="johto"],[data-gen="hoenn"]) #portrait {width:33cqw;height:33cqw;}
-  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .panel {
+  #dex[data-gen="johto"] {width:min(95vw,480px);}
+  #dex[data-gen="johto"] .reader,
+  #dex[data-gen="johto"] .reader.many-habitats {padding:9cqw 4cqw 3cqw;}
+  #dex[data-gen="johto"] .crown {height:8.4cqw;}
+  #dex[data-gen="johto"] .crown i {width:10cqw;height:7.2cqw;}
+  #dex[data-gen="johto"] #portrait {width:33cqw;height:33cqw;}
+  #dex[data-gen="johto"] .panel {
     grid-template-columns:1fr;
     grid-template-areas:"summary" "deck" "pager" "controls" "readouts";
     gap:2.6cqw;
   }
-  #dex:is([data-gen="johto"],[data-gen="hoenn"]) #grid {grid-template-rows:repeat(2,16.5cqw);}
-  #dex:is([data-gen="johto"],[data-gen="hoenn"]) #grid .thumb {width:12cqw;}
-  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .controls {flex-direction:row;}
-  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .meter {flex:1;font-size:12px;}
-  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .pad {
+  #dex[data-gen="johto"] #grid {grid-template-rows:repeat(2,16.5cqw);}
+  #dex[data-gen="johto"] #grid .thumb {width:12cqw;}
+  #dex[data-gen="johto"] .controls {flex-direction:row;}
+  #dex[data-gen="johto"] .meter {flex:1;font-size:12px;}
+  #dex[data-gen="johto"] .pad {
     grid-template-columns:repeat(3,6.2cqw);
     grid-template-rows:repeat(3,6.2cqw);
   }
-  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .pager button {width:11cqw;height:7cqw;min-height:28px;}
-  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .pager b {width:6cqw;height:6cqw;}
-  #dex:is([data-gen="johto"],[data-gen="hoenn"]) #habitat.all-regions .habitatButton {padding:3px;}
-  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .vents {height:5cqw;}
+  #dex[data-gen="johto"] .pager button {width:11cqw;height:7cqw;min-height:28px;}
+  #dex[data-gen="johto"] .pager b {width:6cqw;height:6cqw;}
+  #dex[data-gen="johto"] #habitat.all-regions .habitatButton {padding:3px;}
+  #dex[data-gen="johto"] .vents {height:5cqw;}
 }
 
 /* Keep the Kanto direction pad within the reader shell at desktop sizes.
@@ -1143,11 +1143,7 @@
 }
 #dex #percent .completeSuffix{margin-right:.34em}
 
-/* Hoenn field terminal: orange body, forest-green accents, supplied reference art. */
 .hoennDevice{display:none}
-#dex[data-gen="hoenn"] :is(.reader,.panel,.hinge){background:linear-gradient(150deg,#ffc48f,#e78d43 35%,#c85a22);border-color:#673820;box-shadow:inset 0 0 0 2px #ffe0a2b0,inset 0 -5px #a94b22,0 5px #623b2a}
-#dex[data-gen="hoenn"] .crown .hoennDevice{display:block;width:7cqw;height:7cqw;object-fit:contain;position:absolute;right:3cqw;top:.4cqw}
-#dex[data-gen="hoenn"] #summary [aria-pressed="true"]{background:#8cceac;color:#173b2b}
 #dex .dexEditions [data-gen-select="hoenn"][aria-pressed="true"]{background:#ffcc91;color:#66340d;border-color:#ffe9c9}
 #dex .dexEditions{width:min(86%,520px)}
 #dex .dexEditions button{min-width:0}
@@ -1165,3 +1161,221 @@
 @media(max-width:500px){#dex .dexEditions{width:calc(100% - 30px);margin-left:0;margin-right:auto}#dex .dexEditions button{font-size:11px}#dex .dexEditions button span{font-size:9px}#dex .formChoice{font-size:11px}}
 
 #dex #portrait.locked img{filter:brightness(0)!important;opacity:.58}
+
+/* Hoenn — an independent, one-piece field scanner. The specimen screen,
+   indexed collection slots and navigation are all set into one rugged case. */
+#dex[data-gen="hoenn"] {
+  --ink: #292d2d;
+  --red: #e98231;
+  --edge: #925025;
+  width: min(960px, 96vw);
+  max-height: 95dvh;
+  padding: clamp(12px, 2cqw, 18px);
+  border: 4px solid #482b20;
+  border-radius: 30px 30px 48px 48px;
+  background: linear-gradient(155deg, #ffc389 0%, #ef964d 25%, #e77a29 70%, #c65920);
+  box-shadow: inset 0 0 0 2px #ffdbb7, inset 0 -8px #a84921, 0 7px #4f2d22;
+  scrollbar-width: thin;
+  scrollbar-color: #cf6e32 #343c39;
+  color: #20322e;
+}
+#dex[data-gen="hoenn"][open] {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-areas: "editions editions" "bezel summary" "bezel deck" "controls pager" "controls readouts";
+  grid-template-rows: auto auto 1fr auto auto;
+  gap: 10px 14px;
+  align-items: stretch;
+}
+#dex[data-gen="hoenn"] :is(.reader,.panel) { display: contents; }
+#dex[data-gen="hoenn"] :is(.hinge,.crown) { display: none; }
+#dex[data-gen="hoenn"] .dexEditions {
+  grid-area: editions;
+  width: min(calc(100% - 55px), 530px);
+  margin: 0 auto 3px;
+  background: #392923;
+  border: 1px solid #643a26;
+  box-shadow: inset 0 2px 5px #170f0a70;
+  border-radius: 9px;
+}
+#dex[data-gen="hoenn"] .dexEditions button { background: #594039; font-size: clamp(11px, 1.8cqw, 16px); color: #f9e8d5; }
+#dex[data-gen="hoenn"] .dexEditions button[aria-pressed="true"] { background: #fff0d7; color: #823b15; border-color: #fff4de; }
+#dex[data-gen="hoenn"] .exit {
+  top: 14px; right: 14px; width: 39px; height: 39px;
+  background: linear-gradient(#464c49,#232b28); border: 2px solid #161f1b;
+  box-shadow: inset 0 1px #87948a, 0 2px #8c4422;
+  border-radius: 12px;
+}
+#dex[data-gen="hoenn"] .bezel {
+  grid-area: bezel; min-width: 0; padding: 10px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  gap: 6px;
+  border: 2px solid #192a25; border-radius: 20px 7px 7px 20px;
+  background: linear-gradient(125deg,#47514b,#26332e 60%,#182722);
+  box-shadow: inset 0 1px 2px #a4b3a7, 0 3px #8f421d;
+}
+#dex[data-gen="hoenn"] .bezel::before { display: none; }
+#dex[data-gen="hoenn"] .monitor {
+  flex: 1; min-height: 210px;
+  display: grid;
+  grid-template-columns: minmax(0, 55%) minmax(0,45%);
+  grid-template-rows: 1fr 1fr;
+  border-radius: 12px 4px 4px 12px;
+  background: repeating-linear-gradient(0deg,#3b807811 0 1px,transparent 1px 6px),
+    linear-gradient(125deg,#e5f7db,#bddacc 52%,#9dbdb0);
+  border: 3px solid #10271f;
+  box-shadow: inset 0 0 0 1px #ebffe580;
+}
+#dex[data-gen="hoenn"] #portrait {
+  grid-area: 1 / 1 / 3 / 2;
+  width: 100%; height: auto; aspect-ratio: 1;
+  max-height: 245px;
+  padding: 10px; align-self: center;
+  border-radius: 0;
+}
+#dex[data-gen="hoenn"] .monitor .label {
+  grid-area: 1 / 2; align-self: end;
+  height: auto; min-width: 0; padding: 12px 8px 8px;
+  display: flex; align-items: flex-start; flex-direction: column; gap: 6px;
+  background: none; color: #23463d; border-left: 1px solid #608e7d80;
+  font-size: clamp(12px,1.7cqw,16px);
+}
+#dex[data-gen="hoenn"] .monitor .label:last-child {
+  grid-area: 2 / 2; align-self: start; justify-content: flex-start; gap: 4px;
+  height: auto; padding: 8px; background: none; border-top: 1px solid #719b8a;
+  color: #26463e;
+}
+#dex[data-gen="hoenn"] #serial { font: 800 clamp(17px,2.5cqw,25px)/1.1 monospace!important; color:#153b30; }
+#dex[data-gen="hoenn"] #species { font-size: clamp(18px, 2.8cqw, 26px); line-height: 1.25; overflow-wrap: anywhere; }
+#dex[data-gen="hoenn"] #kind { font-size: clamp(11px,1.6cqw,14px); line-height: 1.4; }
+#dex[data-gen="hoenn"] #dexTypes { flex-wrap: wrap; gap: 3px; }
+#dex[data-gen="hoenn"] #variant { align-self: flex-start; background: #345b4c; color: #f8ffea; border: 1px solid #17372b; border-radius: 5px; padding: 4px 7px; }
+#dex[data-gen="hoenn"] #variant:enabled { background: #ffde7e; color: #28362a; }
+#dex[data-gen="hoenn"] #habitat {
+  margin: 0; border: 1px solid #152b22; border-radius: 6px;
+  padding: 8px; background: #162f29; font-size: clamp(11px,1.5cqw,13px);
+}
+#dex[data-gen="hoenn"] .habitatButton {
+  min-height: 25px; font-size: clamp(10px,1.4cqw,13px);
+  padding: 4px 7px; border-radius: 4px;
+}
+#dex[data-gen="hoenn"] #habitat.all-regions .habitatButton { font-size: clamp(10px,1.4cqw,13px); padding: 4px 2px; }
+#dex[data-gen="hoenn"] #habitatNames { gap: 4px; }
+#dex[data-gen="hoenn"] .vents {
+  height: 24px; padding: 0 5px; color: #d0d9c9; font-size: 10px; letter-spacing: 1.2px;
+}
+#dex[data-gen="hoenn"] .vents i {
+  width: 24px; height: 10px; border: 1px solid #0c2b20; border-radius: 20px;
+  background: radial-gradient(ellipse at 40% 23%,#d4ffc1,#7de675 33%,#157743);
+  box-shadow: 0 0 5px #47b76a66;
+}
+#dex[data-gen="hoenn"] .vents b { width: 32px; height: 12px; background: repeating-linear-gradient(90deg,#141c1a 0 3px,#7e8a7e 3px 4px,transparent 4px 7px); border-radius: 2px; }
+#dex[data-gen="hoenn"] #dexForms {
+  margin: 0; padding: 7px; background: #142b23; border-color: #193f2c;
+}
+#dex[data-gen="hoenn"] #dexForms>strong { color: #d9f1cd; }
+#dex[data-gen="hoenn"] .formChoices { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#dex[data-gen="hoenn"] .formChoice { min-height: 42px; }
+#dex[data-gen="hoenn"] #summary {
+  grid-area: summary; padding: 4px; gap: 4px;
+  background: #343c36; border: 2px solid #24342b; box-shadow: 0 2px #8d492a; border-radius: 7px 18px 7px 7px;
+}
+#dex[data-gen="hoenn"] #summary button {
+  background: #43534b; border: 1px solid #606e60; border-radius: 5px;
+  color: #f0f6e8; font-size: clamp(12px,1.5cqw,14px); padding: 5px 3px 3px;
+}
+#dex[data-gen="hoenn"] #summary button[aria-pressed="true"] {
+  background: #d9e5cd; color: #25412f; border-color: #e8ffe2; box-shadow: none;
+}
+#dex[data-gen="hoenn"] #summary strong { font-size: clamp(17px,2.7cqw,24px); margin: 2px 0; }
+#dex[data-gen="hoenn"] #summary small { font-size: clamp(11px,1.5cqw,14px); }
+#dex[data-gen="hoenn"] #summary progress { width: 84%; height: 5px; margin: 4px auto; accent-color: #47a869; }
+#dex[data-gen="hoenn"] .deck { grid-area: deck; min-width: 0; }
+#dex[data-gen="hoenn"] #grid {
+  height: 100%; min-height: 240px;
+  grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(5,minmax(45px,1fr));
+  background: #25342c; border: 4px solid #26332b; border-radius: 5px 7px 7px 5px;
+  gap: 3px; box-shadow: 0 2px #8d492a;
+}
+#dex[data-gen="hoenn"] #grid button {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 3px 10px; gap: 4px; background: linear-gradient(#f9fbef,#dfe9d8);
+  color: #304c3d; border-radius: 3px; box-shadow: none;
+  font-size: clamp(12px,1.8cqw,16px);
+}
+#dex[data-gen="hoenn"] #grid button.locked { background: #b4c2b6; color: #42564c; }
+#dex[data-gen="hoenn"] #grid button.got { border-right: 5px solid #4caa76; }
+#dex[data-gen="hoenn"] #grid button.rare { border-right: 5px solid #ffce55; }
+#dex[data-gen="hoenn"] #grid button[aria-pressed="true"] {
+  background: #ffdc9c; color: #68421c; box-shadow: inset 0 0 0 2px #c66d27;
+}
+#dex[data-gen="hoenn"] #grid .thumb { width: 42px; flex: none; margin: 0; }
+#dex[data-gen="hoenn"] #notice { padding: 10px 5px; font-size: 13px; }
+#dex[data-gen="hoenn"] .controls {
+  grid-area: controls; height: auto; min-height: 94px; min-width: 0;
+  padding: 7px 9px; margin: 0; gap: 10px;
+  border: 2px solid #8d471e; border-radius: 9px 7px 7px 25px;
+  background: linear-gradient(140deg,#eea16c,#cf652c);
+  box-shadow: inset 0 1px #ffd9b3;
+}
+#dex[data-gen="hoenn"] .meter {
+  min-width: 0; margin: 0; padding: 7px 4px;
+  border: 2px solid #20372b; background: #d5e6c4; color: #264c35;
+  border-radius: 8px; box-shadow: inset 0 2px 3px #647e5155;
+  font-size: clamp(11px,1.65cqw,15px);
+}
+#dex[data-gen="hoenn"] .pad {
+  flex: none; padding: 5px; border-radius: 50%;
+  grid-template-columns: repeat(3,28px); grid-template-rows: repeat(3,28px);
+  background: linear-gradient(145deg,#e4e9df,#7c8880);
+  border: 2px solid #292f2a; filter: drop-shadow(0 2px #72391f);
+}
+#dex[data-gen="hoenn"] .pad::before { border-radius: 50%; background: radial-gradient(circle at 34% 25%,#affaa1,#3d9a5b 48%,#235d3d); border: 2px solid #24523a; }
+#dex[data-gen="hoenn"] .pad button { border-radius: 8px; background: #35443b; color: #edf8e8; border: 1px solid #202e27; }
+#dex[data-gen="hoenn"] .pager {
+  grid-area: pager; min-width: 0; gap: 4px;
+  justify-content: space-between;
+}
+#dex[data-gen="hoenn"] .pager b { display: none; }
+#dex[data-gen="hoenn"] .pager button {
+  width: clamp(30px,5.5cqw,49px); height: 35px;
+  border: 1px solid #152e24; background: linear-gradient(#53655a,#293e31);
+  border-radius: 7px; color: #f7faec; box-shadow: 0 2px #743a21;
+}
+#dex[data-gen="hoenn"] .pager output {
+  flex: 1; margin: 0; padding: 8px 3px;
+  background: #293c31; color: #f4f6d6; border-radius: 6px;
+  border: 1px solid #172a1e; font-size: clamp(12px,1.8cqw,16px);
+}
+#dex[data-gen="hoenn"] .readouts { grid-area: readouts; min-width: 0; gap: 5px; }
+#dex[data-gen="hoenn"] .readouts span {
+  flex: 1; width: auto; min-width: 0; font-size: clamp(11px,1.5cqw,14px);
+  padding: 6px 3px; border-radius: 5px; background: #344a38; color: #e3f5d1;
+  border: 1px solid #243b2d;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  #dex[data-gen="hoenn"] { width: min(96vw, 480px); padding: 10px; border-radius: 23px 23px 34px 34px; }
+  #dex[data-gen="hoenn"][open] {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "editions" "bezel" "controls" "summary" "deck" "pager" "readouts";
+    grid-template-rows: repeat(7,auto);
+    gap: 8px;
+  }
+  #dex[data-gen="hoenn"] .dexEditions { width: calc(100% - 39px); margin: 0 auto 0 0; gap: 3px; padding: 3px; }
+  #dex[data-gen="hoenn"] .dexEditions button { font-size: 11px; }
+  #dex[data-gen="hoenn"] .exit { top: 10px; right: 8px; width: 34px; height: 38px; }
+  #dex[data-gen="hoenn"] .bezel { padding: 7px; border-radius: 14px; }
+  #dex[data-gen="hoenn"] .monitor { min-height: 146px; border-radius: 7px; }
+  #dex[data-gen="hoenn"] #portrait { max-height: 168px; padding: 5px; }
+  #dex[data-gen="hoenn"] .monitor .label { padding: 5px; gap: 4px; }
+  #dex[data-gen="hoenn"] .monitor .label:last-child { padding: 7px 5px; }
+  #dex[data-gen="hoenn"] #habitat { padding: 6px; }
+  #dex[data-gen="hoenn"] .vents { height: 18px; }
+  #dex[data-gen="hoenn"] .controls { min-height: 0; padding: 5px; border-radius: 8px 8px 8px 20px; }
+  #dex[data-gen="hoenn"] .pad { grid-template-columns: repeat(3,26px); grid-template-rows: repeat(3,26px); padding: 3px; }
+  #dex[data-gen="hoenn"] .pager button { width: 42px; height: 36px; }
+  #dex[data-gen="hoenn"] #grid { min-height: 0; grid-template-rows: repeat(5,38px); }
+  #dex[data-gen="hoenn"] #grid button { padding: 2px 10px; }
+  #dex[data-gen="hoenn"] #grid .thumb { width: 33px; }
+  #dex[data-gen="hoenn"] #grid button:disabled { min-height: 0; }
+  #dex[data-gen="hoenn"] #summary { border-radius: 7px; }
+}

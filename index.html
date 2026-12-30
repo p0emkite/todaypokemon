@@ -7,9 +7,9 @@
   <link rel="preload" as="fetch" href="audio/click.mp3" crossorigin />
   <link rel="icon" href="assets/ball.webp" /><link
     rel="stylesheet"
-    href="style.css?v=41"
+    href="style.css?v=42"
   />
-  <link rel="stylesheet" href="dex.css?v=41" />
+  <link rel="stylesheet" href="dex.css?v=42" />
   <link rel="stylesheet" href="research.css?v=41" />
   <link
     rel="preload"
@@ -543,6 +543,24 @@
       ><button id="retryCapture" hidden>달콤한꿀 사용</button><button id="action">확인</button>
     </div>
   </dialog>
+  <dialog id="updateNotice" aria-labelledby="updateTitle" aria-describedby="updateIntro" data-release="0.42">
+    <div class="updateBanner">
+      <img src="assets/hoenn-dex.webp" alt="" width="80" height="80">
+      <div><div class="updateVersion">v0.42 · 12월 30일</div>
+        <h2 id="updateTitle">호연 탐험 업데이트!</h2>
+        <p id="updateIntro">새로운 포켓몬과 함께 연구를 시작해 보세요.</p>
+      </div>
+    </div>
+    <div class="updateDetails">
+      <section><h3>호연도감 개방</h3><p>135종 추가! 총 386종의 포켓몬을 만나 보세요. 호연도감은 독립된 단말기 디자인으로 개편되었어요.</p></section>
+      <section><h3>폼별 수집</h3><p>여러 폼을 가진 포켓몬은 각 폼의 포획 여부를 도감에서 확인할 수 있어요.</p></section>
+      <section><h3>주간 과제 · 특별 연구</h3><p>새로운 연구 의뢰를 수행하고 RP와 아이템을 획득하세요.</p></section>
+      <section><h3>파트너 포켓몬</h3><p>잡은 포켓몬을 파트너로 설정하고 함께 탐험하며 친밀도를 쌓아 보세요.</p></section>
+      <section><h3>포획 편의성 개선</h3><p>볼별 보유량과 포획 확률을 표시해요. 달콤한꿀로 재도전할 때도 볼을 다시 선택할 수 있어요.</p></section>
+    </div>
+    <button type="button" id="updateNoticeDone" autofocus>확인</button>
+  </dialog>
+  <script src="update-notice.js?v=42"></script>
   <script src="scene.js?v=24"></script>
   <script src="roster.js?v=41"></script>
   <script src="environment.js?v=30"></script>
@@ -552,7 +570,7 @@
   <script src="palette.js?v=10"></script>
   <script src="johto-art.js?v=26"></script>
   <script src="hoenn-art.js?v=41"></script>
-  <script src="game.js?v=41"></script>
+  <script src="game.js?v=42"></script>
   <script src="research.js?v=41"></script>
   <script src="social.js?v=32"></script>
   <script src="cloud.js?v=41"></script>

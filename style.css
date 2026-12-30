@@ -1758,3 +1758,42 @@ main[data-weather="wind"] .weatherParticles i {
 .partnerActions{display:flex;gap:7px;margin-top:9px}
 .partnerActions button{font-size:12px;padding:7px 9px}
 @media(max-width:720px){#partnerChip{position:relative;left:auto;bottom:auto;align-self:center;margin-top:6px}#partnerArt{height:42px;width:42px}#partnerChip strong{font-size:13px}}
+
+/* A versioned, one-time release notice. */
+#updateNotice {
+  width: min(500px, 94vw);
+  max-height: 90dvh;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid #2d3e37;
+  border-radius: 20px;
+  background: #fcfaf3;
+  color: #24332c;
+  box-shadow: 0 5px #2d3e37,0 14px 50px #061a3155;
+}
+#updateNotice[open]{display:flex;flex-direction:column}
+#updateNotice .updateBanner {
+  display:flex;align-items:center;gap:12px;flex:none;padding:16px;
+  color:#fffdf5;background:linear-gradient(120deg,#513328,#9e4b28 60%,#c96732);
+  border-bottom:3px solid #e5aa6a;
+}
+#updateNotice .updateBanner img{width:72px;height:72px;object-fit:contain;flex:none}
+#updateNotice .updateVersion{font:700 12px/1.4 system-ui,sans-serif!important;color:#ffdeb9}
+#updateNotice h2{font-size:22px;line-height:1.35;margin:4px 0}
+#updateNotice .updateBanner p{margin:0;color:#fff3dd;font-size:13px;line-height:1.5}
+#updateNotice .updateDetails{overflow-y:auto;min-height:0;padding:0 18px;overscroll-behavior:contain}
+#updateNotice section{padding:11px 0;border-bottom:1px solid #ddded2}
+#updateNotice section:last-child{border-bottom:0}
+#updateNotice section h3{font-size:15px;color:#214e37;margin:0 0 4px}
+#updateNotice section p{font-size:13px;line-height:1.55;font-weight:400;margin:0;color:#47544b}
+#updateNoticeDone{
+  flex:none;margin:10px 16px 15px;padding:12px;width:calc(100% - 32px);
+  background:#326849;color:#fff;border:2px solid #224e37;box-shadow:0 3px #224e37;font-size:16px;border-radius:10px
+}
+@media(max-width:460px){
+  #updateNotice .updateBanner{padding:12px;gap:8px}
+  #updateNotice .updateBanner img{width:56px;height:64px}
+  #updateNotice h2{font-size:19px}
+  #updateNotice .updateDetails{padding:0 13px}
+  #updateNotice section{padding:9px 0}
+}

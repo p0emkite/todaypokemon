@@ -115,7 +115,12 @@ const dexPanel = dexDialog.querySelector(".panel");
 const dexControls = dexReader.querySelector(".controls");
 function setDexGeneration(gen) {
   dexGen = dexGenerations[gen] ? gen : "kanto";
-  const johto = dexGen !== "kanto";
+  const johto = dexGen === "johto";
+  // Hoenn uses two columns rather than the other editions’ five.
+  const rowStep = dexGen === "hoenn" ? 2 : 5;
+  const padButtons = dexControls.querySelectorAll("[data-step]");
+  padButtons[0].dataset.step = -rowStep;
+  padButtons[3].dataset.step = rowStep;
   dexDialog.dataset.gen = dexGen;
   dexDialog.setAttribute("aria-label", dexGenerations[dexGen].name);
   $("dexEdition").textContent = dexGenerations[dexGen].label;
@@ -385,7 +390,8 @@ $("variant").onclick = () => {
 for (const b of document.querySelectorAll("[data-step]"))
   b.onclick = () => choose(selected + Number(b.dataset.step));
 $("dex").addEventListener("keydown", (e) => {
-  const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -5, ArrowDown: 5 }[
+  const rowStep = dexGen === "hoenn" ? 2 : 5;
+  const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -rowStep, ArrowDown: rowStep }[
     e.key
   ];
   if (delta) {
@@ -736,7 +742,7 @@ async function revealDitto(target, shiny) {
   $("art").classList.remove("revealing");
 }
 async function spin(preview = false) {
-  if (busy || $("dex").open || $("account").open || $("researchPanel").open) return;
+  if (busy || $("dex").open || $("account").open || $("researchPanel").open || $("updateNotice")?.open) return;
   if (!preview && cloud?.blocked) {
     $("profile").click();
     return;
@@ -880,6 +886,7 @@ document.addEventListener("keydown", (e) => {
     !$("dex").open &&
     !$("result").open &&
     !$("researchPanel").open &&
+    !$("updateNotice")?.open &&
     e.target.tagName !== "SELECT" &&
     !e.repeat
   ) {
