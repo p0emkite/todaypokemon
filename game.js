@@ -113,6 +113,13 @@ const dexDialog = $("dex");
 const dexReader = dexDialog.querySelector(".reader");
 const dexPanel = dexDialog.querySelector(".panel");
 const dexControls = dexReader.querySelector(".controls");
+const dexBezel = dexReader.querySelector(".bezel");
+const dexPanelParts = [...dexPanel.children];
+const hoennCase = dexDialog.querySelector(".hoennCase");
+const hoennDisplay = hoennCase.querySelector(".hoennDisplay");
+const hoennConsole = hoennCase.querySelector(".hoennConsole");
+let layoutGeneration;
+
 function setDexGeneration(gen) {
   dexGen = dexGenerations[gen] ? gen : "kanto";
   const johto = dexGen === "johto";
@@ -126,8 +133,23 @@ function setDexGeneration(gen) {
   $("dexEdition").textContent = dexGenerations[dexGen].label;
   for (const button of document.querySelectorAll("[data-gen-select]"))
     button.setAttribute("aria-pressed", String(button.dataset.genSelect === dexGen));
-  const controlsHost = johto ? dexPanel : dexReader;
-  if (dexControls.parentElement !== controlsHost) controlsHost.append(dexControls);
+  // Keep one live set of controls and IDs. Restore the original DOM when
+  // switching back to Kanto or Johto, including its original tab order.
+  if (layoutGeneration !== dexGen) {
+    if (dexGen === "hoenn") {
+      const [summary, deck, pager, readouts] = dexPanelParts;
+      hoennDisplay.append(dexBezel, summary, deck, readouts);
+      hoennConsole.append(dexControls, pager);
+      hoennCase.hidden = false;
+    } else {
+      hoennCase.hidden = true;
+      dexReader.append(dexBezel);
+      dexPanel.append(...dexPanelParts);
+      const controlsHost = johto ? dexPanel : dexReader;
+      controlsHost.append(dexControls);
+    }
+    layoutGeneration = dexGen;
+  }
 }
 const url = (id) => "assets/" + pad(id) + ".webp";
 const hits = (d) => {
