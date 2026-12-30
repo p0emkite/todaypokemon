@@ -441,3 +441,12 @@ header > nav > button.researchNav{display:inline-flex;align-items:center;justify
   }
   main > #startMusic[hidden] {display:block;visibility:hidden;pointer-events:none}
 }
+
+#researchTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#result .ballChoice{aspect-ratio:auto;min-height:112px;gap:2px;padding:7px 3px}
+#result .ballChoice img{width:48px;max-width:95%;height:auto}
+.ballName{font-size:12px;white-space:nowrap}
+.ballChance{color:#11653b;font:800 18px/1.2 system-ui,sans-serif!important}
+.ballStock{font:600 11px/1.2 system-ui,sans-serif!important;color:#42596b;overflow-wrap:anywhere}
+#result .ballChoice.unavailable .ballStock{color:#a23f35}
+@media(max-width:420px){#researchTabs{grid-template-columns:repeat(2,minmax(0,1fr))}#result .ballChoice{min-height:95px;padding:5px 2px}.ballName{font-size:11px}.ballChance{font-size:16px}.ballStock{font-size:10px}.ballOptions{gap:4px}}

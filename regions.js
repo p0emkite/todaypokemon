@@ -20,11 +20,13 @@ const normalizeRegion = (id) =>
   id === "field" ? "grove" : Object.hasOwn(regionById, id) ? id : "lab";
 const DITTO_RATE = 1 / 150;
 const MYTHICAL_RATE = 1 / 300; // Per species; independent of the selected region.
-const GLOBAL_RARES = [150, 151, 251];
+const GLOBAL_RARES = [150, 151, 251, 385, 386];
 const JOHTO_LEGENDS = [243, 244, 245, 249, 250];
+const HOENN_LEGENDS = [377,378,379,380,381,382,383,384];
+const REGIONAL_LEGENDS = [...JOHTO_LEGENDS,...HOENN_LEGENDS];
 const canDisguise = ([id]) =>
   id !== 132 &&
-  ![138, 139, 140, 141, 142, 144, 145, 146, ...GLOBAL_RARES, ...JOHTO_LEGENDS].includes(id);
+  ![138, 139, 140, 141, 142, 144, 145, 146, 345,346,347,348, ...GLOBAL_RARES, ...REGIONAL_LEGENDS].includes(id);
 // Every species can appear in every region; matching either type gives
 // a single 2x weight, not a stacked bonus for dual-type Pokémon.
 function matchesRegion(row, region) {
@@ -41,7 +43,7 @@ function encounterWeight(row, region, weather) {
 // Preserve the regional rarity tiers; matching weather gives a 1.5x
 // bonus here as well. The globally fixed special encounters never change.
 function legendaryRate(row, region, weather) {
-  const peak = row[0] >= 249 ? MYTHICAL_RATE : 1 / 150;
+  const peak = [249,250,382,383,384].includes(row[0]) ? MYTHICAL_RATE : 1 / 150;
   return (matchesRegion(row, region) ? peak : peak / 2) *
     (matchesWeather(row, weather) ? WEATHER_WEIGHT : 1);
 }
@@ -50,7 +52,7 @@ function encounterPool(region, phase, weather, incenseType = null) {
   const key = region.id + ":" + phase + ":" + weather + ":" + (incenseType || "");
   if (!encounterPools.has(key)) {
     const candidates = data.filter(row =>
-      ![132, ...GLOBAL_RARES, ...JOHTO_LEGENDS].includes(row[0]) && canAppearAt(row, phase)
+      ![132, ...GLOBAL_RARES, ...REGIONAL_LEGENDS].includes(row[0]) && canAppearAt(row, phase)
     );
     const tickets = candidates.flatMap(row =>
       Array(encounterWeight(row, region, weather) * (incenseType ? (row[5].includes(incenseType) ? 3 : 2) : 1)).fill(row)
@@ -59,7 +61,7 @@ function encounterPool(region, phase, weather, incenseType = null) {
     encounterPools.set(key, {
       tickets,
       disguises: tickets.filter(canDisguise),
-      legends: data.filter(row => JOHTO_LEGENDS.includes(row[0]) && canAppearAt(row, phase)),
+      legends: data.filter(row => REGIONAL_LEGENDS.includes(row[0]) && canAppearAt(row, phase)),
     });
   }
   return encounterPools.get(key);
@@ -80,6 +82,10 @@ function drawEncounter(id, random = Math.random, environment = worldConditions(n
   let cutoff = 2 * MYTHICAL_RATE + DITTO_RATE;
   cutoff += MYTHICAL_RATE;
   if (roll < cutoff) return { target: data[250], shown: data[250] };
+  for (const id of [385,386]) {
+    cutoff += MYTHICAL_RATE;
+    if (roll < cutoff) return { target: data[id-1], shown: data[id-1] };
+  }
   for (const row of legends) {
     cutoff += legendaryRate(row, region, environment.weather) * (incenseType && row[5].includes(incenseType) ? 1.5 : 1);
     if (roll < cutoff) return { target: row, shown: row };

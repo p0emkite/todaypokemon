@@ -5,7 +5,7 @@
         ".read": "auth != null && auth.uid === $uid",
         "$source": {
           "$key": {
-            ".validate": "$key.matches(/^[ns][0-9]{1,3}$/) && newData.isNumber() && newData.val() > 0 && newData.val() <= 100000000 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
+            ".validate": "($key.matches(/^[ns][0-9]{1,3}$/) || $key.matches(/^f[ns](351_[123]|382_1|383_1|386_[123])$/)) && newData.isNumber() && newData.val() > 0 && newData.val() <= 100000000 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
           },
           ".write": "auth != null && auth.uid === $uid && newData.exists()"
         }
@@ -58,10 +58,10 @@
         ".write": "auth != null && auth.uid === $uid && newData.exists()",
         ".validate": "newData.hasChildren(['owned','shiny','caught','attempts']) && newData.child('shiny').val() <= newData.child('owned').val() && newData.child('owned').val() <= newData.child('caught').val() && newData.child('caught').val() <= newData.child('attempts').val() && (!data.hasChild('joinedAt') || newData.hasChild('joinedAt'))",
         "owned": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 251 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 386 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
         },
         "shiny": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 251 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 386 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
         },
         "caught": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000000 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
@@ -119,7 +119,7 @@
         },
         "claimed": {
           "$key": {
-            ".validate": "$key.matches(/^(kanto50|kanto100|johto50|johto100|streak7|type[0-9]{1,2})$/) && newData.val() === true"
+            ".validate": "$key.matches(/^(kanto50|kanto100|johto50|johto100|hoenn100|hoenn50|streak7|type[0-9]{1,2})$/) && newData.val() === true"
           }
         },
         "active": {
@@ -176,12 +176,76 @@
         },
         "masterGranted": {
           "$key": {
-            ".validate": "$key.matches(/^(kanto100|johto100)$/) && newData.val() === true"
+            ".validate": "$key.matches(/^(kanto100|johto100|hoenn100)$/) && newData.val() === true"
           }
         },
         "mailClaimed": {
           "$key": {
             ".validate": "$key.matches(/^[A-Za-z0-9_-]{1,100}$/) && newData.val() === true && (data.val() === true || root.child('rewardMail').child($uid).child($key).exists())"
+          }
+        },
+        "weekly": {
+          ".validate": "newData.hasChildren(['week','draws','catches'])",
+          "week": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+          },
+          "draws": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+          },
+          "catches": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+          },
+          "weather": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+          },
+          "day": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+          },
+          "night": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+          },
+          "regions": {
+            "$key": {
+              ".validate": "$key.matches(/^(lab|grove|sea|volcano|rock|highland|power|snow|shrine|temple|dojo|chem)$/) && newData.val() === true"
+            }
+          },
+          "types": {
+            "$key": {
+              ".validate": "$key.matches(/^(노말|격투|비행|독|땅|바위|벌레|고스트|강철|불꽃|물|풀|전기|에스퍼|얼음|드래곤|악|페어리)$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+            }
+          },
+          "claimed": {
+            "$key": {
+              ".validate": "$key.matches(/^(draws|catches|regions)$/) && newData.val() === true"
+            }
+          },
+          "specialClaimed": {
+            "$key": {
+              ".validate": "$key.matches(/^(type|weather|phase|complete)$/) && newData.val() === true"
+            }
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "buddy": {
+          ".validate": "newData.hasChildren(['id','form','shiny'])",
+          "id": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 386 && newData.val() % 1 === 0"
+          },
+          "form": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0"
+          },
+          "shiny": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "bonds": {
+          "$key": {
+            ".validate": "$key.matches(/^[1-9][0-9]{0,2}_[0-3]_[ns]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
           }
         }
       },
@@ -191,7 +255,7 @@
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || (root.child('friends').child(auth.uid).child($uid).val() === true && root.child('friends').child($uid).child(auth.uid).val() === true))",
         ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.isString() && newData.val().matches(/^(kanto50|kanto100|johto50|johto100|streak7|type[0-9]{1,2})$/) && root.child('research').child($uid).child('claimed').child(newData.val()).val() === true"
+        ".validate": "newData.isString() && newData.val().matches(/^(kanto50|kanto100|johto50|johto100|hoenn50|hoenn100|streak7|type[0-9]{1,2})$/) && root.child('research').child($uid).child('claimed').child(newData.val()).val() === true"
       }
     },
     "rewardMail": {

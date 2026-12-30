@@ -46,11 +46,16 @@ for (const [percent, ids] of [
   [60, [248]],
   [50, [243, 244, 245]],
   [40, [150, 151, 249, 250, 251]],
+  [90, [252,255,258]], [85,[253,256,259,264,266,268,271,274,281,288,294,305,315,329,333,364,372,375]],
+  [75,[254,257,260,262,265,267,269,272,275,277,279,282,284,286,289,291,292,295,297,301,306,308,310,317,319,321,323,326,330,332,334,340,342,344,350,354,356,362,365,367,368]],
+  [70,[302,303,311,312,313,314,324,327,335,336,337,338,351,352,357,358,359,369,370]],
+  [65,[345,346,347,348]], [60,[373,376]], [50,[377,378,379,380,381]], [40,[382,383,384,385,386]],
 ]) {
   for (const id of ids) catchRates.set(id, percent);
 }
+function captureChance(id,shiny,bonus=0){return shiny?100:Math.min(100,(catchRates.get(id)??95)+bonus);}
 function captureOutcome(id, shiny, bonus = 0) {
-  if (shiny || Math.random() < Math.min(100, (catchRates.get(id) ?? 95) + bonus) / 100) return 0;
+  if (captureChance(id,shiny,bonus)===100 || Math.random() < captureChance(id,shiny,bonus)/100) return 0;
   const roll = Math.random();
   return roll < 0.2 ? 1 : roll < 0.5 ? 2 : 3;
 }
@@ -110,7 +115,7 @@ const dexPanel = dexDialog.querySelector(".panel");
 const dexControls = dexReader.querySelector(".controls");
 function setDexGeneration(gen) {
   dexGen = dexGenerations[gen] ? gen : "kanto";
-  const johto = dexGen === "johto";
+  const johto = dexGen !== "kanto";
   dexDialog.dataset.gen = dexGen;
   dexDialog.setAttribute("aria-label", dexGenerations[dexGen].name);
   $("dexEdition").textContent = dexGenerations[dexGen].label;
@@ -125,12 +130,12 @@ const hits = (d) => {
   return r ? r.n + r.s : 0;
 };
 function thumb(id, rare = false) {
-  const johto = id >= 152;
-  const k = johto ? id - 152 : id - 1;
-  const cols = johto ? 10 : 12, rows = johto ? 10 : 13;
+  const hoenn=id>=252, johto=id>=152&&!hoenn;
+  const k=hoenn?id-252:johto?id-152:id-1;
+  const cols=johto?10:12, rows=hoenn?12:johto?10:13;
   return (
     '<span class="thumb' +
-    (rare ? " shiny-thumb" : "") + (johto ? " johto-thumb" : "") +
+    (rare ? " shiny-thumb" : "") + (hoenn ? " hoenn-thumb" : johto ? " johto-thumb" : "") +
     '" style="background-position:' +
     ((k % cols) * 100) / (cols - 1) +
     "% " +
@@ -138,13 +143,16 @@ function thumb(id, rare = false) {
     '%"></span>'
   );
 }
-function artwork(d, shiny) {
+function artwork(d, shiny, form=0) {
   const img = new Image();
   img.alt = d[1];
   img.onerror = () => {
     if (img.isConnected) img.outerHTML = thumb(d[0], shiny);
   };
-  if (d[0] >= 152)
+  if(d[0]>=252){
+    if(shiny)img.classList.add("hoenn-shiny");
+    hoennArt(d[0],form).then(src=>img.src=src,()=>img.onerror());
+  }else if (d[0] >= 152)
     johtoArt(d[0], shiny).then((src) => img.src = src, () => img.onerror());
   else if (shiny)
     shinyArt(d[0]).then((src) => {
@@ -156,9 +164,9 @@ function artwork(d, shiny) {
 }
 let entries = [],
   selected = 0,
-  alt = false;
-function displayArt(container, d, shiny) {
-  const img = artwork(d, shiny);
+  alt = false, selectedForm = 0;
+function displayArt(container, d, shiny, form=0) {
+  const img = artwork(d, shiny, form);
   container.replaceChildren(img);
   container.classList.toggle("radiant", shiny);
   if (!shiny) return;
@@ -200,20 +208,43 @@ $("dex").addEventListener("close", stopDexAudio);
 function portrait() {
   const d = entries[selected],
     r = d && save.map[d[0]];
+  const fr=d?formRecord(r,d[0],selectedForm):{n:0,s:0}, owned=!!(fr.n||fr.s);
+  if(owned&&!fr[alt?"s":"n"])alt=!!fr.s;
+  const activeRow=d?formRow(d,selectedForm):null;
   $("serial").textContent = d ? "No. " + pad(d[0]) : "No. ---";
-  $("variant").textContent = !r ? "미등록" : alt ? "이로치" : "일반";
+  $("variant").textContent = !owned ? "미등록" : alt ? "이로치" : "일반";
   $("variant").setAttribute(
     "aria-label",
-    $("variant").textContent + (r?.n && r?.s ? " · 색상 전환" : ""),
+    $("variant").textContent + (fr.n && fr.s ? " · 색상 전환" : ""),
   );
   $("portrait").replaceChildren();
   $("portrait").classList.remove("radiant");
-  if (r) {
-    displayArt($("portrait"), d, alt);
-  } else if (d) $("portrait").innerHTML = thumb(d[0]);
-  $("portrait").classList.toggle("locked", !r);
+  if(owned)displayArt($("portrait"),d,alt,selectedForm);
+  else if(d&&formsOf(d[0]).length>1)displayArt($("portrait"),d,false,selectedForm);
+  else if(d)$("portrait").innerHTML=thumb(d[0]);
+  $("portrait").classList.toggle("locked",!owned);
+  const formList=$("dexForms");formList.replaceChildren();
+  formList.hidden=!d||formsOf(d[0]).length<2;
+  if(!formList.hidden){
+    const list=formsOf(d[0]),n=list.filter((_,i)=>{const f=formRecord(r,d[0],i);return f.n||f.s}).length;
+    const heading=document.createElement("strong");heading.textContent="폼 수집 "+n+" / "+list.length;formList.append(heading);
+    const buttons=document.createElement("div");buttons.className="formChoices";formList.append(buttons);
+    list.forEach((f,i)=>{
+      const b=document.createElement("button"),rec=formRecord(r,d[0],i),got=!!(rec.n||rec.s);
+      b.type="button";b.className="formChoice";b.dataset.owned=String(got);b.setAttribute("aria-pressed",String(i===selectedForm));
+      const title=document.createElement("span");title.textContent=f.name;
+      const status=document.createElement("small");status.textContent=got?("일반 "+rec.n+" · ✦ "+rec.s):"미수집";
+      b.append(title,status);b.onclick=()=>{selectedForm=i;alt=!!rec.s;portrait();};buttons.append(b);
+    });
+  }
+  $("setPartner").hidden=!owned;$("setPartner").disabled=!owned||typeof research==="undefined"||research.blocked();
+  if(owned&&typeof research!=="undefined"){
+    const b=research.partner(),same=b?.id===d[0]&&b.form===selectedForm&&b.shiny===alt;
+    $("setPartner").textContent=same?"파트너 해제":"파트너로 설정";
+    $("setPartner").onclick=async()=>{if(await (same?research.unsetPartner():research.setPartner(d[0],selectedForm,alt))){research.note(same?"파트너 해제":d[1]+" 파트너 설정 완료");portrait();}};
+  }
   $("species").textContent = r ? d[1] : "???";
-  showTypes($("dexTypes"), r ? d : null);
+  showTypes($("dexTypes"), r ? activeRow : null);
   $("kind").textContent = r ? d[2] : "";
   const locations = habitats(d);
   const time = d ? activityPhase(d[0]) : "any";
@@ -265,13 +296,13 @@ function portrait() {
   } else {
     caughtTimes.textContent = "미수집";
   }
-  const canSwitch = !!(r?.n && r?.s);
+  const canSwitch = !!(fr.n && fr.s);
   const image = $("portrait");
-  image.disabled = !r;
+  image.disabled = !owned;
   $("variant").disabled = !canSwitch;
   image.setAttribute(
     "aria-label",
-    r
+    owned
       ? d[1] +
           " " +
           $("variant").textContent +
@@ -315,10 +346,17 @@ function page() {
   }
   portrait();
 }
+function selectDexForm(d){
+  selectedForm=0;alt=false;if(!d)return;
+  const r=save.map[d[0]],list=formsOf(d[0]);
+  const found=list.findIndex((_,i)=>{const f=formRecord(r,d[0],i);return view==="shiny"?f.s:f.n||f.s;});
+  if(found>=0)selectedForm=found;
+  alt=!!formRecord(r,d[0],selectedForm).s;
+}
 function choose(i, playCry = true) {
   if (!entries.length) return;
   selected = (i + entries.length) % entries.length;
-  alt = !!save.map[entries[selected][0]]?.s;
+  selectDexForm(entries[selected]);
   page();
   if (playCry) hearSelected();
 }
@@ -402,7 +440,7 @@ function render(target) {
     0,
     entries.findIndex((d) => d[0] === target),
   );
-  alt = !!save.map[entries[selected]?.[0]]?.s;
+  selectDexForm(entries[selected]);
   if ($("dex").open) page();
 }
 for (const btn of document.querySelectorAll("[data-view]"))
@@ -455,17 +493,18 @@ for (const key of ["musicLevel", "fxLevel"]) {
   };
 }
 $("fxLevel").onchange = () => soundBank.play("click");
-function openDex(target) {
+function openDex(target, form, shiny) {
   if (busy) return;
   $("result").close();
   view = "all";
   if (target) setDexGeneration(generationOf(target));
   if (!$("dex").open) $("dex").showModal();
   render(target || save.recent?.find((id) => generationOf(id) === dexGen));
+  if(target&&validForm(target,form)){selectedForm=form;alt=typeof shiny==="boolean"?shiny:!!formRecord(save.map[target],target,form).s;portrait();}
   dexDialog.scrollTop = 0;
 }
 $("book").onclick = () => openDex();
-function show(d, s, live, encounter = false) {
+function show(d, s, live, encounter = false, form=0) {
   $("researchReward").hidden = $("captureStatus").hidden = $("retryCapture").hidden = $("ballPicker").hidden = $("discoveryStatus").hidden = true;
   $("bottom").hidden = false;
   $("escapeText").hidden = true;
@@ -475,22 +514,22 @@ function show(d, s, live, encounter = false) {
   $("badge").hidden = !s;
 
   $("dex").close();
-  let r = save.map[d[0]];
+  let r = save.map[d[0]], fr=formRecord(r,d[0],form);
   if (encounter) {
     const discovery = $("discoveryStatus");
     // Distinguish a first shiny encounter even if the regular form is already registered.
-    const registered = s ? r?.s > 0 : (r?.n || 0) + (r?.s || 0) > 0;
-    discovery.textContent = registered ? "도감 등록" : "신규 발견!";
+    const registered = s ? fr.s>0 : fr.n+fr.s>0;
+    discovery.textContent = registered ? "도감 등록" : r&&formsOf(d[0]).length>1 ? "신규 폼 발견!" : "신규 발견!";
     discovery.dataset.registration = registered ? "registered" : "new";
     discovery.hidden = false;
   }
-  $("titleText").textContent = "No. " + pad(d[0]) + "  " + d[1];
+  $("titleText").textContent = "No. " + pad(d[0]) + "  " + d[1]+(formsOf(d[0]).length>1?" · "+formsOf(d[0])[form].name:"");
   $("badge").textContent = s ? "✦ 이로치" : "일반";
   $("art").classList.toggle("revealing", s);
-  displayArt($("art"), d, s);
+  displayArt($("art"), d, s, form);
   $("stats").innerHTML =
     '<div class="types" aria-label="타입"></div><b>분류</b>';
-  showTypes($("stats").firstChild, d);
+  showTypes($("stats").firstChild, formRow(d,form));
   $("stats").append(d[2]);
   for (let [k, v] of [
     ["키", d[3] + " m"],
@@ -508,13 +547,13 @@ function show(d, s, live, encounter = false) {
   $("other").onclick = () => openDex(d[0]);
   $("action").textContent = live
     ? "포획 준비 중"
-    : r?.s && r?.n
+    : fr.s && fr.n
       ? s
         ? "일반 보기"
         : "이로치 보기"
       : "닫기";
   $("action").onclick = () => {
-    if (r?.s && r?.n) show(d, !s, false);
+    if (fr.s && fr.n) show(d, !s, false, false, form);
     else $("result").close();
   };
 }
@@ -522,16 +561,19 @@ $("result").oncancel = (e) => {
   if (busy) e.preventDefault();
 };
 // The encounter is already determined. Only the ball selected here is consumed.
-function chooseEncounterBall(retrying = false){
+function chooseEncounterBall(id,shiny,retrying = false){
   const picker=$("ballPicker"),buttons=[...picker.querySelectorAll("[data-ball]")],error=$("ballPickError");
   let selecting=false;
-  $("ballPickerTitle").textContent=retrying?"다시 어떤 볼을 던질까?":"어떤 볼을 던질까?";
+  $("ballPickerTitle").textContent=retrying?"재도전 · 볼 선택 (포획 확률)":"볼 선택 (포획 확률)";
   picker.hidden=false;error.hidden=true;$("bottom").hidden=true;
   function refresh(){
     for(const button of buttons){
       const entry=research.ballChoices().find(b=>b.key===button.dataset.ball);
-      const detail=entry.key==="basic"?"기본 포획 확률 · 무제한":entry.key==="master"?"포획 확률 100%":`포획 확률 ${entry.bonus}% 증가`;
-      const label=entry.name+" · "+detail+(entry.count===null?"":" · 보유 "+entry.count.toLocaleString("ko-KR")+"개");
+      const chance=captureChance(id,shiny,entry.bonus),stock=entry.count===null?"무제한":"보유 "+entry.count.toLocaleString("ko-KR")+"개";
+      const label=entry.name+" · 포획 확률 "+chance+"% · "+stock;
+      button.querySelector(".ballName").textContent=entry.name;
+      button.querySelector(".ballStock").textContent=stock;
+      button.querySelector(".ballChance").textContent=chance+"%";
       button.title=label;
       button.setAttribute("aria-label",label);
       button.disabled=selecting||research.blocked()||!entry.available;
@@ -706,7 +748,7 @@ async function spin(preview = false) {
     equipment = await research.begin();
     if (!equipment) { busy = false; background.disabled = false; return; }
   }
-  const encounterRegion = background.value;
+  const encounterRegion = background.value, encounterEnvironment=worldConditions(encounterRegion);
   $("machine").classList.add("running");
   $("result").close();
 
@@ -718,12 +760,14 @@ async function spin(preview = false) {
       ? { target: data[146], shown: data[146] }
       : preview
         ? { target: data[131], shown: data[24] }
-        : drawEncounter(encounterRegion, Math.random, refreshEnvironment(), equipment.incenseType);
+        : drawEncounter(encounterRegion, Math.random, encounterEnvironment, equipment.incenseType);
+  const shownForm=preview?0:chooseForm(d[0]), targetForm=target===d?shownForm:0;
   const s = !preview && Math.random() < (equipment.charm ? 1/256 : SHINY_RATE),
     num = pad(d[0]),
     slots = [...document.querySelectorAll(".slot")];
   const call = soundBank.prepareCry(d[0]);
-  if (d[0] >= 152) johtoArt(d[0], s).catch(() => {});
+  if(d[0]>=252)hoennArt(d[0],shownForm).catch(()=>{});
+  else if (d[0] >= 152) johtoArt(d[0], s).catch(() => {});
   else if (s) shinyArt(d[0]);
   else new Image().src = url(d[0]);
   let timers = slots.map((el) => {
@@ -745,7 +789,7 @@ async function spin(preview = false) {
 
   $("machine").classList.remove("running");
   await wait(420);
-  show(d, s, true, !preview);
+  show(d, s, true, !preview, shownForm);
   let failure;
   if (preview) {
     $("catch").querySelector("img").src = "assets/items/basic.webp";
@@ -755,7 +799,7 @@ async function spin(preview = false) {
   } else {
     // Display choices immediately while the encounter cry plays.
     soundBank.cry(call);
-    const selectedBall=await chooseEncounterBall();
+    const selectedBall=await chooseEncounterBall(d[0],s);
     $("catch").querySelector("img").src=research.ballIcon(selectedBall.ball);
     failure=selectedBall.ball==="master"?0:captureOutcome(d[0],s,selectedBall.bonus);
   }
@@ -767,7 +811,7 @@ async function spin(preview = false) {
     const retry = await escapeBall(failure, call, skipped, preview);
     if (!retry) return;
     // Re-attempt the same encounter once, choosing and consuming another ball.
-    const retryBall = await chooseEncounterBall(true);
+    const retryBall = await chooseEncounterBall(d[0],s,true);
     $("catch").querySelector("img").src = research.ballIcon(retryBall.ball);
     $("screen").classList.add("capture");
     $("action").textContent = "포획 중…";
@@ -789,16 +833,17 @@ async function spin(preview = false) {
     return;
   }
   $("action").textContent = "등록 중…";
-  const reward = await research.capture(target[0],s,encounterRegion);
+  const reward = await research.capture(target[0],s,encounterRegion,encounterEnvironment,targetForm);
   let r = (save.map[target[0]] ??= { n: 0, s: 0 }),
-    fresh = !r.n && !r.s;
+    fresh = !r.n && !r.s, oldForm=formRecord(r,target[0],targetForm), newForm=!oldForm.n&&!oldForm.s;
   r[s ? "s" : "n"]++;
+  if(targetForm){const f=((r.forms??={})[targetForm]??={n:0,s:0});f[s?"s":"n"]++;}
   save.total++;
   save.recent = [
     target[0],
     ...(save.recent || []).filter((id) => id !== target[0]),
   ].slice(0, 12);
-  if (cloud?.active) cloud.record(target[0], s);
+  if (cloud?.active) cloud.record(target[0], s, targetForm);
   else persist();
   render();
   research.render();
@@ -811,13 +856,18 @@ async function spin(preview = false) {
     const count = roster.filter(hits).length, name = dexGenerations[gen].name;
     $("registered").textContent =
       count === roster.length ? name + " 완성!" : name + "  " + count + " / " + roster.length;
+    $("award").querySelector("strong").textContent="신규 등록!";
     $("award").hidden = false;
+  }else if(newForm&&formsOf(target[0]).length>1){
+    $("award").querySelector("strong").textContent="신규 폼 등록!";
+    $("registered").textContent=formsOf(target[0])[targetForm].name;
+    $("award").hidden=false;
   }
   background.disabled = false;
   $("other").hidden = false;
   $("other").disabled = $("action").disabled = busy = false;
   $("other").textContent = "도감 보기";
-  $("other").onclick = () => openDex(target[0]);
+  $("other").onclick = () => openDex(target[0],targetForm);
   $("action").textContent = "확인";
   $("action").onclick = () => $("result").close();
 }

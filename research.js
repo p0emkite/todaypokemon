@@ -11,10 +11,14 @@ const research = (() => {
   };
   const BALLS=["basic","super","hyper","master"], SHOP=Object.keys(ITEMS).filter(k=>ITEMS[k].price);
   const iconPath=k=>"assets/items/"+k+".webp";
-  const RARES = new Set([144,145,146,150,151,243,244,245,249,250,251]);
+  const RARES = new Set([144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386]);
   const types = [...new Set(data.flatMap(d=>d[5]))];
   const day = (now=Date.now()) => Math.floor((now+9*3600000)/86400000);
   const empty = () => ({points:0, stock:{}, seen:{}, claimed:{}, masterGranted:{}, mailClaimed:{}, active:{}, daily:{}, streak:{}, ball:"basic"});
+  const weekOf = today => Math.floor((today+3)/7); // Monday midnight, Korea time
+  const weeklyEmpty = week => ({week,draws:0,catches:0,regions:{},types:{},weather:0,day:0,night:0,claimed:{},specialClaimed:{}});
+  const buddyKey=b=>b.id+"_"+b.form+"_"+(b.shiny?"s":"n");
+  function bond(s){if(s.buddy)s.bonds[buddyKey(s.buddy)]=Math.min(1000000,(s.bonds[buddyKey(s.buddy)]||0)+1);}
   const clone = value => JSON.parse(JSON.stringify(value || empty()));
   const localKey = "todayResearchV1";
   const qty = (s,k) => s.stock?.[k] || 0;
@@ -32,6 +36,10 @@ const research = (() => {
     if (!(state.daily.day >= today)) state.daily={day:today,draws:0,catches:0,regions:{},claimed:{}};
     state.daily.regions ||= {};
     state.daily.claimed ||= {};
+    const week=weekOf(today);
+    if(!state.weekly||state.weekly.week<week)state.weekly=weeklyEmpty(week);
+    for(const k of ["regions","types","claimed","specialClaimed"])state.weekly[k]||={};
+    state.bonds||={};
     if (!state.streak.day || state.streak.day < today) {
       state.streak = {day:today,count:state.streak.day===today-1 ? (state.streak.count||0)+1 : 1};
     }
@@ -51,10 +59,38 @@ const research = (() => {
       progress:s=>generationRows(gen).filter(d=>s.seen[d[0]]).length,
     }))),
     {key:"streak7",name:"성실한 연구원",title:"성실한 연구원",description:"7일 연속 접속",goal:7,reward:300,progress:s=>s.streak.count||0},
-    ...types.map((type,i)=>({key:"type"+i,name:type+" 타입 마스터",title:type+" 타입 마스터",description:"관동·성도 해당 타입 전종 등록",
+    ...types.map((type,i)=>({key:"type"+i,name:type+" 타입 마스터",title:type+" 타입 마스터",description:"관동·성도·호연 해당 타입 전종 등록",
       goal:data.filter(d=>d[5].includes(type)).length,reward:200,
       progress:s=>data.filter(d=>d[5].includes(type)&&s.seen[d[0]]).length})),
   ];
+  const weeklyTasks=[
+    {key:"draws",name:"꾸준한 탐험",description:"이번 주 포켓몬 50회 조우",goal:50,reward:100,progress:s=>s.weekly.draws||0},
+    {key:"catches",name:"현장 포획 전문가",description:"이번 주 30회 포획",goal:30,reward:150,progress:s=>s.weekly.catches||0},
+    {key:"regions",name:"광역 현장 조사",description:"서로 다른 지역 5곳에서 포획",goal:5,reward:200,progress:s=>Object.keys(s.weekly.regions||{}).length}
+  ];
+  function specialTasks(s){
+    const featured=types[s.weekly.week%types.length],phase=s.weekly.week%2?"night":"day";
+    return [
+      {key:"type",name:"집중 타입 조사",description:featured+" 타입 포켓몬 12회 포획",goal:12,item:"super",count:3,progress:s=>s.weekly.types[featured]||0},
+      {key:"weather",name:"기상 관측 연구",description:"날씨 보너스 타입 포켓몬 10회 포획",goal:10,item:"hyper",count:2,progress:s=>s.weekly.weather||0},
+      {key:"phase",name:phase==="night"?"밤의 조사원":"낮의 조사원",description:(phase==="night"?"밤":"낮")+" 시간대에 포켓몬 15회 포획",goal:15,item:"retry",count:1,progress:s=>s.weekly[phase]||0},
+      {key:"complete",name:"종합 연구 보고서",description:"위 3개 연구 완료 후 보상 수령",goal:3,reward:300,progress:s=>["type","weather","phase"].filter(k=>s.weekly.specialClaimed[k]).length}
+    ];
+  }
+  const periodList=(s,special)=>special?specialTasks(s):weeklyTasks;
+  const periodMarks=(s,special)=>special?s.weekly.specialClaimed:s.weekly.claimed;
+  function periodEligible(t,s,special){return !periodMarks(s,special)[t.key]&&t.progress(s)>=t.goal&&(!t.item||qty(s,t.item)+t.count<=STOCK_LIMIT)&&s.points+(t.reward||0)<=1000000000;}
+  function claimPeriod(s,special,key){
+    const result={points:0,items:{},count:0};
+    for(const t of periodList(s,special)){
+      if(key&&t.key!==key||!periodEligible(t,s,special))continue;
+      periodMarks(s,special)[t.key]=true;
+      if(t.reward){s.points+=t.reward;result.points+=t.reward;}
+      if(t.item){s.stock[t.item]=qty(s,t.item)+t.count;result.items[t.item]=(result.items[t.item]||0)+t.count;}
+      result.count++;
+    }
+    return result.count?result:null;
+  }
   function eligible(t,s,isDaily){
     const c=isDaily?s.daily.claimed:s.claimed;
     return (!c[t.key] && t.progress(s)>=t.goal) ||
@@ -112,7 +148,7 @@ const research = (() => {
         value={incenseType:s.active.incenseLeft>0?s.active.incenseType:null,charm:s.active.charmLeft>0};
         if(s.active.incenseLeft>0)s.active.incenseLeft--;
         if(s.active.charmLeft>0)s.active.charmLeft--;
-        s.daily.draws=(s.daily.draws||0)+1; break;
+        s.daily.draws=Math.min(1000000,(s.daily.draws||0)+1);s.weekly.draws=Math.min(1000000,(s.weekly.draws||0)+1);break;
       }
       case "throw": {
         const ball=action.item;
@@ -129,18 +165,32 @@ const research = (() => {
         const fresh=!s.seen[action.id];
         value=(fresh?50:10)+(RARES.has(action.id)?30:0)+(action.shiny?100:0);
         s.seen[action.id]=true; s.points+=value;
-        s.daily.catches=(s.daily.catches||0)+1;
-        if(regionById[action.region])s.daily.regions[action.region]=true;
-        break;
+        s.daily.catches=Math.min(1000000,(s.daily.catches||0)+1);
+        s.weekly.catches=Math.min(1000000,(s.weekly.catches||0)+1);
+        if(regionById[action.region]){s.daily.regions[action.region]=true;s.weekly.regions[action.region]=true;}
+        const row=formRow(data[action.id-1],validForm(action.id,action.form)?action.form:0);
+        for(const type of row[5])s.weekly.types[type]=Math.min(1000000,(s.weekly.types[type]||0)+1);
+        if(matchesWeather(row,action.environment?.weather))s.weekly.weather=Math.min(1000000,(s.weekly.weather||0)+1);
+        const phase=action.environment?.phase;if(phase==="day"||phase==="night")s.weekly[phase]=Math.min(1000000,(s.weekly[phase]||0)+1);
+        bond(s);break;
       }
       case "miss": {
-        value=5;s.points+=value;break;
+        value=5;s.points+=value;bond(s);break;
       }
       case "claim":
       case "claimAll": {
         value=claimTasks(s,!!action.daily,action.kind==="claim"?[action.key]:null);
         if(!value)return;
         break;
+      }
+      case "claimWeekly":
+      case "claimSpecial": {
+        value=claimPeriod(s,action.kind==="claimSpecial",action.key);if(!value)return;break;
+      }
+      case "partner": {
+        if(action.id===0){delete s.buddy;break;}
+        if(!Number.isInteger(action.id)||action.id<1||action.id>TOTAL_SPECIES||!validForm(action.id,action.form)||typeof action.shiny!=="boolean"||!s.seen[action.id])return;
+        s.buddy={id:action.id,form:action.form,shiny:action.shiny};break;
       }
       case "mail": {
         const m=validMail(action.mail),key=action.key;
@@ -241,6 +291,26 @@ const research = (() => {
     if(type){const tag=el("span","activeType",type);tag.style.backgroundColor=typeColors[type];if(["전기","얼음"].includes(type))tag.style.color="#132749";chip.append(tag);}
     return chip;
   }
+  let lastBuddy="";
+  function updateBuddy(s){
+    const b=s.buddy,chip=$("partnerChip"),info=$("profilePartnerInfo"),remove=$("partnerRemove");
+    const row=b&&data[b.id-1],valid=row&&validForm(b.id,b.form)&&!!formRecord(save.map[b.id],b.id,b.form)[b.shiny?"s":"n"];
+    chip.hidden=!valid;remove.hidden=!valid;remove.disabled=blocked();
+    const key=valid?buddyKey(b):"",count=valid?s.bonds[key]||0:0,level=1+[10,30,60,100].filter(n=>count>=n).length;
+    const name=valid?row[1]+(formsOf(b.id).length>1?" · "+formsOf(b.id)[b.form].name:"")+(b.shiny?" ✦":""):"";
+    if(key!==lastBuddy||!info.childElementCount){
+      $("partnerArt").replaceChildren();info.replaceChildren();
+      const text=el("div","");text.append(el("strong","",valid?name:"파트너 없음"),el("small","",""));info.append(text);
+      if(valid){$("partnerArt").append(artwork(row,b.shiny,b.form));info.prepend(artwork(row,b.shiny,b.form));}
+      lastBuddy=key;
+    }
+    $("partnerName").textContent=name;$("partnerLevel").textContent=valid?"친밀도 Lv."+level:"";
+    info.querySelector("small").textContent=valid?"친밀도 Lv."+level+" · 함께한 조우 "+fmt(count)+"회"+(level===5?" · 최고 친밀도":""):"도감에서 포획한 포켓몬을 파트너로 선택하세요.";
+    $("partnerChoose").disabled=blocked();
+  }
+  $("partnerChoose").onclick=()=>{$("account").close();openDex();};
+  $("partnerRemove").onclick=async()=>{if(await mutate({kind:"partner",id:0}))note("파트너 해제");};
+  $("partnerChip").onclick=()=>{if(busy||!current.buddy)return;const b=current.buddy;openDex(b.id,b.form,b.shiny);};
   function updateHeader(s){
     $("researchPoints").textContent=ready?fmt(s.points):"…";
     $("researchOpen").title=error||"보유 연구 포인트";
@@ -248,7 +318,8 @@ const research = (() => {
     if(s.active.incenseLeft>0)active.append(activeChip(s,"incense",s.active.incenseLeft,s.active.incenseType));
     if(s.active.charmLeft>0)active.append(activeChip(s,"charm",s.active.charmLeft));
     active.hidden=!active.childElementCount;
-    const claimable=dailyTasks.some(t=>eligible(t,s,true))||achievements.some(t=>eligible(t,s,false));
+    updateBuddy(s);
+    const claimable=dailyTasks.some(t=>eligible(t,s,true))||achievements.some(t=>eligible(t,s,false))||weeklyTasks.some(t=>periodEligible(t,s,false))||specialTasks(s).some(t=>periodEligible(t,s,true));
     $("tasksOpen").classList.toggle("claimable",ready&&claimable);
     const unread=Object.entries(mail).filter(([k,m])=>validMail(m)&&!s.mailClaimed[k]).length;
     $("mailOpen").classList.toggle("claimable",unread>0);
@@ -342,6 +413,15 @@ const research = (() => {
     refresh();details.append(controls);body.append(details);
   }
   function claimNotice(r){if(r)note([r.points?"+"+fmt(r.points)+" RP":"",r.master?"마스터볼 "+r.master+"개":"",r.titles?"칭호 "+r.titles+"개":""].filter(Boolean).join(" · ")+" 수령 완료");}
+  function periodNotice(r){if(r)note([r.points?"+"+fmt(r.points)+" RP":"",...Object.entries(r.items||{}).map(([k,n])=>ITEMS[k].name+" "+n+"개")].filter(Boolean).join(" · ")+" 수령 완료");}
+  function periodCard(t,s,special){
+    const card=el("article","researchTask"),progress=Math.min(t.progress(s),t.goal),claimed=periodMarks(s,special)[t.key],info=el("div","researchTaskInfo"),line=el("div","researchTaskTitle"),bar=el("progress");
+    line.append(el("strong","",t.name),el("span","researchCount",claimed?"수령 완료":t.item?ITEMS[t.item].name+" ×"+t.count:"+"+t.reward+" RP"));
+    bar.max=t.goal;bar.value=progress;bar.setAttribute("aria-label",t.name+" 진행률");
+    info.append(line,el("small","",t.description),bar,el("small","researchProgress",progress+" / "+t.goal));
+    card.append(info,btn(claimed?"완료":"수령",async()=>periodNotice(await mutate({kind:special?"claimSpecial":"claimWeekly",key:t.key})),blocked()||!periodEligible(t,s,special)));
+    return card;
+  }
   function taskCard(t,s,isDaily){
     const card=el("article","researchTask"),progress=Math.min(t.progress(s),t.goal),claimed=(isDaily?s.daily.claimed:s.claimed)?.[t.key];
     const info=el("div","researchTaskInfo"),line=el("div","researchTaskTitle"),bar=el("progress");
@@ -374,14 +454,14 @@ const research = (() => {
       card.append(btn(s.mailClaimed[key]?(rewards.childElementCount?"수령 완료":"확인 완료"):rewards.childElementCount?"보상 수령":"확인",async()=>{if(await mutate({kind:"mail",key,mail:mail[key]}))note("우편 수령 완료");},blocked()||!!s.mailClaimed[key]));body.append(card);
     }
   }
-  const labels={bag:"가방",shop:"상점",daily:"연구 과제",achievements:"업적",mail:"우편함"};
+  const labels={bag:"가방",shop:"상점",daily:"연구 과제",weekly:"주간 과제",special:"특별 연구 의뢰",achievements:"업적",mail:"우편함"};
   function render(){
     const s=normalize(current,ownedIds());updateHeader(s);
     document.dispatchEvent(new Event("researchchange"));
     if(!$("researchPanel").open)return;
     $("researchTitle").textContent=labels[tab];$("researchPanel").dataset.mode=tab;
     $("researchBalance").textContent=fmt(s.points)+" RP";
-    const isTask=tab==="daily"||tab==="achievements";
+    const isTask=["daily","weekly","special","achievements"].includes(tab);
     $("researchTabs").hidden=!isTask;$("researchWallet").hidden=tab==="mail";
     $("researchSync").textContent=error||(account?(ready?(online?"계정 동기화":"오프라인 · 연결 필요"):"불러오는 중…"):"기기 저장");
     $("researchSync").hidden=(tab==="shop"||tab==="mail")&&ready&&online&&!error;
@@ -390,7 +470,14 @@ const research = (() => {
     if(tab==="shop")shop(s,body);
     else if(tab==="bag")for(const k of Object.keys(ITEMS))body.append(itemCard(k,s));
     else if(tab==="mail")mailList(s,body);
-    else{
+    else if(tab==="weekly"||tab==="special"){
+      const special=tab==="special",list=periodList(s,special),toolbar=el("div","researchToolbar");
+      const next=((weekOf(day())+1)*7-3)*86400000-9*3600000,hours=Math.max(0,Math.ceil((next-Date.now())/3600000));
+      toolbar.append(el("span","researchReset","월요일 00시 초기화 · "+Math.floor(hours/24)+"일 "+hours%24+"시간"));
+      const n=list.filter(t=>periodEligible(t,s,special)).length;
+      toolbar.append(btn("일괄 수령"+(n?" ("+n+")":""),async()=>periodNotice(await mutate({kind:special?"claimSpecial":"claimWeekly"})),blocked()||!n));
+      body.append(toolbar);for(const t of list)body.append(periodCard(t,s,special));
+    }else{
       const isDaily=tab==="daily",list=isDaily?dailyTasks:achievements,toolbar=el("div","researchToolbar");
       if(isDaily){
         const next=(day()+1)*86400000-9*3600000,min=Math.max(0,Math.ceil((next-Date.now())/60000));
@@ -406,14 +493,16 @@ const research = (() => {
   for(const [id,which] of [["shopOpen","shop"],["bagOpen","bag"],["tasksOpen","daily"],["mailOpen","mail"]])$(id).onclick=()=>open(which);
   $("researchClose").onclick=()=> $("researchPanel").close();
   for(const b of $("researchTabs").children)b.onclick=()=>{tab=b.dataset.tab;render();};
-  setInterval(()=>{if(!busy&&!pending&&ready&&online&&current.streak?.day<day())mutate({kind:"init"},true);else if($("researchPanel").open&&tab==="daily")render();},30000);
+  setInterval(()=>{if(!busy&&!pending&&ready&&online&&current.streak?.day<day())mutate({kind:"init"},true);else if($("researchPanel").open&&["daily","weekly","special"].includes(tab))render();},30000);
   render();
   return {connect,setOnline,render,note,blocked,begin:()=>mutate({kind:"draw"}),retry:()=>mutate({kind:"retry"}),
     throwBall:key=>mutate({kind:"throw",item:key}),
     ballChoices:()=>BALLS.map(key=>({key,name:ITEMS[key].name,bonus:ITEMS[key].bonus,count:key==="basic"?null:qty(current,key),available:key==="basic"||qty(current,key)>0})),
     miss:()=>mutate({kind:"miss"}),
     hasRetry:()=>!blocked()&&qty(current,"retry")>0,
-    capture:(id,shiny,region)=>mutate({kind:"catch",id,shiny,region}),
+    capture:(id,shiny,region,environment,form=0)=>mutate({kind:"catch",id,shiny,region,environment,form}),
+    partner:()=>current.buddy,unsetPartner:()=>mutate({kind:"partner",id:0}),
+    setPartner:(id,form,shiny)=>formRecord(save.map[id],id,form)[shiny?"s":"n"]?mutate({kind:"partner",id,form,shiny}):Promise.resolve(null),
     ballName:key=>ITEMS[key]?.name||"몬스터볼",ballIcon:iconPath,
     titles:()=>ready?achievements.filter(t=>current.claimed?.[t.key]&&t.title).map(t=>({key:t.key,name:t.title})):[],
     titleName:k=>achievements.find(t=>t.key===k)?.title||"",

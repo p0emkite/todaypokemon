@@ -25,7 +25,7 @@ function aggregatePlayers(sources){
   for(const src of Object.values(sources||{}))for(const [key,n] of Object.entries(src||{})){
     if(!/^[ns]\d{1,3}$/.test(key)||!Number.isSafeInteger(n)||n<1)continue;
     if(key==="n0"){attempts+=n;continue}
-    const id=Number(key.slice(1));if(id<1||id>251)continue;
+    const id=Number(key.slice(1));if(id<1||id>386)continue;
     seen.add(id);if(key[0]==="s")shiny.add(id);caught+=n;attempts+=n;
   }
   return {owned:seen.size,shiny:shiny.size,caught,attempts};
@@ -52,7 +52,7 @@ async function load(){
 function showDetail(u){
   const body=$("detailBody");body.replaceChildren(el("h3",u.name),el("p",u.email||"이메일 미등록"),el("p","UID: "+u.uid),el("p","최근 게임 접속: "+date(u.lastSeen)),el("p","가입: "+date(u.stats.joinedAt)));
   const grid=el("div",null,"detail-grid");
-  for(const [label,value] of [["도감",fmt(u.stats.owned)+" / 251"],["이로치",fmt(u.stats.shiny)+" / 251"],["포획",fmt(u.stats.caught)],["총 뽑기",fmt(u.stats.attempts)],["RP",fmt(u.research.points)],...Object.entries(names).map(([k,n])=>[n,fmt(u.research.stock?.[k])])]){
+  for(const [label,value] of [["도감",fmt(u.stats.owned)+" / 386"],["이로치",fmt(u.stats.shiny)+" / 386"],["포획",fmt(u.stats.caught)],["총 뽑기",fmt(u.stats.attempts)],["RP",fmt(u.research.points)],...Object.entries(names).map(([k,n])=>[n,fmt(u.research.stock?.[k])])]){
     const box=el("div",label);box.append(el("strong",value));grid.append(box)
   }
   body.append(grid);$("detailDialog").showModal();
@@ -64,7 +64,7 @@ function renderUsers(){
     const row=el("div",null,"user"),check=el("input");check.type="checkbox";check.checked=selected.has(u.uid);check.setAttribute("aria-label",u.name+" "+u.uid+" 선택");
     check.onchange=()=>{if(check.checked)selected.add(u.uid);else selected.delete(u.uid);renderSelection()};
     const info=el("div",null,"user-info");info.append(el("strong",u.name),el("small",u.email||u.uid),el("small","최근 접속 "+date(u.lastSeen)));
-    const stat=el("div",null,"user-stat");stat.append(el("b",fmt(u.stats.owned)+"/251"),el("span",fmt(u.research.points)+" RP"));
+    const stat=el("div",null,"user-stat");stat.append(el("b",fmt(u.stats.owned)+"/386"),el("span",fmt(u.research.points)+" RP"));
     const more=el("button","상세","secondary small");more.type="button";more.onclick=()=>showDetail(u);
     row.append(check,info,stat,more);list.append(row);
   }

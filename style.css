@@ -1742,3 +1742,19 @@ main[data-weather="wind"] .weatherParticles i {
   color: #f4e29c;
 }
 #timeDescription { color: #b7d6e9; }
+
+.thumb.hoenn-thumb{background-image:url(assets/hoenn-thumbs.webp);background-size:1200% 1200%}
+.thumb.hoenn-thumb.shiny-thumb,.hoenn-shiny{filter:hue-rotate(105deg) saturate(1.08)}
+#partnerChip[hidden],#partnerRemove[hidden]{display:none!important}
+#partnerChip{position:absolute;left:clamp(12px,3vw,44px);bottom:clamp(12px,4vh,44px);z-index:2;display:flex;align-items:center;gap:8px;background:#fff8dbed;border:2px solid #192b45;padding:5px 10px;border-radius:15px;text-align:left;box-shadow:0 3px #192b45;max-width:230px}
+#partnerChip small,#partnerChip strong{display:block}
+#partnerChip small{font-size:11px;color:#456854}
+#partnerArt{width:57px;height:57px;flex:none;display:grid;place-items:center}
+#partnerArt img,#partnerArt .thumb{width:100%;height:100%;object-fit:contain}
+#profilePartner{margin:10px 0;padding:9px;border-radius:12px;border:2px solid #a3c1b1;background:#e8f6e9}
+#profilePartnerInfo{display:flex;align-items:center;gap:10px;font-size:14px}
+#profilePartnerInfo img,#profilePartnerInfo .thumb{width:65px;height:65px;object-fit:contain;flex:none}
+#profilePartnerInfo small{display:block;margin-top:3px;color:#46664d}
+.partnerActions{display:flex;gap:7px;margin-top:9px}
+.partnerActions button{font-size:12px;padding:7px 9px}
+@media(max-width:720px){#partnerChip{position:relative;left:auto;bottom:auto;align-self:center;margin-top:6px}#partnerArt{height:42px;width:42px}#partnerChip strong{font-size:13px}}

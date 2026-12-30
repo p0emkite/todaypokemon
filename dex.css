@@ -827,7 +827,7 @@
 /* The Johto edition is a separate, vertically hinged field terminal.
    The warm copper shell, dark optics and yellow-green LCD are inspired
    by the uploaded hardware reference; the game controls remain our own. */
-#dex[data-gen="johto"] {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) {
   --ink: #3e2426;
   --red: #bc6357;
   --edge: #713932;
@@ -836,12 +836,12 @@
   scrollbar-width: thin;
   scrollbar-color: #dca395 #15283c;
 }
-#dex[data-gen="johto"][open] {
+#dex:is([data-gen="johto"],[data-gen="hoenn"])[open] {
   grid-template-columns: 100%;
   align-items: start;
   justify-items: stretch;
 }
-#dex[data-gen="johto"] :is(.reader, .panel, .hinge) {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) :is(.reader, .panel, .hinge) {
   width: 100%;
   height: auto;
   container-type: normal;
@@ -849,23 +849,23 @@
   border: 3px solid #482b2e;
   box-shadow: inset 0 0 0 2px #ffd0be8c, inset 0 -5px #8c4541, 0 5px #512a2c;
 }
-#dex[data-gen="johto"] .reader,
-#dex[data-gen="johto"] .reader.many-habitats {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .reader,
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .reader.many-habitats {
   position: relative;
   display: block;
   padding: 7cqw 7cqw 2.7cqw;
   border-radius: 3cqw 3cqw 1cqw 1cqw;
 }
-#dex[data-gen="johto"] .crown {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown {
   inset: 0 0 auto;
   height: 6.4cqw;
   justify-content: center;
   align-items: center;
   padding: 0;
 }
-#dex[data-gen="johto"] .crown::before,
-#dex[data-gen="johto"] .crown::after { display: none; }
-#dex[data-gen="johto"] .crown i {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown::before,
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown::after { display: none; }
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown i {
   width: 7.8cqw;
   height: 5.4cqw;
   margin: 0;
@@ -874,23 +874,23 @@
   box-shadow: 0 2px #844039, inset 0 1px #858189;
   border-radius: 50% 50% 40% 40%;
 }
-#dex[data-gen="johto"] .crown b {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown b {
   width: 1.3cqw;
   height: 1.3cqw;
   border: 1px solid #4c322d;
   background: radial-gradient(circle at 40% 30%,#b8e6fa,#287eaa 50%,#0b3a63);
 }
-#dex[data-gen="johto"] .crown b:nth-child(3),
-#dex[data-gen="johto"] .crown b:nth-child(4){display:none}
-#dex[data-gen="johto"] .bezel {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown b:nth-child(3),
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown b:nth-child(4){display:none}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .bezel {
   background: linear-gradient(135deg,#4c4849,#292d34);
   padding: 2cqw 2.1cqw .4cqw;
   border: 2px solid #352023;
   border-radius: 1.8cqw;
   box-shadow: inset 0 2px #7f7270,0 3px #733e37;
 }
-#dex[data-gen="johto"] .bezel:before {display:none}
-#dex[data-gen="johto"] .monitor {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .bezel:before {display:none}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .monitor {
   background: linear-gradient(#b1cdbb22 1px,transparent 1px),
     linear-gradient(90deg,#b1cdbb22 1px,transparent 1px),
     radial-gradient(#e8f5d3,#b1c8a8);
@@ -899,49 +899,49 @@
   border-radius: 0.9cqw;
   box-shadow: inset 0 0 0 2px #708c77;
 }
-#dex[data-gen="johto"] .label {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .label {
   height: max(3.8cqw,25px);
   padding-inline: 2cqw;
   font-size: clamp(11px,1.85cqw,14px);
   background:#293f37;
   color:#edf9d8;
 }
-#dex[data-gen="johto"] .label:last-child {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .label:last-child {
   background:#dbe7c4;
   color:#334c32;
   border-top:1px solid #7b916a;
 }
-#dex[data-gen="johto"] .label strong {font-size:clamp(13px,2.3cqw,18px)}
-#dex[data-gen="johto"] #portrait {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .label strong {font-size:clamp(13px,2.3cqw,18px)}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) #portrait {
   width: 23cqw;
   height: 23cqw;
 }
-#dex[data-gen="johto"] #habitat {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) #habitat {
   background:#23372f;
   border-color:#1f2327;
   border-radius:5px;
   padding: 5px 7px;
   font-size:clamp(10px,1.8cqw,13px);
 }
-#dex[data-gen="johto"] .habitatButton {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .habitatButton {
   font-size:clamp(10px,1.6cqw,12px);
   padding:4px 6px;
 }
-#dex[data-gen="johto"] #habitat.all-regions .habitatButton {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) #habitat.all-regions .habitatButton {
   font-size: clamp(10px,1.65cqw,12px);
 }
-#dex[data-gen="johto"] .vents {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .vents {
   height: 4cqw;
   color:#ccb2a9;
   font-size:clamp(8px,1.4cqw,10px);
 }
-#dex[data-gen="johto"] .vents i {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .vents i {
   border:1px solid #14212a;
   background:radial-gradient(circle at 32% 27%,#f4ffff,#37b8ff 25%,#0c476c 65%);
 }
-#dex[data-gen="johto"] .vents b,
-#dex[data-gen="johto"] .pager i {opacity:.6;}
-#dex[data-gen="johto"] .hinge {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .vents b,
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .pager i {opacity:.6;}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .hinge {
   width: 94%;
   justify-self:center;
   height:3.2cqw;
@@ -949,13 +949,13 @@
   border-radius:1cqw;
   background:linear-gradient(#7d413b,#dc9384 30%,#eab0a0 43%,#a95b51 65%,#733a35);
 }
-#dex[data-gen="johto"] .hinge::before {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .hinge::before {
   inset:0 12%;
   border-inline:2px solid #582d2d;
   border-block:0;
   box-shadow:none;
 }
-#dex[data-gen="johto"] .panel {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .panel {
   display:grid;
   grid-template-columns:minmax(0,1fr) 26%;
   grid-template-areas:"summary summary" "deck controls" "pager controls" "readouts readouts";
@@ -963,34 +963,34 @@
   padding:3cqw 4cqw;
   border-radius:1cqw 1cqw 4cqw 4cqw;
 }
-#dex[data-gen="johto"] #summary { grid-area:summary; background:#49352c; border-color:#462d2a; padding:3px; gap:3px; }
-#dex[data-gen="johto"] #summary button {background:#675343;color:#ffffe0;font-size:clamp(11px,1.8cqw,13px);padding:5px 2px;}
-#dex[data-gen="johto"] #summary [aria-pressed="true"] {background:#c6d194;color:#334628;box-shadow:inset 0 0 0 1px #eef3c7;}
-#dex[data-gen="johto"] #summary strong {font-size:clamp(15px,3cqw,23px);margin:2px 0;}
-#dex[data-gen="johto"] #summary small {font-size:clamp(9px,1.45cqw,12px)}
-#dex[data-gen="johto"] #summary progress {height:5px;margin:3px auto;accent-color:#8ba34f}
-#dex[data-gen="johto"] .deck {grid-area:deck;}
-#dex[data-gen="johto"] #grid {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) #summary { grid-area:summary; background:#49352c; border-color:#462d2a; padding:3px; gap:3px; }
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) #summary button {background:#675343;color:#ffffe0;font-size:clamp(11px,1.8cqw,13px);padding:5px 2px;}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) #summary [aria-pressed="true"] {background:#c6d194;color:#334628;box-shadow:inset 0 0 0 1px #eef3c7;}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) #summary strong {font-size:clamp(15px,3cqw,23px);margin:2px 0;}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) #summary small {font-size:clamp(9px,1.45cqw,12px)}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) #summary progress {height:5px;margin:3px auto;accent-color:#8ba34f}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .deck {grid-area:deck;}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) #grid {
   background:#544235;
   border: 2px solid #4b2c28;
   border-radius:6px;
   grid-template-rows:repeat(2,10.1cqw);
   gap:2px;
 }
-#dex[data-gen="johto"] #grid button {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) #grid button {
   background:linear-gradient(#ecf1c4,#c0ce91);
   box-shadow:inset 0 1px #ffffed,inset 0 -2px #91a25f;
   color:#253826;
   border-radius:3px;
   font-size:clamp(10px,1.7cqw,12px);
 }
-#dex[data-gen="johto"] #grid button[aria-pressed="true"] {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) #grid button[aria-pressed="true"] {
   background:#ffda71;
   box-shadow:inset 0 0 0 2px #d79135;
 }
-#dex[data-gen="johto"] #grid .thumb {width:7.1cqw;}
-#dex[data-gen="johto"] #notice {font-size:clamp(11px,1.8cqw,14px);}
-#dex[data-gen="johto"] .controls {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) #grid .thumb {width:7.1cqw;}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) #notice {font-size:clamp(11px,1.8cqw,14px);}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .controls {
   grid-area:controls;
   height:auto;
   margin:0;
@@ -999,7 +999,7 @@
   justify-content:center;
   gap:2cqw;
 }
-#dex[data-gen="johto"] .meter {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .meter {
   width:100%;
   flex:none;
   background:#d6d896;
@@ -1010,14 +1010,14 @@
   line-height:1.6;
   padding:5px 2px;
 }
-#dex[data-gen="johto"] .pad {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .pad {
   grid-template-columns:repeat(3,4.2cqw);
   grid-template-rows:repeat(3,4.2cqw);
 }
-#dex[data-gen="johto"] .pad button,
-#dex[data-gen="johto"] .pad:before {background:#343038;color:#c3c2bd;}
-#dex[data-gen="johto"] .pager {grid-area:pager;gap:4px;}
-#dex[data-gen="johto"] .pager button {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .pad button,
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .pad:before {background:#343038;color:#c3c2bd;}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .pager {grid-area:pager;gap:4px;}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .pager button {
   width:6cqw;
   height:4.6cqw;
   min-height:22px;
@@ -1026,7 +1026,7 @@
   border:1px solid #4b2625;
   color:#eee7dc;
 }
-#dex[data-gen="johto"] .pager b {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .pager b {
   display:block;
   width:4.2cqw;
   height:4.2cqw;
@@ -1035,9 +1035,9 @@
   border:1px solid #48242b;
   box-shadow:0 2px #85453f;
 }
-#dex[data-gen="johto"] .pager output {font-size:clamp(11px,1.9cqw,14px);padding:4px 8px;background:#383d2b;color:#f6f7c3;}
-#dex[data-gen="johto"] .readouts {grid-area:readouts;gap:8px;}
-#dex[data-gen="johto"] .readouts span {
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .pager output {font-size:clamp(11px,1.9cqw,14px);padding:4px 8px;background:#383d2b;color:#f6f7c3;}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .readouts {grid-area:readouts;gap:8px;}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .readouts span {
   width:50%;
   font-size:clamp(11px,1.9cqw,14px);
   padding:5px 0;
@@ -1045,31 +1045,31 @@
   color:#ffe5bb;
   border:1px solid #432f29;
 }
-#dex[data-gen="johto"] .exit {background:#a94e48;border-color:#482b2e;}
+#dex:is([data-gen="johto"],[data-gen="hoenn"]) .exit {background:#a94e48;border-color:#482b2e;}
 @media (max-width:700px) and (orientation:portrait) {
-  #dex[data-gen="johto"] {width:min(95vw,480px);}
-  #dex[data-gen="johto"] .reader,
-  #dex[data-gen="johto"] .reader.many-habitats {padding:9cqw 4cqw 3cqw;}
-  #dex[data-gen="johto"] .crown {height:8.4cqw;}
-  #dex[data-gen="johto"] .crown i {width:10cqw;height:7.2cqw;}
-  #dex[data-gen="johto"] #portrait {width:33cqw;height:33cqw;}
-  #dex[data-gen="johto"] .panel {
+  #dex:is([data-gen="johto"],[data-gen="hoenn"]) {width:min(95vw,480px);}
+  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .reader,
+  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .reader.many-habitats {padding:9cqw 4cqw 3cqw;}
+  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown {height:8.4cqw;}
+  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .crown i {width:10cqw;height:7.2cqw;}
+  #dex:is([data-gen="johto"],[data-gen="hoenn"]) #portrait {width:33cqw;height:33cqw;}
+  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .panel {
     grid-template-columns:1fr;
     grid-template-areas:"summary" "deck" "pager" "controls" "readouts";
     gap:2.6cqw;
   }
-  #dex[data-gen="johto"] #grid {grid-template-rows:repeat(2,16.5cqw);}
-  #dex[data-gen="johto"] #grid .thumb {width:12cqw;}
-  #dex[data-gen="johto"] .controls {flex-direction:row;}
-  #dex[data-gen="johto"] .meter {flex:1;font-size:12px;}
-  #dex[data-gen="johto"] .pad {
+  #dex:is([data-gen="johto"],[data-gen="hoenn"]) #grid {grid-template-rows:repeat(2,16.5cqw);}
+  #dex:is([data-gen="johto"],[data-gen="hoenn"]) #grid .thumb {width:12cqw;}
+  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .controls {flex-direction:row;}
+  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .meter {flex:1;font-size:12px;}
+  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .pad {
     grid-template-columns:repeat(3,6.2cqw);
     grid-template-rows:repeat(3,6.2cqw);
   }
-  #dex[data-gen="johto"] .pager button {width:11cqw;height:7cqw;min-height:28px;}
-  #dex[data-gen="johto"] .pager b {width:6cqw;height:6cqw;}
-  #dex[data-gen="johto"] #habitat.all-regions .habitatButton {padding:3px;}
-  #dex[data-gen="johto"] .vents {height:5cqw;}
+  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .pager button {width:11cqw;height:7cqw;min-height:28px;}
+  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .pager b {width:6cqw;height:6cqw;}
+  #dex:is([data-gen="johto"],[data-gen="hoenn"]) #habitat.all-regions .habitatButton {padding:3px;}
+  #dex:is([data-gen="johto"],[data-gen="hoenn"]) .vents {height:5cqw;}
 }
 
 /* Keep the Kanto direction pad within the reader shell at desktop sizes.
@@ -1142,3 +1142,26 @@
   margin-left:.04em;
 }
 #dex #percent .completeSuffix{margin-right:.34em}
+
+/* Hoenn field terminal: orange body, forest-green accents, supplied reference art. */
+.hoennDevice{display:none}
+#dex[data-gen="hoenn"] :is(.reader,.panel,.hinge){background:linear-gradient(150deg,#ffc48f,#e78d43 35%,#c85a22);border-color:#673820;box-shadow:inset 0 0 0 2px #ffe0a2b0,inset 0 -5px #a94b22,0 5px #623b2a}
+#dex[data-gen="hoenn"] .crown .hoennDevice{display:block;width:7cqw;height:7cqw;object-fit:contain;position:absolute;right:3cqw;top:.4cqw}
+#dex[data-gen="hoenn"] #summary [aria-pressed="true"]{background:#8cceac;color:#173b2b}
+#dex .dexEditions [data-gen-select="hoenn"][aria-pressed="true"]{background:#ffcc91;color:#66340d;border-color:#ffe9c9}
+#dex .dexEditions{width:min(86%,520px)}
+#dex .dexEditions button{min-width:0}
+#dexForms[hidden],#setPartner[hidden]{display:none!important}
+#dexForms{margin:8px 0;background:#132a3b;color:#fff9dc;border-radius:9px;padding:8px;display:grid;gap:5px;border:1px solid #091d2c}
+#dexForms>strong{font-size:13px;text-align:center;color:#ffecac}
+.formChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:5px}
+#dex .formChoice{margin:0;background:#d2f1d8;color:#193a2a;border:1px solid #416f50;padding:6px 3px;box-shadow:none;border-radius:6px;font-size:12px;display:grid;gap:3px;white-space:normal}
+#dex .formChoice small{font:600 11px/1.3 system-ui,sans-serif!important}
+#dex .formChoice[data-owned=false]{background:#dde2e4;color:#5c636d}
+#dex .formChoice[aria-pressed=true]{outline:2px solid #ffdc69;outline-offset:-1px}
+#dex #setPartner{margin:5px auto 0;padding:4px 7px;border:1px solid #163948;border-radius:6px;box-shadow:none;background:#d8f2d9;color:#173c2d;font-size:12px;white-space:nowrap;max-width:100%}
+#dex #setPartner:disabled{opacity:.65}
+#dex [data-gen-select="hoenn"] span{white-space:nowrap}
+@media(max-width:500px){#dex .dexEditions{width:calc(100% - 30px);margin-left:0;margin-right:auto}#dex .dexEditions button{font-size:11px}#dex .dexEditions button span{font-size:9px}#dex .formChoice{font-size:11px}}
+
+#dex #portrait.locked img{filter:brightness(0)!important;opacity:.58}

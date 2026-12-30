@@ -134,6 +134,9 @@
       for (const k of ["s", "n"]) {
         const n = count(guest.map[id]?.[k]);
         if (n) out[k + id] = n;
+        for(let f=1;f<formsOf(id).length;f++){
+          const v=count(guest.map[id]?.forms?.[f]?.[k]);if(v)out["f"+k+id+"_"+f]=v;
+        }
       }
     return out;
   };
@@ -189,7 +192,7 @@
     if (s.loaded && !s.error) {
       const delta = changes(guestSource(), s.sources["guest_" + device]);
       const amount = Object.entries(delta).reduce(
-        (sum, [key, n]) => sum + n - (s.sources["guest_" + device]?.[key] || 0),
+        (sum, [key, n]) => sum + (key.startsWith("f")?0:n - (s.sources["guest_" + device]?.[key] || 0)),
         0,
       );
       if (amount > 0) {
@@ -215,6 +218,15 @@
         (map[id] ??= { n: 0, s: 0 })[key[0]] += n;
         caught += n;
       }
+    }
+    // Supplemental alternate-form counters never contribute to species/attempt totals.
+    for(const values of Object.values(sources))for(const [key,n] of Object.entries(values||{})){
+      const m=/^f([ns])(\d{1,3})_([1-3])$/.exec(key);
+      if(!m||!count(n))continue;
+      const id=Number(m[2]),form=Number(m[3]);
+      if(!map[id]||!validForm(id,form))continue;
+      const fr=((map[id].forms??={})[form]??={n:0,s:0});
+      fr[m[1]]+=n;
     }
     return { map, caught, misses };
   }
@@ -322,16 +334,11 @@
       return restoring || (!!session && !session.loaded);
     },
     saveSettings: settings,
-    record(id, rare) {
-      const s = session,
-        key = (rare ? "s" : "n") + id;
-      const counters = JSON.parse(localStorage.getItem(s.key) || "{}");
-      s.local[key] =
-        Math.max(
-          count(s.local[key]),
-          count(counters[key]),
-          count(s.sources[device]?.[key]),
-        ) + 1;
+    record(id, rare, form=0) {
+      const s=session, key=(rare?"s":"n")+id;
+      const counters=JSON.parse(localStorage.getItem(s.key)||"{}");
+      const keys=[key];if(id&&form&&validForm(id,form))keys.push("f"+key+"_"+form);
+      for(const k of keys)s.local[k]=Math.max(count(s.local[k]),count(counters[k]),count(s.sources[device]?.[k]))+1;
       try {
         localStorage.setItem(
           s.key,

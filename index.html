@@ -7,10 +7,10 @@
   <link rel="preload" as="fetch" href="audio/click.mp3" crossorigin />
   <link rel="icon" href="assets/ball.webp" /><link
     rel="stylesheet"
-    href="style.css?v=31"
+    href="style.css?v=41"
   />
-  <link rel="stylesheet" href="dex.css?v=37" />
-  <link rel="stylesheet" href="research.css?v=38" />
+  <link rel="stylesheet" href="dex.css?v=41" />
+  <link rel="stylesheet" href="research.css?v=41" />
   <link
     rel="preload"
     href="assets/PokemonGSK.woff"
@@ -200,6 +200,7 @@
       <button id="lever" aria-label="레버 당기기"></button>
       <div id="lamps" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
+    <button type="button" id="partnerChip" hidden aria-label="파트너 정보"><span id="partnerArt"></span><span><small>파트너</small><strong id="partnerName"></strong><small id="partnerLevel"></small></span></button>
   </main>
   <dialog id="account" aria-labelledby="accountTitle">
     <div class="row">
@@ -260,6 +261,7 @@
         </div>
       </div>
       <div id="profileAttemptsCard"><span>총 뽑기</span><strong id="profileAttempts">0회</strong></div>
+      <section id="profilePartner" aria-label="파트너 포켓몬"><div id="profilePartnerInfo"></div><div class="partnerActions"><button type="button" id="partnerChoose">도감에서 선택</button><button type="button" id="partnerRemove" hidden>파트너 해제</button></div></section>
       <form id="nameForm">
         <label for="nickname">닉네임</label>
         <div class="inputPair">
@@ -356,9 +358,10 @@
     <nav class="dexEditions" aria-label="도감 선택">
       <button type="button" data-gen-select="kanto" aria-pressed="true">관동도감 <span>001–151</span></button>
       <button type="button" data-gen-select="johto" aria-pressed="false">성도도감 <span>152–251</span></button>
+      <button type="button" data-gen-select="hoenn" aria-pressed="false">호연도감 <span>252–386</span></button>
     </nav>
     <section class="reader">
-      <div class="crown"><i></i><b></b><b></b><b></b></div>
+      <div class="crown"><i></i><b></b><b></b><b></b><img class="hoennDevice" src="assets/hoenn-dex.webp" alt="호연도감 단말기" loading="lazy"></div>
       <div class="bezel">
         <div class="monitor" aria-live="polite">
           <div class="label">
@@ -370,6 +373,7 @@
             <strong id="species"></strong><span id="kind"></span>
           </div>
         </div>
+        <div id="dexForms" hidden aria-label="폼 수집 상태"></div>
         <div id="habitat" aria-live="polite">
           <span id="habitatLabel">출몰 지역</span>
           <div id="habitatNames"></div>
@@ -382,6 +386,7 @@
         <div class="meter">
           <div id="metrics"></div>
           <div id="caughtTimes"></div>
+          <button type="button" id="setPartner" hidden>파트너로 설정</button>
         </div>
         <div class="pad">
           <button data-step="-5" aria-label="위">
@@ -495,7 +500,7 @@
     <div class="researchHead"><div><h2 id="researchTitle">연구소</h2><small id="researchSync"></small></div><button id="researchClose">닫기</button></div>
     <div class="researchWallet" id="researchWallet"><span class="rpIcon">R</span><div><small>보유 RP</small><strong id="researchBalance">0 RP</strong></div></div>
     <div id="researchTabs" role="tablist" aria-label="연구 과제 메뉴" hidden>
-      <button role="tab" data-tab="daily">일일 과제</button><button role="tab" data-tab="achievements">업적</button>
+      <button role="tab" data-tab="daily">일일 과제</button><button role="tab" data-tab="weekly">주간 과제</button><button role="tab" data-tab="special">특별 연구</button><button role="tab" data-tab="achievements">업적</button>
     </div>
     <div id="researchMessage" role="status" hidden></div>
     <div id="researchContent" role="tabpanel"></div>
@@ -524,10 +529,10 @@
     <section id="ballPicker" hidden aria-labelledby="ballPickerTitle">
       <div id="ballPickerTitle">어떤 볼을 던질까?</div>
       <div class="ballOptions">
-        <button type="button" class="ballChoice" data-ball="basic" aria-label="몬스터볼"><img src="assets/items/basic.webp" alt=""></button>
-        <button type="button" class="ballChoice" data-ball="super" aria-label="슈퍼볼"><img src="assets/items/super.webp" alt=""></button>
-        <button type="button" class="ballChoice" data-ball="hyper" aria-label="하이퍼볼"><img src="assets/items/hyper.webp" alt=""></button>
-        <button type="button" class="ballChoice" data-ball="master" aria-label="마스터볼"><img src="assets/items/master.webp" alt=""></button>
+        <button type="button" class="ballChoice" data-ball="basic" aria-label="몬스터볼"><img src="assets/items/basic.webp" alt=""><span class="ballName"></span><strong class="ballChance"></strong><small class="ballStock"></small></button>
+        <button type="button" class="ballChoice" data-ball="super" aria-label="슈퍼볼"><img src="assets/items/super.webp" alt=""><span class="ballName"></span><strong class="ballChance"></strong><small class="ballStock"></small></button>
+        <button type="button" class="ballChoice" data-ball="hyper" aria-label="하이퍼볼"><img src="assets/items/hyper.webp" alt=""><span class="ballName"></span><strong class="ballChance"></strong><small class="ballStock"></small></button>
+        <button type="button" class="ballChoice" data-ball="master" aria-label="마스터볼"><img src="assets/items/master.webp" alt=""><span class="ballName"></span><strong class="ballChance"></strong><small class="ballStock"></small></button>
       </div>
       <div id="ballPickError" role="status" hidden></div>
     </section>
@@ -539,15 +544,16 @@
     </div>
   </dialog>
   <script src="scene.js?v=24"></script>
-  <script src="roster.js?v=26"></script>
+  <script src="roster.js?v=41"></script>
   <script src="environment.js?v=30"></script>
-  <script src="regions.js?v=31"></script>
-  <script src="calls.js?v=26"></script>
+  <script src="regions.js?v=41"></script>
+  <script src="calls.js?v=41"></script>
   <script src="sound.js?v=16"></script>
   <script src="palette.js?v=10"></script>
   <script src="johto-art.js?v=26"></script>
-  <script src="game.js?v=38"></script>
-  <script src="research.js?v=39"></script>
+  <script src="hoenn-art.js?v=41"></script>
+  <script src="game.js?v=41"></script>
+  <script src="research.js?v=41"></script>
   <script src="social.js?v=32"></script>
-  <script src="cloud.js?v=39"></script>
+  <script src="cloud.js?v=41"></script>
 </html>
