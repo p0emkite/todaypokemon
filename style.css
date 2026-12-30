@@ -317,6 +317,9 @@ label {
 #action {
   background: #ffdb4a;
 }
+#other[hidden] ~ #action {
+  margin-left: auto;
+}
 #bottom {
   margin: 15px 0 5px;
 }

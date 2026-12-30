@@ -522,9 +522,10 @@ $("result").oncancel = (e) => {
   if (busy) e.preventDefault();
 };
 // The encounter is already determined. Only the ball selected here is consumed.
-function chooseEncounterBall(){
+function chooseEncounterBall(retrying = false){
   const picker=$("ballPicker"),buttons=[...picker.querySelectorAll("[data-ball]")],error=$("ballPickError");
   let selecting=false;
+  $("ballPickerTitle").textContent=retrying?"다시 어떤 볼을 던질까?":"어떤 볼을 던질까?";
   picker.hidden=false;error.hidden=true;$("bottom").hidden=true;
   function refresh(){
     for(const button of buttons){
@@ -648,7 +649,7 @@ async function escapeBall(shakes, call, skipped, preview, retried = false) {
         else { retry.disabled = action.disabled = false; }
       };
     });
-    retry.hidden = true; retry.onclick = null; action.disabled = true;
+    retry.hidden = true; retry.onclick = null; action.onclick = null; action.disabled = true;
     if (again) { text.hidden = true; $("screen").classList.remove("escaped"); return true; }
   }
   if (!preview) {
@@ -765,11 +766,12 @@ async function spin(preview = false) {
   if (failure) {
     const retry = await escapeBall(failure, call, skipped, preview);
     if (!retry) return;
-    // Re-attempt the same encounter using an unlimited basic ball; one retry only.
-    $("catch").querySelector("img").src = "assets/items/basic.webp";
+    // Re-attempt the same encounter once, choosing and consuming another ball.
+    const retryBall = await chooseEncounterBall(true);
+    $("catch").querySelector("img").src = research.ballIcon(retryBall.ball);
     $("screen").classList.add("capture");
     $("action").textContent = "포획 중…";
-    failure = captureOutcome(d[0],s);
+    failure = retryBall.ball === "master" ? 0 : captureOutcome(d[0], s, retryBall.bonus);
     const retrySkipped = await captureAnimation(failure || 3);
     if(failure) return escapeBall(failure,call,retrySkipped,preview,true);
   }
@@ -812,6 +814,7 @@ async function spin(preview = false) {
     $("award").hidden = false;
   }
   background.disabled = false;
+  $("other").hidden = false;
   $("other").disabled = $("action").disabled = busy = false;
   $("other").textContent = "도감 보기";
   $("other").onclick = () => openDex(target[0]);
